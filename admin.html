@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>রাজ প্লে — Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#172238;--line:#263550;--text:#edf3ff;--muted:#9aabc5;--cyan:#39d5e6;--pink:#ed4ca6;--danger:#ff6577;--ok:#39c98a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#182b4c 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(100deg,#11a9c4,#7257dc);color:white;font-weight:700}button.secondary{background:#263650}button.danger{background:#a92d4a}button:disabled{opacity:.5;cursor:not-allowed}.wrap{max-width:1200px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{font-size:25px;font-weight:900}.brand span{color:var(--cyan)}.muted{color:var(--muted)}.card{background:linear-gradient(145deg,#121d30,#0e1727);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 12px 30px #0003}.login{max-width:420px;margin:9vh auto}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:14px;color:#c2cee0}.field input,.field textarea,.field select{width:100%;background:#091322;border:1px solid #30415f;color:white;border-radius:9px;padding:11px;min-width:0}.field textarea{min-height:78px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.nav button{background:#1a2941}.nav button.active{background:linear-gradient(100deg,#11a9c4,#7257dc)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat strong{display:block;font-size:26px;color:var(--cyan)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hidden{display:none!important}.msg{padding:10px 12px;border-radius:9px;background:#172943;color:#ccecff;margin:12px 0;white-space:pre-wrap}.msg.err{background:#3b1b2a;color:#ffc5cf}.list{display:grid;gap:10px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}.thumb{width:76px;height:56px;object-fit:cover;border-radius:8px;background:#25334a}.itemmain{flex:1;min-width:0}.itemmain b{display:block;overflow-wrap:anywhere}.actions{display:flex;gap:7px;flex-wrap:wrap}.small{font-size:12px;color:var(--muted)}h2{margin:0 0 14px;font-size:20px}h3{margin:0 0 8px}.pill{font-size:12px;border-radius:20px;padding:4px 9px;background:#233651;color:#bcecf2}.pill.ok{background:#164331;color:#a9f1cd}.pill.warn{background:#49351b;color:#ffe0a4}.hint{font-size:13px;line-height:1.6;color:var(--muted)}@media(max-width:650px){.wrap{padding:12px}.grid,.stats{grid-template-columns:1fr}.top{align-items:flex-start}.item{align-items:flex-start}.actions button{padding:8px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">রাজ <span>প্লে</span> <small class="muted">ADMIN</small></div><button id="logout" class="secondary hidden">লগআউট</button></header>
+
+  <section id="loginBox" class="card login">
+    <h2>অ্যাডমিন লগইন</h2>
+    <p class="hint">আপনার Supabase Auth-এ তৈরি করা অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">ইমেইল</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button type="submit" style="width:100%">লগইন</button>
+    </form>
+    <div id="loginMsg" class="msg hidden"></div>
+  </section>
+
+  <main id="app" class="hidden">
+    <div id="globalMsg" class="msg hidden"></div>
+    <section class="stats">
+      <div class="card stat"><span class="muted">মোট ভিডিও</span><strong id="statVideos">—</strong></div>
+      <div class="card stat"><span class="muted">প্রকাশিত</span><strong id="statPublished">—</strong></div>
+      <div class="card stat"><span class="muted">ক্যাটাগরি</span><strong id="statCategories">—</strong></div>
+    </section>
+    <nav class="nav">
+      <button class="active" data-tab="dashboard">ড্যাশবোর্ড</button>
+      <button data-tab="videos">ভিডিও ম্যানেজ</button>
+      <button data-tab="upload">ভিডিও আপলোড</button>
+      <button data-tab="categories">ক্যাটাগরি</button>
+      <button data-tab="live">লাইভ</button>
+    </nav>
+
+    <section id="tab-dashboard" class="tab card">
+      <h2>রাজ প্লে কন্ট্রোল প্যানেল</h2>
+      <p>এখান থেকে ভিডিও, ক্যাটাগরি এবং লাইভ লিংক পরিচালনা করুন। নতুন ভিডিও আপলোডের আগে ভিডিওর স্বত্ব/অনুমতি নিশ্চিত করুন।</p>
+      <p class="hint">ভিডিও Bucket Private। এই প্যানেল ভিডিও ফাইল সংরক্ষণ করে; দর্শকদের জন্য নিরাপদ playback link ও মূল সাইটের player পরবর্তী ধাপে যুক্ত করতে হবে।</p>
+    </section>
+
+    <section id="tab-upload" class="tab card hidden">
+      <h2 id="videoFormTitle">নতুন ভিডিও আপলোড</h2>
+      <form id="videoForm">
+        <input id="videoId" type="hidden">
+        <div class="field"><label>ভিডিওর নাম *</label><input id="vTitle" required maxlength="180"></div>
+        <div class="field"><label>বর্ণনা</label><textarea id="vDescription"></textarea></div>
+        <div class="field"><label>ক্যাটাগরি</label><select id="vCategory"><option value="">ক্যাটাগরি নির্বাচন</option></select></div>
+        <div class="grid">
+          <div class="field"><label>থাম্বনেইল ছবি (JPG/PNG/WebP, সর্বোচ্চ ৫ MB)</label><input id="vThumb" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          <div class="field"><label>ভিডিও ফাইল (MP4/WebM, সর্বোচ্চ ৫০ MB)</label><input id="vFile" type="file" accept="video/mp4,video/webm"></div>
+        </div>
+        <div class="field"><label>অথবা বাইরের ভিডিও URL (ঐচ্ছিক)</label><input id="vExternal" type="url" placeholder="https://..."></div>
+        <div class="field"><label>প্রকাশের অবস্থা</label><select id="vStatus"><option value="pending">Pending — অপেক্ষমাণ</option><option value="published">Published — প্রকাশিত</option><option value="hidden">Hidden — লুকানো</option></select></div>
+        <p class="hint">ভিডিও ফাইল দিলে সেটি Private videos Bucket-এ যাবে। বাইরের URL দিলে ফাইল আপলোডের দরকার নেই।</p>
+        <div class="actions"><button type="submit" id="saveVideo">সংরক্ষণ করুন</button><button type="button" class="secondary" id="resetVideo">ফর্ম পরিষ্কার</button></div>
+      </form>
+    </section>
+
+    <section id="tab-videos" class="tab card hidden">
+      <div class="row"><h2>ভিডিও ম্যানেজমেন্ট</h2><button id="refreshVideos" class="secondary">রিফ্রেশ</button></div>
+      <div id="videoList" class="list">লোড হচ্ছে…</div>
+    </section>
+
+    <section id="tab-categories" class="tab card hidden">
+      <h2>ক্যাটাগরি ম্যানেজমেন্ট</h2>
+      <form id="categoryForm" class="row">
+        <div class="field" style="flex:1;min-width:180px"><label>নতুন ক্যাটাগরির নাম</label><input id="categoryName" maxlength="80" required placeholder="যেমন: বাংলা সিনেমা"></div>
+        <button type="submit">যোগ করুন</button>
+      </form>
+      <div id="categoryList" class="list"></div>
+    </section>
+
+    <section id="tab-live" class="tab card hidden">
+      <h2>লাইভ ভিডিও ম্যানেজমেন্ট</h2>
+      <form id="liveForm">
+        <div class="field"><label>লাইভের নাম *</label><input id="liveTitle" required maxlength="180"></div>
+        <div class="field"><label>লাইভ URL *</label><input id="liveUrl" type="url" required placeholder="https://..."></div>
+        <div class="field"><label>থাম্বনেইল URL (ঐচ্ছিক)</label><input id="liveThumb" type="url"></div>
+        <label><input id="liveActive" type="checkbox" checked> সক্রিয় রাখুন</label>
+        <p><button type="submit">লাইভ সংরক্ষণ</button></p>
+      </form>
+      <div id="liveList" class="list"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  // Supabase project settings — Publishable key is intended for browser use.
+  const SUPABASE_URL = 'https://eqndbuzrqrvrwzrtupqd.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_hbAuGY4hqD3zWy0SEhBZSg_kMXOEfeU';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = (id) => document.getElementById(id);
+  let categories = [];
+  let videos = [];
+  let liveItems = [];
+
+  function message(el, text, error=false) {
+    el.textContent = text; el.classList.remove('hidden','err');
+    if (error) el.classList.add('err');
+  }
+  function globalMessage(text, error=false) { message($('globalMsg'), text, error); }
+  function failText(error) { return error?.message || String(error || 'অজানা সমস্যা'); }
+  function safe(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(x => x.classList.add('hidden'));
+    $('tab-'+tab).classList.remove('hidden');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'videos') loadVideos();
+    if (tab === 'categories') loadCategories();
+    if (tab === 'live') loadLive();
+  }
+  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  async function checkAdmin() {
+    const {data:{session}} = await db.auth.getSession();
+    if (!session) { showLoggedOut(); return; }
+    const {data, error} = await db.rpc('is_admin');
+    if (error || data !== true) {
+      await db.auth.signOut();
+      showLoggedOut();
+      message($('loginMsg'), 'এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়। Supabase admin_users তালিকা ও is_admin() সেটিং যাচাই করুন।', true);
+      return;
+    }
+    showLoggedIn();
+  }
+  function showLoggedOut() {
+    $('loginBox').classList.remove('hidden'); $('app').classList.add('hidden'); $('logout').classList.add('hidden');
+  }
+  async function showLoggedIn() {
+    $('loginBox').classList.add('hidden'); $('app').classList.remove('hidden'); $('logout').classList.remove('hidden');
+    await Promise.all([loadCategories(), loadVideos(), loadLive()]);
+    $('statVideos').textContent = videos.length;
+    $('statPublished').textContent = videos.filter(v => v.status === 'published').length;
+    $('statCategories').textContent = categories.length;
+  }
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    const {error} = await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    btn.disabled = false;
+    if (error) { message($('loginMsg'), failText(error), true); return; }
+    $('loginMsg').classList.add('hidden'); await checkAdmin();
+  });
+  $('logout').addEventListener('click', async () => { await db.auth.signOut(); showLoggedOut(); });
+  db.auth.onAuthStateChange((_event, _session) => { setTimeout(checkAdmin, 0); });
+
+  async function loadCategories() {
+    const {data,error} = await db.from('categories').select('*').order('name');
+    if (error) { globalMessage('ক্যাটাগরি লোড হয়নি: '+failText(error), true); return; }
+    categories = data || [];
+    $('vCategory').innerHTML = '<option value="">ক্যাটাগরি নির্বাচন</option>' + categories.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join('');
+    $('categoryList').innerHTML = categories.length ? categories.map(c=>`<div class="item"><div class="itemmain"><b>${safe(c.name)}</b></div><button class="danger" data-del-cat="${safe(c.id)}">মুছুন</button></div>`).join('') : '<p class="muted">কোনো ক্যাটাগরি নেই।</p>';
+    $('statCategories').textContent = categories.length;
+  }
+  async function loadVideos() {
+    const {data,error} = await db.from('videos').select('id,title,description,category_id,thumbnail_url,video_url,status,views,likes,created_at').order('created_at',{ascending:false});
+    if (error) { $('videoList').textContent='ভিডিও লোড হয়নি: '+failText(error); return; }
+    videos = data || [];
+    $('videoList').innerHTML = videos.length ? videos.map(v=>{
+      const cat = categories.find(c=>String(c.id)===String(v.category_id));
+      return `<div class="item">${v.thumbnail_url?`<img class="thumb" src="${safe(v.thumbnail_url)}" alt="">`:'<div class="thumb"></div>'}<div class="itemmain"><b>${safe(v.title)}</b><span class="small">${safe(cat?.name || 'ক্যাটাগরি নেই')} · ${safe(v.status)} · ভিউ ${Number(v.views||0)}</span></div><div class="actions"><button class="secondary" data-edit-video="${safe(v.id)}">Edit</button><button class="danger" data-del-video="${safe(v.id)}">Delete</button></div></div>`;
+    }).join('') : '<p class="muted">এখনো কোনো ভিডিও নেই।</p>';
+    $('statVideos').textContent=videos.length; $('statPublished').textContent=videos.filter(v=>v.status==='published').length;
+  }
+  async function loadLive() {
+    const {data,error} = await db.from('live_videos').select('*').order('created_at',{ascending:false});
+    if(error){$('liveList').textContent='লাইভ তালিকা লোড হয়নি: '+failText(error);return;}
+    liveItems=data||[];
+    $('liveList').innerHTML=liveItems.length?liveItems.map(v=>`<div class="item"><div class="itemmain"><b>${safe(v.title)}</b><span class="small">${v.is_active?'সক্রিয়':'বন্ধ'}</span></div><div class="actions"><button class="secondary" data-toggle-live="${safe(v.id)}" data-active="${v.is_active?'1':'0'}">${v.is_active?'বন্ধ করুন':'চালু করুন'}</button><button class="danger" data-del-live="${safe(v.id)}">মুছুন</button></div></div>`).join(''):'<p class="muted">কোনো লাইভ লিংক নেই।</p>';
+  }
+
+  $('categoryForm').addEventListener('submit', async e=>{
+    e.preventDefault(); const name=$('categoryName').value.trim(); if(!name)return;
+    const {error}=await db.from('categories').insert({name});
+    if(error){globalMessage('ক্যাটাগরি যোগ হয়নি: '+failText(error),true);return;}
+    $('categoryName').value=''; globalMessage('ক্যাটাগরি যোগ হয়েছে।'); await loadCategories();
+  });
+  $('categoryList').addEventListener('click', async e=>{
+    const id=e.target.dataset.delCat;if(!id)return;
+    if(!confirm('এই ক্যাটাগরি মুছবেন?'))return;
+    const {error}=await db.from('categories').delete().eq('id',id);
+    if(error){globalMessage('মুছতে সমস্যা: '+failText(error),true);return;}
+    globalMessage('ক্যাটাগরি মুছে ফেলা হয়েছে।');await loadCategories();
+  });
+
+  async function uploadFile(bucket,file,folder) {
+    if(!file)return null;
+    const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path=`${folder}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+    const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+    if(error)throw error;
+    if(bucket==='thumbnails') {
+      const {data}=db.storage.from(bucket).getPublicUrl(path);
+      return data.publicUrl;
+    }
+    return path; // private video object path
+  }
+  function resetVideoForm(){
+    $('videoForm').reset();$('videoId').value='';$('videoFormTitle').textContent='নতুন ভিডিও আপলোড';
+  }
+  $('resetVideo').addEventListener('click',resetVideoForm);
+  $('videoForm').addEventListener('submit',async e=>{
+    e.preventDefault(); const btn=$('saveVideo');btn.disabled=true;
+    try{
+      const id=$('videoId').value;
+      let thumbUrl=null, videoPath=null;
+      if($('vThumb').files[0]) thumbUrl=await uploadFile('thumbnails',$('vThumb').files[0],'covers');
+      if($('vFile').files[0]) videoPath=await uploadFile('videos',$('vFile').files[0],'uploads');
+      const external=$('vExternal').value.trim();
+      const old=videos.find(v=>String(v.id)===String(id));
+      const payload={
+        title:$('vTitle').value.trim(),
+        description:$('vDescription').value.trim(),
+        category_id:$('vCategory').value||null,
+        thumbnail_url:thumbUrl || old?.thumbnail_url || null,
+        video_url:videoPath || external || old?.video_url || null,
+        status:$('vStatus').value
+      };
+      if(!payload.video_url) throw new Error('ভিডিও ফাইল আপলোড করুন অথবা বাইরের ভিডিও URL দিন।');
+      const result=id?await db.from('videos').update(payload).eq('id',id):await db.from('videos').insert(payload);
+      if(result.error)throw result.error;
+      globalMessage(id?'ভিডিও আপডেট হয়েছে।':'ভিডিও যোগ হয়েছে।');
+      resetVideoForm(); await loadVideos(); switchTab('videos');
+    }catch(err){globalMessage('সংরক্ষণ হয়নি: '+failText(err),true);}
+    finally{btn.disabled=false;}
+  });
+  $('videoList').addEventListener('click',async e=>{
+    const edit=e.target.dataset.editVideo, del=e.target.dataset.delVideo;
+    if(edit){
+      const v=videos.find(x=>String(x.id)===String(edit));if(!v)return;
+      $('videoId').value=v.id;$('vTitle').value=v.title||'';$('vDescription').value=v.description||'';
+      $('vCategory').value=v.category_id||'';$('vStatus').value=v.status||'pending';$('vExternal').value=(v.video_url||'').startsWith('http')?v.video_url:'';
+      $('videoFormTitle').textContent='ভিডিও সম্পাদনা';switchTab('upload');
+    }
+    if(del){
+      if(!confirm('এই ভিডিওর রেকর্ড মুছবেন? Storage-এ থাকা ফাইল আলাদাভাবে থেকে যেতে পারে।'))return;
+      const {error}=await db.from('videos').delete().eq('id',del);
+      if(error){globalMessage('ভিডিও মুছতে সমস্যা: '+failText(error),true);return;}
+      globalMessage('ভিডিও রেকর্ড মুছে ফেলা হয়েছে।');await loadVideos();
+    }
+  });
+  $('refreshVideos').addEventListener('click',loadVideos);
+
+  $('liveForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const payload={title:$('liveTitle').value.trim(),live_url:$('liveUrl').value.trim(),thumbnail_url:$('liveThumb').value.trim()||null,is_active:$('liveActive').checked};
+    const {error}=await db.from('live_videos').insert(payload);
+    if(error){globalMessage('লাইভ যোগ হয়নি: '+failText(error),true);return;}
+    $('liveForm').reset();$('liveActive').checked=true;globalMessage('লাইভ লিংক যোগ হয়েছে।');await loadLive();
+  });
+  $('liveList').addEventListener('click',async e=>{
+    const del=e.target.dataset.delLive,toggle=e.target.dataset.toggleLive;
+    if(del){if(!confirm('লাইভ রেকর্ড মুছবেন?'))return;const {error}=await db.from('live_videos').delete().eq('id',del);if(error){globalMessage(failText(error),true);return;}await loadLive();}
+    if(toggle){const current=e.target.dataset.active==='1';const {error}=await db.from('live_videos').update({is_active:!current}).eq('id',toggle);if(error){globalMessage(failText(error),true);return;}await loadLive();}
+  });
+
+  checkAdmin();
+})();
+</script>
+</body>
+</html>
