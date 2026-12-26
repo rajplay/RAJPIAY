@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রাজ প্লে</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d16;color:#fff;font-family:Arial,sans-serif}
+header{background:#111827;padding:15px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #00d9ff}
+.logo{font-size:25px;font-weight:bold;color:#00eaff}
+.logo span{color:#ffbd35}
+.menu{font-size:27px;cursor:pointer}
+nav{display:none;background:#172033;padding:12px}
+nav a{display:block;color:white;text-decoration:none;padding:12px;border-bottom:1px solid #303b50}
+.search{padding:13px}
+.search input{width:100%;padding:13px;border-radius:8px;border:1px solid #00cfff;background:#172033;color:white;font-size:16px}
+.banner{margin:12px;padding:25px 15px;text-align:center;border-radius:12px;background:linear-gradient(120deg,#102b50,#5b176c);border:1px solid #00d9ff}
+.banner h2{color:#00f0ff;margin:5px}
+.banner p{color:#ddd}
+.section-title{margin:20px 12px 12px;border-left:4px solid #00eaff;padding-left:10px;font-size:19px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:5px 12px}
+.categories button{white-space:nowrap;border:1px solid #00d9ff;background:#172033;color:white;border-radius:20px;padding:9px 15px}
+.categories button.active{background:#00bcd4;color:#001018}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.video{background:#151e2e;border:1px solid #26374c;border-radius:10px;overflow:hidden}
+.thumb{height:115px;background:linear-gradient(135deg,#163d62,#64245f);display:flex;align-items:center;justify-content:center;font-size:35px;color:#00eaff}
+.video h3{font-size:14px;margin:10px 8px}
+.video p{font-size:12px;color:#aab7c8;margin:8px}
+.video button{margin:5px 8px 10px;background:#00cde8;color:#001018;border:0;border-radius:5px;padding:8px 12px}
+.empty{padding:20px;text-align:center;color:#b7c2d1;grid-column:1/-1}
+footer{text-align:center;padding:25px;color:#9aa9bd;background:#111827;margin-top:25px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111827;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #00bcd4}
+.bottom a{color:#dcecff;text-decoration:none;font-size:13px}
+main{padding-bottom:55px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">রাজ <span>প্লে</span></div>
+ <div class="menu" onclick="toggleMenu()">☰</div>
+</header>
+
+<nav id="menu">
+ <a href="#">হোম</a>
+ <a href="#videos">সকল ভিডিও</a>
+ <a href="#categories">ক্যাটাগরি</a>
+ <a href="#live">লাইভ</a>
+ <a href="#about">আমাদের সম্পর্কে</a>
+</nav>
+
+<main>
+<div class="search">
+ <input id="search" type="search" placeholder="ভিডিও খুঁজুন..." oninput="searchVideos()">
+</div>
+
+<div class="banner">
+ <h2>স্বাগতম রাজ প্লে-তে</h2>
+ <p>আপনার পছন্দের ভিডিও দেখুন এক জায়গায়</p>
+</div>
+
+<h3 class="section-title" id="categories">ভিডিও ক্যাটাগরি</h3>
+<div class="categories">
+ <button class="active" onclick="filterVideos('সব',this)">সব</button>
+ <button onclick="filterVideos('নাটক',this)">নাটক</button>
+ <button onclick="filterVideos('মুভি',this)">মুভি</button>
+ <button onclick="filterVideos('ইসলামিক',this)">ইসলামিক</button>
+ <button onclick="filterVideos('অন্যান্য',this)">অন্যান্য</button>
+</div>
+
+<h3 class="section-title" id="videos">সর্বশেষ ভিডিও</h3>
+<div class="videos" id="videoList">
+ <div class="video" data-category="নাটক">
+  <div class="thumb">▶</div>
+  <h3>নতুন নাটক</h3>
+  <p>ক্যাটাগরি: নাটক</p>
+  <button onclick="alert('ভিডিও শিগগিরই যুক্ত করা হবে।')">দেখুন</button>
+ </div>
+ <div class="video" data-category="মুভি">
+  <div class="thumb">▶</div>
+  <h3>নতুন মুভি</h3>
+  <p>ক্যাটাগরি: মুভি</p>
+  <button onclick="alert('ভিডিও শিগগিরই যুক্ত করা হবে।')">দেখুন</button>
+ </div>
+ <div class="video" data-category="ইসলামিক">
+  <div class="thumb">▶</div>
+  <h3>ইসলামিক ভিডিও</h3>
+  <p>ক্যাটাগরি: ইসলামিক</p>
+  <button onclick="alert('ভিডিও শিগগিরই যুক্ত করা হবে।')">দেখুন</button>
+ </div>
+ <div class="video" data-category="অন্যান্য">
+  <div class="thumb">▶</div>
+  <h3>অন্যান্য ভিডিও</h3>
+  <p>ক্যাটাগরি: অন্যান্য</p>
+  <button onclick="alert('ভিডিও শিগগিরই যুক্ত করা হবে।')">দেখুন</button>
+ </div>
+</div>
+
+<h3 class="section-title" id="live">লাইভ</h3>
+<div class="banner">
+ <h2>লাইভ বিভাগ</h2>
+ <p>লাইভ সম্প্রচার শিগগিরই যুক্ত করা হবে।</p>
+</div>
+
+<footer id="about">
+ <div class="logo">রাজ <span>প্লে</span></div>
+ <p>আপনার বিনোদনের ঠিকানা</p>
+ <p>© 2026 রাজ প্লে</p>
+</footer>
+</main>
+
+<div class="bottom">
+ <a href="#">⌂ হোম</a>
+ <a href="#videos">▶ ভিডিও</a>
+ <a href="#categories">▦ ক্যাটাগরি</a>
+ <a href="#live">● লাইভ</a>
+</div>
+
+<script>
+function toggleMenu(){
+ const m=document.getElementById('menu');
+ m.style.display=m.style.display==='block'?'none':'block';
+}
+function filterVideos(category,button){
+ document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ document.querySelectorAll('.video').forEach(v=>{
+  v.style.display=(category==='সব'||v.dataset.category===category)?'block':'none';
+ });
+}
+function searchVideos(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.video').forEach(v=>{
+  v.style.display=v.innerText.toLowerCase().includes(q)?'block':'none';
+ });
+}
+</script>
+</body>
+</html>
