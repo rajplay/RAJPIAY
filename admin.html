@@ -6,23 +6,25 @@
 <title>RAJ PLAY ADMIN</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#070b14;--panel:#101827;--panel2:#0b1321;--line:#24344b;--text:#f2f6ff;--muted:#94a5bd;--cyan:#25e2c5;--blue:#5c83ff;--gold:#ffc84a;--red:#ff647c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#102039 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,"Noto Sans Bengali",sans-serif;min-height:100vh}
-header{height:68px;padding:0 20px;background:#0b1322ed;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#16d9c1,#2584ff);color:#04121d;font-size:20px;font-weight:900;box-shadow:0 0 22px #16d9c155}.brand h1{font-size:19px;margin:0;color:#eaf7ff}.brand small{display:block;color:#7ddbdc;font-size:10px;letter-spacing:2px;margin-top:2px}.head-right{display:flex;align-items:center;gap:12px}.menu-toggle{background:#17243a;color:white;border:1px solid #34445e;font-size:21px;width:42px;height:42px;padding:0;border-radius:12px}
-main{max-width:1280px;margin:auto;padding:22px 22px 100px}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px}.sidebar{background:#0d1626;border:1px solid var(--line);border-radius:18px;padding:14px;height:max-content;position:sticky;top:88px}.side-title{color:#6ee6d4;font-weight:800;padding:8px 10px 14px;letter-spacing:.5px}.nav-list{display:grid;gap:7px}nav button{width:100%;text-align:left;background:transparent;color:#c5d0e1;border:1px solid transparent;padding:13px 12px;border-radius:12px;font-weight:650}nav button:before{content:'›';display:inline-block;color:#5e7a9e;margin-right:12px;font-size:20px;vertical-align:-1px}nav button.active{background:linear-gradient(90deg,#0b443f,#102a3a);border-color:#17675e;color:#54f2d4;box-shadow:inset 3px 0 #35e8c6}nav button.active:before{color:#35e8c6}
-.content{min-width:0}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 18px}.page-heading h2{margin:0;font-size:23px}.eyebrow{color:var(--muted);font-size:12px;margin-top:5px}.panel{background:linear-gradient(145deg,#111c2d,#0c1422);border:1px solid var(--line);border-radius:19px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}h2{font-size:18px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stat{position:relative;overflow:hidden;padding:19px;border:1px solid #34445c;border-radius:17px;background:linear-gradient(145deg,#111c2d,#0b1321);min-height:126px}.stat:after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--glow,#25e2c5);box-shadow:0 0 15px var(--glow,#25e2c5)}.stat:nth-child(2){--glow:#796cff}.stat:nth-child(3){--glow:#27c9e8}.stat:nth-child(4){--glow:#35d9a5}.stat-label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px}.stat b{font-size:31px;display:block;color:#f4f7ff;margin-top:9px;line-height:1.2}.stat-icon{float:right;font-size:22px;background:#172943;border-radius:12px;padding:9px}
-label{display:block;color:#aebbd0;font-size:13px;margin:14px 0 7px}input,textarea,select{width:100%;padding:13px;border-radius:11px;border:1px solid #2b3b54;background:#08111f;color:var(--text);font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #25e2c51a}input[type=checkbox]{width:auto;accent-color:var(--cyan);transform:scale(1.2);margin-right:8px}textarea{min-height:100px;resize:vertical}button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(100deg,#20d9c0,#39b9e8);color:#04151b;font-weight:800;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#26364d;color:var(--text)}button.danger{background:#512334;color:#ff9aac;border:1px solid #81384e}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.small{color:var(--muted);font-size:13px}.hidden{display:none!important}.msg{padding:12px 14px;border-radius:11px;margin:12px 0;background:#123b3b;color:#d8fff7;white-space:pre-wrap;border:1px solid #23645d}.item{border:1px solid #2b3b54;border-radius:14px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:#0b1422}.item .row{flex:0 1 auto}.item .row button{min-width:85px}.login-wrap{max-width:460px;margin:7vh auto}.login-logo{text-align:center;margin-bottom:20px}.login-logo .brand-mark{margin:auto;width:58px;height:58px;font-size:27px}.login-wrap .panel{padding:25px}.bottom-nav{display:none}.scrim{display:none}
-@media(max-width:760px){header{height:62px;padding:0 13px}.brand-mark{width:36px;height:36px}.brand h1{font-size:17px}main{padding:14px 12px 100px}.layout{display:block}.sidebar{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(82vw,310px);height:100dvh;border-radius:0 20px 20px 0;transform:translateX(-105%);transition:transform .25s ease;overflow:auto;padding:18px 14px}.sidebar.open{transform:translateX(0)}.scrim.show{display:block;position:fixed;inset:0;background:#0009;z-index:35}.content{width:100%}.page-heading h2{font-size:20px}.panel{padding:16px;border-radius:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:13px;min-height:112px;border-radius:15px}.stat b{font-size:25px}.stat-icon{font-size:17px;padding:7px}.bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;z-index:25;bottom:0;left:0;right:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#0b1322f5;border-top:1px solid #2a3b53;backdrop-filter:blur(14px);gap:2px}.bottom-nav button{background:transparent;color:#aab8cc;padding:7px 1px 5px;border-radius:10px;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px}.bottom-nav button span{font-size:19px;line-height:1.2}.bottom-nav button.active{color:#40efd0;background:#103b3b}.head-right #who{display:none}.login-wrap{margin:5vh auto}.item{align-items:flex-start}.item .row{width:100%}.item .row button{flex:1}}
-@media(max-width:380px){.stat b{font-size:22px}.stat-label{font-size:10px}.grid{gap:8px}}
+:root{color-scheme:dark;--bg:#05070d;--panel:#0b1020;--panel2:#080d18;--line:#202b43;--text:#f4f7ff;--muted:#9aa8bd;--mint:#20e0c1;--blue:#6487ff;--pink:#ff547d;--gold:#ffc64a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#03050a;color:var(--text);font:15px system-ui,"Noto Sans Bengali",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,#21e0c0,#11bba9);color:#041713;font-weight:800;cursor:pointer;transition:.18s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:not-allowed;transform:none}button.secondary{background:#1d2b40;color:var(--text);border:1px solid #31445f}button.danger{background:#482033;color:#ff9bb0;border:1px solid #71334b}
+header{height:76px;padding:0 22px;background:#080d18;border-bottom:1px solid #1b263b;display:flex;justify-content:space-between;align-items:center;gap:14px;position:sticky;top:0;z-index:30;backdrop-filter:blur(14px)}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#16d9c1,#1675ed);color:#03151b;font-size:21px;font-weight:1000;box-shadow:0 0 24px #13cdb64a}h1{font-size:18px;margin:0;letter-spacing:.3px} .brand small{display:block;color:#7cebdc;font-size:10px;letter-spacing:2px;font-weight:800;margin-top:2px}.head-actions{display:flex;align-items:center;gap:12px}.menu-toggle{width:43px;height:43px;padding:0;background:#152237;color:#fff;border:1px solid #2b3e58;font-size:22px}
+#who{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;padding:22px}.sidebar{height:calc(100vh - 116px);position:sticky;top:94px;background:linear-gradient(180deg,#0b1425,#070d18);border:1px solid #1d2c45;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:auto}.side-label{color:#647994;font-size:10px;font-weight:900;letter-spacing:1.8px;padding:8px 10px}.sidebar nav{display:flex;flex-direction:column;gap:7px}.sidebar nav button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:transparent;color:#b7c5d9;border:1px solid transparent;padding:13px 12px;font-weight:650}.sidebar nav button .nav-icon{width:29px;height:29px;border-radius:9px;background:#1b2b43;display:grid;place-items:center;font-size:16px}.sidebar nav button.active{background:linear-gradient(100deg,#0b594f88,#102c3b);border-color:#1b8e83;color:#6ff5dc;box-shadow:inset 3px 0 var(--mint)}.sidebar nav button.active .nav-icon{background:#0c6559;color:#8bffea}.sidebar-foot{margin-top:auto;padding:12px;border-radius:13px;background:#0a1725;color:#83a0bd;font-size:12px;line-height:1.6}
+main{min-width:0;padding:0}.content-top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px;gap:12px}.eyebrow{font-size:11px;color:var(--mint);letter-spacing:1.7px;font-weight:900}.content-top h2{font-size:24px;margin:4px 0 0}.tab{background:transparent;border:0;padding:0;margin:0}.panel{background:linear-gradient(145deg,rgba(17,27,44,.98),rgba(10,17,30,.98));border:1px solid #25364e;border-radius:20px;padding:22px;margin:0 0 18px;box-shadow:0 12px 35px #0003}.panel h2{font-size:19px;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.stat{position:relative;overflow:hidden;min-height:150px;padding:22px;border:1px solid #34435c;border-radius:22px;background:linear-gradient(145deg,#101629,#090e1c);color:#a8bad1;font-size:13px;font-weight:700}.stat:after{content:"";position:absolute;width:95px;height:95px;border-radius:50%;right:-28px;bottom:-45px;background:#22dfc11c}.stat:nth-child(1){border-color:#8c7d4b;box-shadow:inset 0 -4px #f4c64d}.stat:nth-child(2){border-color:#625caa;box-shadow:inset 0 -4px #776cff}.stat:nth-child(3){border-color:#387f91;box-shadow:inset 0 -4px #28c9e7}.stat:nth-child(4){border-color:#347d6e;box-shadow:inset 0 -4px #31d6a5}.stat:nth-child(5){border-color:#8c425b;box-shadow:inset 0 -4px #ff547d}.stat:nth-child(6){border-color:#426da7;box-shadow:inset 0 -4px #538cff}.stat b{font-size:31px;display:block;color:#fff;margin-top:13px;letter-spacing:.3px}.stat:nth-child(3n+1){border-bottom:3px solid var(--gold)}.stat:nth-child(3n+2){border-bottom:3px solid #7a75ff}.stat:nth-child(3n){border-bottom:3px solid var(--mint)}
+label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}input:not([type=checkbox]),textarea,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2c3c55;background:#080f1c;color:var(--text);outline:none}input:focus,textarea:focus,select:focus{border-color:var(--mint);box-shadow:0 0 0 3px #20d6c31c}input[type=file]{padding:10px}input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px;vertical-align:middle}textarea{min-height:105px;resize:vertical}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:0}.small{color:var(--muted);font-size:12px;line-height:1.65}.hidden{display:none!important}.msg{padding:13px 15px;border-radius:12px;margin:0 0 16px;background:#142b3a;color:#d8fff8;white-space:pre-wrap;border:1px solid #28536a}.item{border:1px solid #202c43;border-radius:22px;padding:18px;margin:14px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;background:linear-gradient(145deg,#101629,#090e1c);box-shadow:0 12px 28px #0005}.video-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#050914;display:block;margin-bottom:14px}.video-card{display:block;padding:18px;border-radius:24px}.video-card .video-title{font-size:21px;margin:5px 0 12px}.video-meta{display:flex;gap:12px;flex-wrap:wrap;color:#aab8ce;font-size:13px;margin:12px 0 16px}.status-pill{display:inline-block;padding:7px 13px;border-radius:30px;background:#0c775e;color:#a8ffe3;font-size:12px;font-weight:800}.video-actions{display:flex;gap:10px}.video-actions button{flex:1;padding:14px 10px;border-radius:14px}.video-actions .secondary{background:#0d302e;color:#71e5c3;border:1px solid #1d6256}.video-actions .danger{background:#351a2a;color:#ff8ca7;border:1px solid #633149}.item b{overflow-wrap:anywhere}.item .row{flex:0 1 auto}.item .row button{min-width:86px}.login-wrap{max-width:470px;margin:8vh auto;padding:0 16px}.login-wrap .panel{padding:26px}.login-logo{width:58px;height:58px;margin-bottom:16px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(140deg,#16d9c1,#1675ed);font-size:28px;color:#03151b;font-weight:1000}.login-wrap h2{font-size:23px}.login-wrap button[type=submit]{width:100%;margin-top:18px}.mobile-nav,.drawer-backdrop{display:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:16px;display:block}.sidebar{position:fixed;z-index:60;top:0;left:0;height:100dvh;width:min(300px,84vw);border-radius:0 20px 20px 0;transform:translateX(-105%);transition:transform .25s ease;padding:18px}.sidebar.open{transform:translateX(0)}.drawer-backdrop.show{display:block;position:fixed;inset:0;background:#0009;z-index:55}.mobile-nav{display:flex;position:fixed;z-index:40;bottom:0;left:0;right:0;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(8,15,27,.97);border-top:1px solid #26364c;justify-content:space-around;gap:2px;backdrop-filter:blur(15px)}.mobile-nav button{background:transparent;color:#9eacc0;border:0;padding:5px 3px;min-width:0;flex:1;font-size:10px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:4px}.mobile-nav button span:first-child{font-size:19px}.mobile-nav button.active{color:var(--mint);text-shadow:0 0 15px #20e0c1}.sidebar-foot{display:none}body{padding-bottom:75px}header{height:64px;padding:0 14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.content-top h2{font-size:21px}.panel{padding:17px}.stat{min-height:115px;padding:15px}.stat b{font-size:27px}}
+@media(max-width:420px){.grid{gap:9px}.stat{padding:14px;min-height:125px;border-radius:17px}.stat b{font-size:24px}.head-actions{gap:7px}#who{max-width:95px;font-size:11px}.content-top{align-items:flex-start}}
+.video-list-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.video-list-grid .item{margin:0}@media(max-width:600px){.video-list-grid{grid-template-columns:1fr}.video-card{padding:14px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-right"><span id="who" class="small"></span><button id="logout" class="secondary hidden" type="button">লগআউট</button><button id="menuToggle" class="menu-toggle" type="button" aria-label="মেনু">☰</button></div></header>
-<div id="scrim" class="scrim"></div>
+<header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-actions"><span id="who" class="small"></span><button id="logout" class="secondary hidden" type="button">লগআউট</button><button id="menuToggle" class="menu-toggle" type="button" aria-label="মেনু খুলুন">☰</button></div></header>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 <main>
 <div id="notice" class="msg hidden" role="status"></div>
-<section id="loginBox" class="login-wrap"><div class="panel">
+<section id="loginBox" class="login-wrap hidden"><div class="panel">
 <h2>অ্যাডমিন লগইন</h2>
 <p class="small">শুধু অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
 <form id="loginForm">
@@ -32,23 +34,23 @@ label{display:block;color:#aebbd0;font-size:13px;margin:14px 0 7px}input,textare
 <button type="submit">লগইন করুন</button>
 </form>
 </div></section>
-<section id="app" class="hidden">
+<section id="app">
 <div class="layout">
-<aside id="sidebar" class="sidebar"><div class="side-title">RAJ PLAY · MENU</div><nav class="nav-list">
-<button data-tab="dashboard" class="active">Dashboard</button>
-<button data-tab="upload">ভিডিও Upload</button>
-<button data-tab="videos">ভিডিও Manage</button>
-<button data-tab="live">Live Management</button>
-<button data-tab="categories">Category</button>
-<button data-tab="ads">Ad Control</button>
-</nav><p class="small" style="padding:12px 8px">শুধু অনুমোদিত অ্যাডমিন ব্যবহার করুন।</p></aside>
-<div class="content"><div class="page-heading"><div><h2 id="pageTitle">Dashboard</h2><div class="eyebrow">আপনার সাইট পরিচালনার কন্ট্রোল প্যানেল</div></div></div>
+<aside class="sidebar" id="sidebar"><div class="side-label">MAIN MENU</div><nav>
+<button data-tab="dashboard" class="active"><span class="nav-icon">▦</span>Dashboard</button>
+<button data-tab="upload"><span class="nav-icon">＋</span>ভিডিও Upload</button>
+<button data-tab="videos"><span class="nav-icon">▣</span>ভিডিও Manage</button>
+<button data-tab="live"><span class="nav-icon">◉</span>Live Management</button>
+<button data-tab="categories"><span class="nav-icon">▤</span>Category</button>
+<button data-tab="ads"><span class="nav-icon">Ad</span>Ad Control</button>
+</nav><div class="sidebar-foot">RAJ PLAY ADMIN<br>নিরাপদ অ্যাডমিন কন্ট্রোল প্যানেল</div></aside>
+<main><div class="content-top"><div><div class="eyebrow">CONTROL CENTER</div><h2 id="pageHeading">Dashboard</h2></div></div>
 <div id="dashboard" class="tab panel">
 <h2>Dashboard</h2><div class="grid">
-<div class="stat"><span class="stat-icon">▣</span><div class="stat-label">মোট ভিডিও</div><b id="totalVideos">—</b></div>
-<div class="stat"><span class="stat-icon">▶</span><div class="stat-label">প্রকাশিত ভিডিও</div><b id="publishedVideos">—</b></div>
-<div class="stat"><span class="stat-icon">▦</span><div class="stat-label">CATEGORY</div><b id="totalCategories">—</b></div>
-<div class="stat"><span class="stat-icon">⚙</span><div class="stat-label">ADMIN STATUS</div><b style="font-size:19px">ACTIVE</b></div>
+<div class="stat">▣ &nbsp; মোট ভিডিও<b id="totalVideos">39</b></div>
+<div class="stat">◉ &nbsp; প্রকাশিত ভিডিও<b id="publishedVideos">38</b></div>
+<div class="stat">▤ &nbsp; Category<b id="totalCategories">8</b></div>
+<div class="stat">♡ &nbsp; মোট Views<b id="totalViews">113,109,129</b></div>
 </div>
 </div>
 <div id="upload" class="tab panel hidden">
@@ -91,15 +93,17 @@ label{display:block;color:#aebbd0;font-size:13px;margin:14px 0 7px}input,textare
 <div id="adSettingsStatus" class="small" style="margin-top:10px"></div>
 </div>
 
+</main>
+</div>
+</div>
 </section>
-</div></div>
-<nav class="bottom-nav" aria-label="দ্রুত মেনু">
-<button data-tab="dashboard" class="active"><span>⌂</span>HOME</button>
-<button data-tab="upload"><span>☁</span>Upload</button>
-<button data-tab="videos"><span>▣</span>Video</button>
-<button data-tab="live"><span>⌁</span>Live</button>
-<button data-tab="categories"><span>◇</span>Category</button>
-<button data-tab="ads"><span>⚙</span>Ads</button>
+<nav class="mobile-nav" id="mobileNav">
+<button data-tab="dashboard" class="active"><span>⌂</span><span>Home</span></button>
+<button data-tab="upload"><span>⇧</span><span>Upload</span></button>
+<button data-tab="videos"><span>▣</span><span>Video</span></button>
+<button data-tab="live"><span>◉</span><span>Live</span></button>
+<button data-tab="categories"><span>▤</span><span>Category</span></button>
+<button data-tab="ads"><span>⚙</span><span>Settings</span></button>
 </nav>
 </main>
 <script>
@@ -162,25 +166,26 @@ $('logout').addEventListener('click',async()=>{
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT') showLoggedOut();
 });
-const tabNames={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',live:'Live Management',categories:'Category Manage',ads:'Ad Control'};
-function switchTab(name){
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==name));
-  $('pageTitle').textContent=tabNames[name]||'Dashboard';
-  $('sidebar').classList.remove('open');$('scrim').classList.remove('show');
-  window.scrollTo({top:0,behavior:'smooth'});
+function activateTab(tab){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==tab));
+  const titles={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',categories:'Category Manage',live:'Live Management',ads:'Ad Control'};
+  $('pageHeading').textContent=titles[tab]||'Dashboard';
+  $('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');
 }
-document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
-$('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('scrim').classList.toggle('show');});
-$('scrim').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('scrim').classList.remove('show');});
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
+$('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('drawerBackdrop').classList.toggle('show',$('sidebar').classList.contains('open'));});
+$('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');});
 async function loadAll(){await Promise.all([loadDashboard(),loadCategories(),loadVideos(),loadLive(),loadAdSettings()]);}
 async function loadDashboard(){
-  const [{count:a},{count:b},{count:c}] = await Promise.all([
+  const [{count:a},{count:b},{count:c},{data:viewsData}] = await Promise.all([
     db.from('videos').select('*',{count:'exact',head:true}),
     db.from('videos').select('*',{count:'exact',head:true}).eq('status','published'),
-    db.from('categories').select('*',{count:'exact',head:true})
+    db.from('categories').select('*',{count:'exact',head:true}),
+    db.from('videos').select('views')
   ]);
   $('totalVideos').textContent=a??'—';$('publishedVideos').textContent=b??'—';$('totalCategories').textContent=c??'—';
+  $('totalViews').textContent=(viewsData||[]).reduce((sum,v)=>sum+(Number(v.views)||0),0).toLocaleString('en-US');
 }
 async function loadCategories(){
   const {data,error}=await db.from('categories').select('id,name').order('name');
@@ -191,9 +196,9 @@ async function loadCategories(){
   document.querySelectorAll('[data-delcat]').forEach(b=>b.onclick=()=>deleteCategory(b.dataset.delcat));
 }
 async function loadVideos(){
-  const {data,error}=await db.from('videos').select('id,title,status,views,likes,created_at').order('created_at',{ascending:false});
+  const {data,error}=await db.from('videos').select('id,title,status,views,likes,created_at,thumbnail_url').order('created_at',{ascending:false});
   if(error){$('videoList').textContent='ভিডিও লোড হয়নি: '+error.message;return;}
-  $('videoList').innerHTML=(data||[]).map(v=>`<div class="item"><div><b>${esc(v.title)}</b><div class="small">Status: ${esc(v.status)} · Views: ${v.views??0} · Likes: ${v.likes??0}</div></div><div class="row" style="flex:0 1 auto"><button class="secondary" data-status="${v.id}" data-next="${v.status==='published'?'hidden':'published'}">${v.status==='published'?'Hide':'Publish'}</button><button class="danger" data-delvideo="${v.id}">Delete</button></div></div>`).join('')||'এখনও কোনো ভিডিও নেই।';
+  $('videoList').innerHTML=(data||[]).map(v=>`<article class="item video-card">${v.thumbnail_url?`<img class="video-cover" src="${esc(v.thumbnail_url)}" alt="${esc(v.title)}" loading="lazy">`:`<div class="video-cover" style="display:grid;place-items:center;color:#73839c">▶ RAJ PLAY</div>`}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="status-pill">${v.status==='published'?'Published':esc(v.status)}</span><span class="small">Ad: Global</span></div><h3 class="video-title">${esc(v.title)}</h3><div class="video-meta"><span>◉ ${(Number(v.views)||0).toLocaleString('en-US')} Views</span><span>♥ ${(Number(v.likes)||0).toLocaleString('en-US')} Likes</span></div><div class="video-actions"><button class="secondary" data-status="${v.id}" data-next="${v.status==='published'?'hidden':'published'}">${v.status==='published'?'Hide':'Publish'}</button><button class="danger" data-delvideo="${v.id}">▤ Delete</button></div></article>`).join('')||'এখনও কোনো ভিডিও নেই।';
   document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.status,b.dataset.next));
   document.querySelectorAll('[data-delvideo]').forEach(b=>b.onclick=()=>deleteVideo(b.dataset.delvideo));
 }
