@@ -6,38 +6,23 @@
 <title>RAJ PLAY ADMIN</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#090d16;--panel:#111a2a;--line:#26364d;--text:#eef4ff;--muted:#9aabc2;--accent:#20d6c3;--red:#ff647c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,"Noto Sans Bengali",sans-serif}
-header{padding:18px 16px;background:#101a2a;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:21px;margin:0;color:var(--accent)}main{max-width:1100px;margin:auto;padding:18px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-h2{font-size:18px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
-input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#09111e;color:var(--text);font:inherit}
-textarea{min-height:80px}button{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#061318;font-weight:700;font:inherit;cursor:pointer}
-button.secondary{background:#26364d;color:var(--text)}button.danger{background:var(--red);color:#21060d}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}nav button{background:#1a2940;color:var(--text)}nav button.active{background:var(--accent);color:#061318}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.stat{padding:16px;border:1px solid var(--line);border-radius:12px;background:#0c1523}.stat b{font-size:25px;display:block;color:var(--accent)}
-.item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.small{color:var(--muted);font-size:13px}.hidden{display:none!important}
-.dash-section{margin-top:20px}.dash-section h3{font-size:16px;margin:0 0 10px}
-.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.dash-stat{padding:13px;border:1px solid var(--line);border-radius:11px;background:#0c1523;min-height:88px}
-.dash-stat span{display:block;color:var(--muted);font-size:12px}
-.dash-stat b{display:block;font-size:22px;color:var(--accent);margin-top:7px;overflow-wrap:anywhere}
-.dash-stat em{display:block;font-size:11px;color:var(--muted);font-style:normal;margin-top:4px}
-.dash-list{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
-.dash-list .item{margin:6px 0;padding:8px}
-.chart-note{padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}
-.dash-actions{display:flex;gap:8px;flex-wrap:wrap}
-.msg{padding:10px;border-radius:8px;margin:10px 0;background:#16283b;color:#d8f7f2;white-space:pre-wrap}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-@media(max-width:600px){main{padding:12px}header{padding:14px}button{padding:10px 12px}}
+:root{color-scheme:dark;--bg:#070b14;--panel:#101827;--panel2:#0b1321;--line:#24344b;--text:#f2f6ff;--muted:#94a5bd;--cyan:#25e2c5;--blue:#5c83ff;--gold:#ffc84a;--red:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#102039 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,"Noto Sans Bengali",sans-serif;min-height:100vh}
+header{height:68px;padding:0 20px;background:#0b1322ed;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#16d9c1,#2584ff);color:#04121d;font-size:20px;font-weight:900;box-shadow:0 0 22px #16d9c155}.brand h1{font-size:19px;margin:0;color:#eaf7ff}.brand small{display:block;color:#7ddbdc;font-size:10px;letter-spacing:2px;margin-top:2px}.head-right{display:flex;align-items:center;gap:12px}.menu-toggle{background:#17243a;color:white;border:1px solid #34445e;font-size:21px;width:42px;height:42px;padding:0;border-radius:12px}
+main{max-width:1280px;margin:auto;padding:22px 22px 100px}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px}.sidebar{background:#0d1626;border:1px solid var(--line);border-radius:18px;padding:14px;height:max-content;position:sticky;top:88px}.side-title{color:#6ee6d4;font-weight:800;padding:8px 10px 14px;letter-spacing:.5px}.nav-list{display:grid;gap:7px}nav button{width:100%;text-align:left;background:transparent;color:#c5d0e1;border:1px solid transparent;padding:13px 12px;border-radius:12px;font-weight:650}nav button:before{content:'›';display:inline-block;color:#5e7a9e;margin-right:12px;font-size:20px;vertical-align:-1px}nav button.active{background:linear-gradient(90deg,#0b443f,#102a3a);border-color:#17675e;color:#54f2d4;box-shadow:inset 3px 0 #35e8c6}nav button.active:before{color:#35e8c6}
+.content{min-width:0}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 18px}.page-heading h2{margin:0;font-size:23px}.eyebrow{color:var(--muted);font-size:12px;margin-top:5px}.panel{background:linear-gradient(145deg,#111c2d,#0c1422);border:1px solid var(--line);border-radius:19px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}h2{font-size:18px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stat{position:relative;overflow:hidden;padding:19px;border:1px solid #34445c;border-radius:17px;background:linear-gradient(145deg,#111c2d,#0b1321);min-height:126px}.stat:after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--glow,#25e2c5);box-shadow:0 0 15px var(--glow,#25e2c5)}.stat:nth-child(2){--glow:#796cff}.stat:nth-child(3){--glow:#27c9e8}.stat:nth-child(4){--glow:#35d9a5}.stat-label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px}.stat b{font-size:31px;display:block;color:#f4f7ff;margin-top:9px;line-height:1.2}.stat-icon{float:right;font-size:22px;background:#172943;border-radius:12px;padding:9px}
+label{display:block;color:#aebbd0;font-size:13px;margin:14px 0 7px}input,textarea,select{width:100%;padding:13px;border-radius:11px;border:1px solid #2b3b54;background:#08111f;color:var(--text);font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #25e2c51a}input[type=checkbox]{width:auto;accent-color:var(--cyan);transform:scale(1.2);margin-right:8px}textarea{min-height:100px;resize:vertical}button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(100deg,#20d9c0,#39b9e8);color:#04151b;font-weight:800;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#26364d;color:var(--text)}button.danger{background:#512334;color:#ff9aac;border:1px solid #81384e}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.small{color:var(--muted);font-size:13px}.hidden{display:none!important}.msg{padding:12px 14px;border-radius:11px;margin:12px 0;background:#123b3b;color:#d8fff7;white-space:pre-wrap;border:1px solid #23645d}.item{border:1px solid #2b3b54;border-radius:14px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:#0b1422}.item .row{flex:0 1 auto}.item .row button{min-width:85px}.login-wrap{max-width:460px;margin:7vh auto}.login-logo{text-align:center;margin-bottom:20px}.login-logo .brand-mark{margin:auto;width:58px;height:58px;font-size:27px}.login-wrap .panel{padding:25px}.bottom-nav{display:none}.scrim{display:none}
+@media(max-width:760px){header{height:62px;padding:0 13px}.brand-mark{width:36px;height:36px}.brand h1{font-size:17px}main{padding:14px 12px 100px}.layout{display:block}.sidebar{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(82vw,310px);height:100dvh;border-radius:0 20px 20px 0;transform:translateX(-105%);transition:transform .25s ease;overflow:auto;padding:18px 14px}.sidebar.open{transform:translateX(0)}.scrim.show{display:block;position:fixed;inset:0;background:#0009;z-index:35}.content{width:100%}.page-heading h2{font-size:20px}.panel{padding:16px;border-radius:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:13px;min-height:112px;border-radius:15px}.stat b{font-size:25px}.stat-icon{font-size:17px;padding:7px}.bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;z-index:25;bottom:0;left:0;right:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#0b1322f5;border-top:1px solid #2a3b53;backdrop-filter:blur(14px);gap:2px}.bottom-nav button{background:transparent;color:#aab8cc;padding:7px 1px 5px;border-radius:10px;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px}.bottom-nav button span{font-size:19px;line-height:1.2}.bottom-nav button.active{color:#40efd0;background:#103b3b}.head-right #who{display:none}.login-wrap{margin:5vh auto}.item{align-items:flex-start}.item .row{width:100%}.item .row button{flex:1}}
+@media(max-width:380px){.stat b{font-size:22px}.stat-label{font-size:10px}.grid{gap:8px}}
 </style>
 </head>
 <body>
-<header><h1>রাজ প্লে · ADMIN</h1><div class="row" style="flex:0 1 auto"><span id="who" class="small"></span><button id="logout" class="secondary hidden" type="button">লগআউট</button></div></header>
+<header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-right"><span id="who" class="small"></span><button id="logout" class="secondary hidden" type="button">লগআউট</button><button id="menuToggle" class="menu-toggle" type="button" aria-label="মেনু">☰</button></div></header>
+<div id="scrim" class="scrim"></div>
 <main>
 <div id="notice" class="msg hidden" role="status"></div>
-<section id="loginBox" class="panel">
+<section id="loginBox" class="login-wrap"><div class="panel">
 <h2>অ্যাডমিন লগইন</h2>
 <p class="small">শুধু অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
 <form id="loginForm">
@@ -46,60 +31,25 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}nav button{background:#1a2
 <p class="small">এই ব্রাউজার ট্যাবের সেশন ব্যবহার হবে। Remember Me চালু নেই।</p>
 <button type="submit">লগইন করুন</button>
 </form>
-</section>
+</div></section>
 <section id="app" class="hidden">
-<nav>
+<div class="layout">
+<aside id="sidebar" class="sidebar"><div class="side-title">RAJ PLAY · MENU</div><nav class="nav-list">
 <button data-tab="dashboard" class="active">Dashboard</button>
 <button data-tab="upload">ভিডিও Upload</button>
 <button data-tab="videos">ভিডিও Manage</button>
+<button data-tab="live">Live Management</button>
 <button data-tab="categories">Category</button>
-<button data-tab="live">Live</button>
 <button data-tab="ads">Ad Control</button>
-</nav>
+</nav><p class="small" style="padding:12px 8px">শুধু অনুমোদিত অ্যাডমিন ব্যবহার করুন।</p></aside>
+<div class="content"><div class="page-heading"><div><h2 id="pageTitle">Dashboard</h2><div class="eyebrow">আপনার সাইট পরিচালনার কন্ট্রোল প্যানেল</div></div></div>
 <div id="dashboard" class="tab panel">
-<h2>Dashboard · রাজ প্লে</h2>
-<div class="dash-section"><h3>ভিডিও ও দর্শক</h3><div class="dash-grid">
-<div class="dash-stat"><span>Total Videos</span><b id="totalVideos">—</b><em>মোট ভিডিও সংখ্যা</em></div>
-<div class="dash-stat"><span>Published Videos</span><b id="publishedVideos">—</b><em>প্রকাশিত ভিডিও</em></div>
-<div class="dash-stat"><span>Pending Videos</span><b id="pendingVideos">—</b><em>অনুমোদনের অপেক্ষায়</em></div>
-<div class="dash-stat"><span>Hidden Videos</span><b id="hiddenVideos">—</b><em>লুকানো ভিডিও</em></div>
-<div class="dash-stat"><span>Total Views</span><b id="totalViews">—</b><em>সব ভিডিওর মোট ভিউ</em></div>
-<div class="dash-stat"><span>Total Likes</span><b id="totalLikes">—</b><em>সব ভিডিওর মোট লাইক</em></div>
-<div class="dash-stat"><span>Total Comments</span><b id="totalComments">ডেটা নেই</b><em>কমেন্ট মডিউল যুক্ত হলে গণনা হবে</em></div>
-<div class="dash-stat"><span>Total Shares</span><b id="totalShares">ডেটা নেই</b><em>শেয়ার ট্র্যাকিং যুক্ত হলে গণনা হবে</em></div>
-<div class="dash-stat"><span>Total Categories</span><b id="totalCategories">—</b><em>মোট ক্যাটাগরি</em></div>
-<div class="dash-stat"><span>Total Users</span><b id="totalUsers">ডেটা নেই</b><em>নিরাপদ user-count সংযোগ প্রয়োজন</em></div>
-<div class="dash-stat"><span>Active Users</span><b id="activeUsers">ডেটা নেই</b><em>অনলাইন উপস্থিতি ট্র্যাকিং নেই</em></div>
-</div></div>
-<div class="dash-section"><h3>লাইভ ও বিজ্ঞাপন</h3><div class="dash-grid">
-<div class="dash-stat"><span>Total Live Videos</span><b id="totalLive">—</b></div>
-<div class="dash-stat"><span>Active Live</span><b id="activeLive">—</b></div>
-<div class="dash-stat"><span>Inactive Live</span><b id="inactiveLive">—</b></div>
-<div class="dash-stat"><span>Ad Status</span><b id="adStatus">—</b></div>
-<div class="dash-stat"><span>Guest Ads</span><b id="guestAdStatus">—</b></div>
-<div class="dash-stat"><span>Ad-Free Users</span><b id="adFreeUsers">ডেটা নেই</b><em>২৪ ঘণ্টার পাস গণনার RPC প্রয়োজন</em></div>
-<div class="dash-stat"><span>Website Status</span><b id="websiteStatus">Admin চালু</b><em>মূল সাইটের uptime পরীক্ষা যুক্ত নেই</em></div>
-<div class="dash-stat"><span>Storage Usage</span><b id="storageUsage">ডেটা নেই</b><em>Storage usage API সংযোগ প্রয়োজন</em></div>
-</div></div>
-<div class="dash-section"><h3>সময়ভিত্তিক ভিউ</h3><div class="dash-grid">
-<div class="dash-stat"><span>Today's Views</span><b id="todayViews">ডেটা নেই</b></div>
-<div class="dash-stat"><span>Yesterday's Views</span><b id="yesterdayViews">ডেটা নেই</b></div>
-<div class="dash-stat"><span>This Month Views</span><b id="monthViews">ডেটা নেই</b></div>
-</div><div class="chart-note">দৈনিক/সাপ্তাহিক/মাসিক চার্ট এবং সময়ভিত্তিক ভিউ দেখাতে প্রতিটি view-এর timestamp-সহ আলাদা analytics log দরকার। বর্তমান ডেটাবেসে শুধু ভিডিওর মোট views আছে; তাই এখানে অনুমানভিত্তিক চার্ট দেখানো হচ্ছে না।</div></div>
-<div class="dash-section"><h3>সাম্প্রতিক ও জনপ্রিয়</h3><div class="grid">
-<div class="dash-list"><b>Recent Uploads</b><div id="recentUploads" class="small">লোড হচ্ছে…</div></div>
-<div class="dash-list"><b>Most Viewed Videos</b><div id="mostViewed" class="small">লোড হচ্ছে…</div></div>
-<div class="dash-list"><b>Most Liked Videos</b><div id="mostLiked" class="small">লোড হচ্ছে…</div></div>
-<div class="dash-list"><b>Recent Users</b><div id="recentUsers" class="small">Auth user list সংযোগ এখনো নেই।</div></div>
-<div class="dash-list"><b>Recent Admin Activity</b><div id="adminActivity" class="small">অ্যাক্টিভিটি লগ টেবিল এখনো নেই।</div></div>
-</div></div>
-<div class="dash-section"><h3>দ্রুত কাজ</h3><div class="dash-actions">
-<button type="button" data-goto="upload">নতুন ভিডিও Upload</button>
-<button type="button" data-goto="categories">Category তৈরি</button>
-<button type="button" data-goto="live">Live নিয়ন্ত্রণ</button>
-<button type="button" data-goto="ads">বিজ্ঞাপন নিয়ন্ত্রণ</button>
-<button type="button" id="refreshDashboard" class="secondary">Dashboard Refresh</button>
-</div></div>
+<h2>Dashboard</h2><div class="grid">
+<div class="stat"><span class="stat-icon">▣</span><div class="stat-label">মোট ভিডিও</div><b id="totalVideos">—</b></div>
+<div class="stat"><span class="stat-icon">▶</span><div class="stat-label">প্রকাশিত ভিডিও</div><b id="publishedVideos">—</b></div>
+<div class="stat"><span class="stat-icon">▦</span><div class="stat-label">CATEGORY</div><b id="totalCategories">—</b></div>
+<div class="stat"><span class="stat-icon">⚙</span><div class="stat-label">ADMIN STATUS</div><b style="font-size:19px">ACTIVE</b></div>
+</div>
 </div>
 <div id="upload" class="tab panel hidden">
 <h2>নতুন ভিডিও যোগ করুন</h2>
@@ -142,6 +92,15 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}nav button{background:#1a2
 </div>
 
 </section>
+</div></div>
+<nav class="bottom-nav" aria-label="দ্রুত মেনু">
+<button data-tab="dashboard" class="active"><span>⌂</span>HOME</button>
+<button data-tab="upload"><span>☁</span>Upload</button>
+<button data-tab="videos"><span>▣</span>Video</button>
+<button data-tab="live"><span>⌁</span>Live</button>
+<button data-tab="categories"><span>◇</span>Category</button>
+<button data-tab="ads"><span>⚙</span>Ads</button>
+</nav>
 </main>
 <script>
 (() => {
@@ -203,45 +162,25 @@ $('logout').addEventListener('click',async()=>{
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT') showLoggedOut();
 });
-document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===btn));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==btn.dataset.tab));
-}));
-document.querySelectorAll('[data-goto]').forEach(btn=>btn.addEventListener('click',()=>{
-  const target=btn.dataset.goto;
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===target));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==target));
-}));
-$('refreshDashboard').addEventListener('click',loadDashboard);
+const tabNames={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',live:'Live Management',categories:'Category Manage',ads:'Ad Control'};
+function switchTab(name){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==name));
+  $('pageTitle').textContent=tabNames[name]||'Dashboard';
+  $('sidebar').classList.remove('open');$('scrim').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+$('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('scrim').classList.toggle('show');});
+$('scrim').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('scrim').classList.remove('show');});
 async function loadAll(){await Promise.all([loadDashboard(),loadCategories(),loadVideos(),loadLive(),loadAdSettings()]);}
 async function loadDashboard(){
-  const [allV,pubV,pendV,hideV,cats,liveRows,videoRows,settings] = await Promise.all([
-    db.from('videos').select('id',{count:'exact',head:true}),
-    db.from('videos').select('id',{count:'exact',head:true}).eq('status','published'),
-    db.from('videos').select('id',{count:'exact',head:true}).eq('status','pending'),
-    db.from('videos').select('id',{count:'exact',head:true}).eq('status','hidden'),
-    db.from('categories').select('id',{count:'exact',head:true}),
-    db.from('live_videos').select('id,is_active'),
-    db.from('videos').select('id,title,status,views,likes,created_at').order('created_at',{ascending:false}),
-    db.from('site_settings').select('setting_name,setting_value').in('setting_name',['guest_ads_enabled'])
+  const [{count:a},{count:b},{count:c}] = await Promise.all([
+    db.from('videos').select('*',{count:'exact',head:true}),
+    db.from('videos').select('*',{count:'exact',head:true}).eq('status','published'),
+    db.from('categories').select('*',{count:'exact',head:true})
   ]);
-  const set=(id,val)=>{const el=$(id);if(el)el.textContent=val??'—';};
-  set('totalVideos',allV.count);set('publishedVideos',pubV.count);
-  set('pendingVideos',pendV.count);set('hiddenVideos',hideV.count);set('totalCategories',cats.count);
-  const rows=videoRows.data||[];
-  set('totalViews',rows.reduce((n,v)=>n+(Number(v.views)||0),0).toLocaleString('bn-BD'));
-  set('totalLikes',rows.reduce((n,v)=>n+(Number(v.likes)||0),0).toLocaleString('bn-BD'));
-  const lives=liveRows.data||[];
-  set('totalLive',lives.length);set('activeLive',lives.filter(x=>x.is_active).length);
-  set('inactiveLive',lives.filter(x=>!x.is_active).length);
-  const ad=(settings.data||[]).find(x=>x.setting_name==='guest_ads_enabled');
-  const adsOn=ad ? ad.setting_value==='true' : true;
-  set('adStatus',adsOn?'চালু':'বন্ধ');set('guestAdStatus',adsOn?'চালু':'বন্ধ');
-  const render=(id,list,field)=>{const el=$(id);if(!el)return;el.innerHTML=list.length?list.map(v=>`<div class="item"><span>${esc(v.title)}</span><span class="small">${field==='date'?new Date(v.created_at).toLocaleDateString('bn-BD'):((Number(v[field])||0).toLocaleString('bn-BD'))}</span></div>`).join(''):'এখনও কোনো ভিডিও নেই।';};
-  render('recentUploads',rows.slice(0,5),'date');
-  render('mostViewed',[...rows].sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0)).slice(0,5),'views');
-  render('mostLiked',[...rows].sort((a,b)=>(Number(b.likes)||0)-(Number(a.likes)||0)).slice(0,5),'likes');
-  if(allV.error||pubV.error||pendV.error||hideV.error||cats.error||liveRows.error||videoRows.error) note('Dashboard-এর কিছু তথ্য লোড হয়নি। Supabase policy বা table permission পরীক্ষা করুন।',true);
+  $('totalVideos').textContent=a??'—';$('publishedVideos').textContent=b??'—';$('totalCategories').textContent=c??'—';
 }
 async function loadCategories(){
   const {data,error}=await db.from('categories').select('id,name').order('name');
