@@ -111,11 +111,14 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <p class="small">শুধু লগইন না করা দর্শকদের জন্য বিজ্ঞাপন নিয়ন্ত্রণ করুন। লগইন করা দর্শকের ২৪ ঘণ্টার বিজ্ঞাপনমুক্ত সুবিধা মূল ওয়েবসাইটে কার্যকর হবে।</p>
 <form id="adSettingsForm">
 <label><input id="guestAdsEnabled" type="checkbox" style="width:auto"> অতিথি (লগইন না করা) দর্শকদের বিজ্ঞাপন চালু</label>
-<label>কত মিনিট পরপর বিজ্ঞাপন দেখাবেন</label>
-<input id="guestAdInterval" type="number" min="1" max="1440" value="5" required>
-<label>বিজ্ঞাপনের কোড (Ad Network-এর অনুমোদিত code)</label>
-<textarea id="guestAdCode" placeholder="এখানে বিজ্ঞাপন নেটওয়ার্কের ad code দিন"></textarea>
-<p class="small">শুধু অনুমোদিত বিজ্ঞাপন নেটওয়ার্কের কোড ব্যবহার করবেন। ভুয়া ক্লিক, অটো-ক্লিক বা জোরপূর্বক রিডাইরেক্ট ব্যবহার করবেন না।</p>
+<label>কত মিনিট পরপর বিজ্ঞাপন দেখাবেন</label><input id="guestAdInterval" type="number" min="1" max="1440" value="5" required>
+<hr style="border-color:#26364c;margin:20px 0">
+<h3>Public Website Banner Ad</h3>
+<label><input id="bannerAdEnabled" type="checkbox" style="width:auto"> Banner বিজ্ঞাপন চালু</label>
+<label>Banner Image URL (HTTPS)</label><input id="bannerAdImage" type="url" placeholder="https://.../banner.jpg">
+<label>Banner Click Link (HTTPS)</label><input id="bannerAdLink" type="url" placeholder="https://advertiser.example">
+<p class="small">শুধু অনুমোদিত বিজ্ঞাপন এবং নিরাপদ HTTPS লিংক ব্যবহার করুন। Banner Public Website-এর Hero অংশের নিচে দেখা যাবে।</p>
+<label>Ad Network Code (ঐচ্ছিক; শুধু সংরক্ষিত থাকবে, Public Page-এ execute হবে না)</label><textarea id="guestAdCode" placeholder="প্রয়োজনে অনুমোদিত ad code সংরক্ষণ করুন"></textarea>
 <button type="submit">Ad Settings সংরক্ষণ করুন</button>
 </form>
 <div id="adSettingsStatus" class="small" style="margin-top:10px"></div>
@@ -319,28 +322,31 @@ function editLive(id){
 }
 
 async function loadAdSettings(){
-  const names=['guest_ads_enabled','guest_ad_interval_minutes','guest_ad_code'];
-  const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',names);
-  if(error){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+error.message;return;}
-  const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
-  $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';
-  $('guestAdInterval').value=map.guest_ad_interval_minutes||'5';
-  $('guestAdCode').value=map.guest_ad_code||'';
-  $('adSettingsStatus').textContent='বর্তমান Guest Ads সেটিংস লোড হয়েছে।';
+ const names=['guest_ads_enabled','guest_ad_interval_minutes','guest_ad_code','banner_ad_enabled','banner_ad_image','banner_ad_link'];
+ const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',names);
+ if(error){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+error.message;return;}
+ const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
+ $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=map.guest_ad_code||'';
+ $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';
+ $('adSettingsStatus').textContent='বর্তমান Guest Ads ও Banner Ad সেটিংস লোড হয়েছে।';
 }
 $('adSettingsForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const interval=Number($('guestAdInterval').value);
-  if(!Number.isInteger(interval)||interval<1||interval>1440){note('বিজ্ঞাপনের বিরতি ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',true);return;}
-  const values=[
-    {setting_name:'guest_ads_enabled',setting_value:$('guestAdsEnabled').checked?'true':'false'},
-    {setting_name:'guest_ad_interval_minutes',setting_value:String(interval)},
-    {setting_name:'guest_ad_code',setting_value:$('guestAdCode').value.trim()}
-  ];
-  const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_name'});
-  if(error){note('Ad Settings সংরক্ষণ হয়নি: '+error.message,true);return;}
-  note('Ad Settings সংরক্ষণ হয়েছে।');
-  $('adSettingsStatus').textContent='সেটিংস সংরক্ষিত হয়েছে।';
+ e.preventDefault();const interval=Number($('guestAdInterval').value),image=$('bannerAdImage').value.trim(),link=$('bannerAdLink').value.trim();
+ if(!Number.isInteger(interval)||interval<1||interval>1440){note('বিজ্ঞাপনের বিরতি ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',true);return;}
+ if(image&&!image.startsWith('https://')){note('Banner Image URL অবশ্যই HTTPS হতে হবে।',true);return;}
+ if(link&&!link.startsWith('https://')){note('Banner Link অবশ্যই HTTPS হতে হবে।',true);return;}
+ if($('bannerAdEnabled').checked&&!image){note('Banner চালু করতে Image URL দিন।',true);return;}
+ const values=[
+  {setting_name:'guest_ads_enabled',setting_value:$('guestAdsEnabled').checked?'true':'false'},
+  {setting_name:'guest_ad_interval_minutes',setting_value:String(interval)},
+  {setting_name:'guest_ad_code',setting_value:$('guestAdCode').value.trim()},
+  {setting_name:'banner_ad_enabled',setting_value:$('bannerAdEnabled').checked?'true':'false'},
+  {setting_name:'banner_ad_image',setting_value:image},
+  {setting_name:'banner_ad_link',setting_value:link}
+ ];
+ const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_name'});
+ if(error){note('Ad Settings সংরক্ষণ হয়নি: '+error.message,true);return;}
+ note('Ad Settings সংরক্ষণ হয়েছে।');$('adSettingsStatus').textContent='Guest Ads ও Banner Ad সেটিংস সংরক্ষিত হয়েছে।';
 });
 
 $('videoForm').addEventListener('submit',async e=>{
