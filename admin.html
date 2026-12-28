@@ -344,11 +344,14 @@ function editLive(id){
 }
 
 async function loadAdSettings(){
- const names=['guest_ads_enabled','guest_ad_interval_minutes','guest_ad_code','banner_ad_enabled','banner_ad_image','banner_ad_link'];
- const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',names);
- if(error){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+error.message;return;}
+ const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link'];
+ const [{data,error},{data:privateData,error:privateError}]=await Promise.all([
+  db.from('site_settings').select('setting_name,setting_value').in('setting_name',names),
+  db.from('admin_private_settings').select('setting_value').eq('setting_name','guest_ad_code').maybeSingle()
+ ]);
+ if(error||privateError){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+(error||privateError).message;return;}
  const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
- $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=map.guest_ad_code||'';
+ $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=privateData?.setting_value||'';
  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';
  $('adSettingsStatus').textContent='বর্তমান Guest Ads ও Banner Ad সেটিংস লোড হয়েছে।';
 }
@@ -361,13 +364,15 @@ $('adSettingsForm').addEventListener('submit',async e=>{
  const values=[
   {setting_name:'guest_ads_enabled',setting_value:$('guestAdsEnabled').checked?'true':'false'},
   {setting_name:'guest_ad_interval_minutes',setting_value:String(interval)},
-  {setting_name:'guest_ad_code',setting_value:$('guestAdCode').value.trim()},
   {setting_name:'banner_ad_enabled',setting_value:$('bannerAdEnabled').checked?'true':'false'},
   {setting_name:'banner_ad_image',setting_value:image},
   {setting_name:'banner_ad_link',setting_value:link}
  ];
- const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_name'});
- if(error){note('Ad Settings সংরক্ষণ হয়নি: '+error.message,true);return;}
+ const [{error},{error:privateError}]=await Promise.all([
+  db.from('site_settings').upsert(values,{onConflict:'setting_name'}),
+  db.from('admin_private_settings').upsert({setting_name:'guest_ad_code',setting_value:$('guestAdCode').value.trim(),updated_at:new Date().toISOString()},{onConflict:'setting_name'})
+ ]);
+ if(error||privateError){note('Ad Settings সংরক্ষণ হয়নি: '+(error||privateError).message,true);return;}
  note('Ad Settings সংরক্ষণ হয়েছে।');$('adSettingsStatus').textContent='Guest Ads ও Banner Ad সেটিংস সংরক্ষিত হয়েছে।';
 });
 
