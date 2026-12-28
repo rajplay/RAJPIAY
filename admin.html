@@ -241,12 +241,19 @@ async function loadDashboard(){
   }
 }
 async function loadCategories(){
-  const {data,error}=await db.from('categories').select('id,name').order('name');
+  const [{data,error},{data:videoRefs,error:videoError}]=await Promise.all([
+    db.from('categories').select('id,name').order('name'),
+    db.from('videos').select('category_id')
+  ]);
   if(error){note('Category লোড হয়নি: '+error.message,true);return;}
+  if(videoError){note('Category usage count লোড হয়নি: '+videoError.message,true);return;}
   categories=data||[];
+  const usage=new Map();
+  (videoRefs||[]).forEach(v=>{if(v.category_id!=null)usage.set(String(v.category_id),(usage.get(String(v.category_id))||0)+1);});
   $('vcategory').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  $('categoryList').innerHTML=categories.map(c=>`<div class="item"><span>${esc(c.name)}</span><button class="danger" data-delcat="${c.id}">Delete</button></div>`).join('');
+  $('categoryList').innerHTML=categories.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><div class="small">${usage.get(String(c.id))||0}টি ভিডিও এই Category-তে আছে</div></div><div class="row" style="flex:0 1 auto"><button type="button" class="secondary" data-editcat="${c.id}">নাম পরিবর্তন</button><button type="button" class="danger" data-delcat="${c.id}" ${(usage.get(String(c.id))||0)>0?'disabled title="আগে ভিডিও অন্য Category-তে সরান"':''}>Delete</button></div></div>`).join('')||'<p class="small">কোনো Category নেই।</p>';
   document.querySelectorAll('[data-delcat]').forEach(b=>b.onclick=()=>deleteCategory(b.dataset.delcat));
+  document.querySelectorAll('[data-editcat]').forEach(b=>b.onclick=()=>editCategory(b.dataset.editcat));
 }
 let cachedVideos=[];
 async function loadVideos(){
@@ -358,6 +365,7 @@ $('cancelVideoEdit').addEventListener('click',()=>{
 });
 $('categoryForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('catname').value.trim();if(!name)return;
+  if(name.length>60){note('Category নাম ৬০ অক্ষরের মধ্যে রাখুন।',true);return;}
   const {error}=await db.from('categories').insert({name});
   if(error)note('Category যোগ হয়নি: '+error.message,true);else{$('catname').value='';note('Category যোগ হয়েছে।');await loadCategories();await loadDashboard();}
 });
@@ -367,7 +375,22 @@ $('liveForm').addEventListener('submit',async e=>{
 });
 async function changeStatus(id,status){const {error}=await db.from('videos').update({status}).eq('id',id);if(error)note(error.message,true);else{note('ভিডিওর অবস্থা পরিবর্তন হয়েছে।');await loadVideos();await loadDashboard();}}
 async function deleteVideo(id){if(!confirm('এই ভিডিওটি মুছবেন?'))return;const {error}=await db.from('videos').delete().eq('id',id);if(error)note('মুছতে সমস্যা: '+error.message,true);else{note('ভিডিও মুছে ফেলা হয়েছে।');await loadVideos();await loadDashboard();}}
-async function deleteCategory(id){if(!confirm('এই Category মুছবেন?'))return;const {error}=await db.from('categories').delete().eq('id',id);if(error)note('মুছতে সমস্যা: '+error.message,true);else{await loadCategories();await loadDashboard();}}
+async function editCategory(id){
+  const category=categories.find(c=>String(c.id)===String(id));if(!category)return;
+  const next=prompt('নতুন Category নাম লিখুন:',category.name);if(next===null)return;
+  const name=next.trim();if(!name){note('Category নাম খালি রাখা যাবে না।',true);return;}
+  if(name.length>60){note('Category নাম ৬০ অক্ষরের মধ্যে রাখুন।',true);return;}
+  const {error}=await db.from('categories').update({name}).eq('id',id);
+  if(error)note('Category নাম পরিবর্তন হয়নি: '+error.message,true);else{note('Category নাম পরিবর্তন হয়েছে।');await loadCategories();await loadDashboard();}
+}
+async function deleteCategory(id){
+  const {count,error:countError}=await db.from('videos').select('id',{count:'exact',head:true}).eq('category_id',id);
+  if(countError){note('Category-র ভিডিও সংখ্যা যাচাই করা যায়নি: '+countError.message,true);return;}
+  if((count||0)>0){note('এই Category-তে '+count+'টি ভিডিও আছে। আগে ভিডিওগুলো অন্য Category-তে সরান, তারপর Category মুছুন।',true);return;}
+  if(!confirm('এই Category স্থায়ীভাবে মুছবেন?'))return;
+  const {error}=await db.from('categories').delete().eq('id',id);
+  if(error)note('মুছতে সমস্যা: '+error.message,true);else{note('Category মুছে ফেলা হয়েছে।');await loadCategories();await loadDashboard();}
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function adminMediaUrl(value,bucket){if(!value)return '';if(/^https?:\/\//i.test(value)&&!value.includes('/storage/v1/object/'))return value;let path=value;const marker='/storage/v1/object/';const i=value.indexOf(marker);if(i>=0){let rest=value.slice(i+marker.length).replace(/^(public|sign)\//,'');const prefix=bucket+'/';if(rest.startsWith(prefix))path=rest.slice(prefix.length);}const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);return error?'':data.signedUrl;}
 
