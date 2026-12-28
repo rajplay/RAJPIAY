@@ -132,13 +132,40 @@ function renderPlayerSource(url){
   else $('playerHost').textContent='এই ব্রাউজারে HLS চালানো যাচ্ছে না। অন্য ব্রাউজার ব্যবহার করুন।';
  }
 }
-function openPlayer(title,url,desc,sources=[]){
+function openPlayer(title,url,desc,sources=[],videoId=null){
  const available=(sources.length?sources:(url?[{label:'Main Server',url}]:[])).filter(s=>/^https?:\/\//i.test(s.url||''));
  const controls=available.map((s,i)=>'<button type="button" class="alt" data-player-source="'+i+'">'+esc(s.label)+'</button>').join('');
- $('watchContent').innerHTML='<div class="player" id="playerHost"></div>'+(available.length>1?'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+controls+'</div>':'')+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>';
+ const engagement=videoId?'<div class="row" style="display:flex;gap:10px;align-items:center;margin:14px 0"><button type="button" class="alt" id="videoLikeButton">♥ Like</button><span id="videoLikeCount" class="hint">— likes</span></div><section style="margin-top:18px"><h3>মন্তব্য</h3><div id="videoComments" class="hint">লোড হচ্ছে…</div><form id="videoCommentForm" style="display:grid;gap:8px;margin-top:12px"><textarea id="videoCommentText" maxlength="1000" placeholder="আপনার মন্তব্য লিখুন…" required></textarea><button type="submit">মন্তব্য পাঠান</button></form><p class="hint">মন্তব্য Admin অনুমোদনের পর Public Website-এ দেখা যাবে।</p></section>':'';
+ $('watchContent').innerHTML='<div class="player" id="playerHost"></div>'+(available.length>1?'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+controls+'</div>':'')+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>'+engagement;
  if(available.length)renderPlayerSource(available[0].url);
  $('watchContent').querySelectorAll('[data-player-source]').forEach(b=>b.onclick=()=>renderPlayerSource(available[Number(b.dataset.playerSource)].url));
  showModal('watchModal');
+ if(videoId)loadVideoEngagement(videoId);
+}
+async function loadVideoEngagement(videoId){
+ const {data:video,error:videoError}=await db.from('videos').select('likes').eq('id',videoId).maybeSingle();
+ if(!videoError)$('videoLikeCount').textContent=(Number(video?.likes)||0).toLocaleString('en-US')+' likes';
+ if(user){
+  const {data:liked}=await db.from('video_likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
+  $('videoLikeButton').textContent=liked?'♥ Unlike':'♥ Like';
+ }else $('videoLikeButton').textContent='♥ Like (Login)';
+ $('videoLikeButton').onclick=async()=>{
+  if(!user){say('Like দিতে Login করুন।');$('authBtn').click();return;}
+  const {data:existing,error:readError}=await db.from('video_likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
+  if(readError){say('Like status লোড হয়নি।');return;}
+  const result=existing?await db.from('video_likes').delete().eq('id',existing.id):await db.from('video_likes').insert({video_id:videoId,user_id:user.id});
+  if(result.error){say('Like আপডেট হয়নি: '+result.error.message);return;}
+  await loadVideoEngagement(videoId);
+ };
+ const {data:comments,error}=await db.from('video_comments').select('id,body,created_at').eq('video_id',videoId).eq('status','approved').order('created_at',{ascending:false}).limit(30);
+ $('videoComments').innerHTML=error?'<span>মন্তব্য লোড করা যায়নি।</span>':(comments||[]).map(x=>'<div style="padding:10px 0;border-bottom:1px solid #26364c"><p style="margin:0;white-space:pre-wrap">'+esc(x.body)+'</p><small class="hint">'+new Date(x.created_at).toLocaleString()+'</small></div>').join('')||'এখনও কোনো অনুমোদিত মন্তব্য নেই।';
+ $('videoCommentForm').onsubmit=async e=>{
+  e.preventDefault();if(!user){say('মন্তব্য করতে Login করুন।');$('authBtn').click();return;}
+  const body=$('videoCommentText').value.trim();if(!body)return;
+  const {error:insertError}=await db.from('video_comments').insert({video_id:videoId,user_id:user.id,body,status:'pending'});
+  if(insertError){say('মন্তব্য পাঠানো যায়নি: '+insertError.message);return;}
+  $('videoCommentText').value='';say('মন্তব্য পাঠানো হয়েছে। Admin অনুমোদনের পর দেখা যাবে।');
+ };
 }
 async function openVideo(id){
  const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;
@@ -146,7 +173,7 @@ async function openVideo(id){
  const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
  const sources=[];
  for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
- openPlayer(v.title,sources[0]?.url||'',v.description,sources);
+ openPlayer(v.title,sources[0]?.url||'',v.description,sources,v.id);
 }
 function openPlayerFromVideo(title,url,desc){openPlayer(title,url,desc);}
 async function refreshUser(){const {data}=await db.auth.getUser();user=data.user||null;$('authBtn').textContent=user?'My Account / Logout':'Login / Signup';}
