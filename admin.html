@@ -546,16 +546,19 @@ async function callAdminUsers(payload){
   if(!res.ok) throw new Error(result.error||'Admin request ব্যর্থ হয়েছে।');
   return result;
 }
-let cachedUsers=[], userPage=1, usersHaveMore=false;
+let cachedUsers=[], userPage=1, usersHaveMore=false, usersLoadRequest=0;
 async function loadUsers(page=userPage){
+  const requestId=++usersLoadRequest;
   userPage=Math.max(1,page);cachedUsers=[];usersHaveMore=false;
   $('userList').textContent='লোড হচ্ছে…';$('userPageLabel').textContent='পৃষ্ঠা '+userPage;
   $('prevUsers').disabled=userPage<=1;$('nextUsers').disabled=true;
   try{
     const result=await callAdminUsers({action:'list',page:userPage});
+    if(requestId!==usersLoadRequest)return;
     cachedUsers=Array.isArray(result.users)?result.users:[];usersHaveMore=!!result.hasMore;
     renderUsers();
   }catch(err){
+    if(requestId!==usersLoadRequest)return;
     cachedUsers=[];usersHaveMore=false;$('userList').textContent='User list লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা');
     $('prevUsers').disabled=userPage<=1;$('nextUsers').disabled=true;
   }
