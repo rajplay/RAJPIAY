@@ -70,7 +70,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}input:not([ty
 <label>বর্ণনা</label><textarea id="vdescription"></textarea>
 <label>Category</label><select id="vcategory"></select>
 <label>Thumbnail ছবি (ঐচ্ছিক)</label><input id="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
-<label>ভিডিও ফাইল (সর্বোচ্চ ৫০ MB) অথবা নিচে ভিডিও URL দিন</label><input id="videofile" type="file" accept="video/mp4,video/webm,video/ogg">
+<label>ভিডিও ফাইল (সর্বোচ্চ ৫০ MB) অথবা নিচে ভিডিও URL দিন</label><input id="videofile" type="file" accept="video/mp4,video/webm">
 <label>বাহ্যিক সরাসরি MP4/WebM URL (ঐচ্ছিক)</label><input id="videourl" type="url" placeholder="https://...">
 <label>প্রকাশের অবস্থা</label><select id="vstatus"><option value="published">Published</option><option value="pending">Pending</option><option value="hidden">Hidden</option></select>
 <button type="submit">ভিডিও যোগ করুন</button>
@@ -293,6 +293,7 @@ $('videoForm').addEventListener('submit',async e=>{
   const title=$('vtitle').value.trim(), file=$('videofile').files[0], thumb=$('thumbnail').files[0], external=$('videourl').value.trim();
   if(!file&&!external){note('ভিডিও ফাইল অথবা সরাসরি ভিডিও URL দিন।',true);return;}
   if(file&&file.size>50*1024*1024){note('ভিডিও ফাইল ৫০ MB-এর বেশি।',true);return;}
+  if(thumb&&thumb.size>5*1024*1024){note('Thumbnail ছবি ৫ MB-এর বেশি হতে পারবে না।',true);return;}
   try{
     let thumbnail_url=null, video_url=external||null;
     if(thumb){
