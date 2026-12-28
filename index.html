@@ -94,6 +94,7 @@ async function loadVideos(){
  const {data,error}=await db.from('videos').select('id,title,description,category_id,video_url,thumbnail_url,status,views,likes,created_at,release_year,quality,content_type,is_adult,is_safe,is_locked,is_featured,is_trending,server_1_url,server_2_url,backup_server_url,embed_url,hls_url,download_url').eq('status','published').order('created_at',{ascending:false});
  if(error){$('videoList').innerHTML='<div class="empty">ভিডিও লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>';return;}
  allVideos=data||[];renderVideos();
+ const shared=window.location.hash.match(/^#video-(\\d+)$/);if(shared)openVideo(shared[1]);
 }
 async function renderVideos(){
  const q=$('search').value.trim().toLowerCase();
@@ -132,15 +133,24 @@ function renderPlayerSource(url){
   else $('playerHost').textContent='এই ব্রাউজারে HLS চালানো যাচ্ছে না। অন্য ব্রাউজার ব্যবহার করুন।';
  }
 }
-function openPlayer(title,url,desc,sources=[],videoId=null){
+function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
  const available=(sources.length?sources:(url?[{label:'Main Server',url}]:[])).filter(s=>/^https?:\/\//i.test(s.url||''));
  const controls=available.map((s,i)=>'<button type="button" class="alt" data-player-source="'+i+'">'+esc(s.label)+'</button>').join('');
- const engagement=videoId?'<div class="row" style="display:flex;gap:10px;align-items:center;margin:14px 0"><button type="button" class="alt" id="videoLikeButton">♥ Like</button><span id="videoLikeCount" class="hint">— likes</span></div><section style="margin-top:18px"><h3>মন্তব্য</h3><div id="videoComments" class="hint">লোড হচ্ছে…</div><form id="videoCommentForm" style="display:grid;gap:8px;margin-top:12px"><textarea id="videoCommentText" maxlength="1000" placeholder="আপনার মন্তব্য লিখুন…" required></textarea><button type="submit">মন্তব্য পাঠান</button></form><p class="hint">মন্তব্য Admin অনুমোদনের পর Public Website-এ দেখা যাবে।</p></section>':'';
+ const engagement=videoId?'<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" class="alt" id="videoLikeButton">♥ Like</button><span id="videoLikeCount" class="hint">— likes</span><button type="button" class="alt" id="videoShareButton">↗ Share</button>'+(downloadUrl?'<a class="alt" id="videoDownloadButton" href="'+esc(downloadUrl)+'" target="_blank" rel="noopener noreferrer" download>⬇ Download</a>':'')+'</div><section style="margin-top:18px"><h3>মন্তব্য</h3><div id="videoComments" class="hint">লোড হচ্ছে…</div><form id="videoCommentForm" style="display:grid;gap:8px;margin-top:12px"><textarea id="videoCommentText" maxlength="1000" placeholder="আপনার মন্তব্য লিখুন…" required></textarea><button type="submit">মন্তব্য পাঠান</button></form><p class="hint">মন্তব্য Admin অনুমোদনের পর Public Website-এ দেখা যাবে।</p></section>':'';
  $('watchContent').innerHTML='<div class="player" id="playerHost"></div>'+(available.length>1?'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+controls+'</div>':'')+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>'+engagement;
  if(available.length)renderPlayerSource(available[0].url);
  $('watchContent').querySelectorAll('[data-player-source]').forEach(b=>b.onclick=()=>renderPlayerSource(available[Number(b.dataset.playerSource)].url));
  showModal('watchModal');
- if(videoId)loadVideoEngagement(videoId);
+ if(videoId){
+  const shareButton=$('videoShareButton');
+  shareButton.onclick=async()=>{
+   const shareUrl=new URL(window.location.href);shareUrl.hash='video-'+encodeURIComponent(videoId);
+   const shareData={title:title,text:desc||title,url:shareUrl.href};
+   try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl.href);say('ভিডিও লিংক কপি হয়েছে।');}else say('এই ব্রাউজারে Share সুবিধা নেই।');}
+   catch(err){if(err?.name!=='AbortError')say('Share করা যায়নি।');}
+  };
+  loadVideoEngagement(videoId);
+ }
 }
 async function loadVideoEngagement(videoId){
  const {data:video,error:videoError}=await db.from('videos').select('likes').eq('id',videoId).maybeSingle();
@@ -181,7 +191,8 @@ async function openVideo(id){
  const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
  const sources=[];
  for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
- openPlayer(v.title,sources[0]?.url||'',v.description,sources,v.id);
+ const downloadUrl=v.download_url?await assetUrl(v.download_url,'videos'):'';
+ openPlayer(v.title,sources[0]?.url||'',v.description,sources,v.id,downloadUrl);
 }
 function openPlayerFromVideo(title,url,desc){openPlayer(title,url,desc);}
 async function refreshUser(){const {data}=await db.auth.getUser();user=data.user||null;$('authBtn').textContent=user?'My Account / Logout':'Login / Signup';}
