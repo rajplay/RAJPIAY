@@ -190,28 +190,62 @@ function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
  }
 }
 async function loadVideoEngagement(videoId){
- const {data:video,error:videoError}=await db.from('videos').select('likes,views').eq('id',videoId).maybeSingle();
- if(!videoError){$('videoLikeCount').textContent=(Number(video?.likes)||0).toLocaleString('en-US')+' likes';$('videoViewCount').textContent=(Number(video?.views)||0).toLocaleString('en-US')+' views';}
- if(user){
-  const {data:liked}=await db.from('video_likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
-  $('videoLikeButton').textContent=liked?'♥ Unlike':'♥ Like';
- }else $('videoLikeButton').textContent='♥ Like (Login)';
- $('videoLikeButton').onclick=async()=>{
-  if(!user){say('Like দিতে Login করুন।');$('authBtn').click();return;}
-  const {data:existing,error:readError}=await db.from('video_likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
-  if(readError){say('Like status লোড হয়নি।');return;}
-  const result=existing?await db.from('video_likes').delete().eq('id',existing.id):await db.from('video_likes').insert({video_id:videoId,user_id:user.id});
-  if(result.error){say('Like আপডেট হয়নি: '+result.error.message);return;}
-  await loadVideoEngagement(videoId);
+ const likeButton=$('videoLikeButton'),commentsBox=$('videoComments'),commentForm=$('videoCommentForm');
+ try{
+  const {data:video,error:videoError}=await db.from('videos').select('likes,views').eq('id',videoId).maybeSingle();
+  if(videoError)throw videoError;
+  $('videoLikeCount').textContent=(Number(video?.likes)||0).toLocaleString('en-US')+' likes';
+  $('videoViewCount').textContent=(Number(video?.views)||0).toLocaleString('en-US')+' views';
+ }catch(err){
+  $('videoLikeCount').textContent='Likes unavailable';$('videoViewCount').textContent='Views unavailable';
+  console.warn('Video engagement counts could not be loaded:',err?.message||err);
+ }
+ const refreshLikeState=async()=>{
+  if(!user){likeButton.textContent='♥ Like (Login)';return;}
+  const {data:liked,error}=await db.from('video_likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
+  if(error)throw error;
+  likeButton.textContent=liked?'♥ Unlike':'♥ Like';
  };
- const {data:comments,error}=await db.from('video_comments').select('id,body,created_at').eq('video_id',videoId).eq('status','approved').order('created_at',{ascending:false}).limit(30);
- $('videoComments').innerHTML=error?'<span>মন্তব্য লোড করা যায়নি।</span>':(comments||[]).map(x=>'<div style="padding:10px 0;border-bottom:1px solid #26364c"><p style="margin:0;white-space:pre-wrap">'+esc(x.body)+'</p><small class="hint">'+new Date(x.created_at).toLocaleString()+'</small></div>').join('')||'এখনও কোনো অনুমোদিত মন্তব্য নেই।';
- $('videoCommentForm').onsubmit=async e=>{
+ try{await refreshLikeState();}catch(err){
+  likeButton.textContent='♥ Like';say('Like status লোড করা যায়নি। আবার চেষ্টা করুন।');
+  console.warn('Like status could not be loaded:',err?.message||err);
+ }
+ let likePending=false;
+ likeButton.onclick=async()=>{
+  if(!user){say('Like দিতে Login করুন।');$('authBtn').click();return;}
+  if(likePending)return;
+  likePending=true;likeButton.disabled=true;const original=likeButton.textContent;likeButton.textContent='অপেক্ষা করুন…';
+  try{
+   const {data:existing,error:readError}=await db.from('video_likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
+   if(readError)throw readError;
+   const result=existing?await db.from('video_likes').delete().eq('id',existing.id):await db.from('video_likes').insert({video_id:videoId,user_id:user.id});
+   if(result.error)throw result.error;
+   await loadVideoEngagement(videoId);
+  }catch(err){
+   likeButton.textContent=original;say('Like আপডেট হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা।'));
+  }finally{likePending=false;likeButton.disabled=false;}
+ };
+ try{
+  const {data:comments,error}=await db.from('video_comments').select('id,body,created_at').eq('video_id',videoId).eq('status','approved').order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  commentsBox.innerHTML=(comments||[]).map(x=>'<div style="padding:10px 0;border-bottom:1px solid #26364c"><p style="margin:0;white-space:pre-wrap">'+esc(x.body)+'</p><small class="hint">'+new Date(x.created_at).toLocaleString()+'</small></div>').join('')||'এখনও কোনো অনুমোদিত মন্তব্য নেই।';
+ }catch(err){
+  commentsBox.textContent='মন্তব্য লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।';
+  console.warn('Video comments could not be loaded:',err?.message||err);
+ }
+ commentForm.onsubmit=async e=>{
   e.preventDefault();if(!user){say('মন্তব্য করতে Login করুন।');$('authBtn').click();return;}
-  const body=$('videoCommentText').value.trim();if(!body)return;
-  const {error:insertError}=await db.from('video_comments').insert({video_id:videoId,user_id:user.id,body,status:'pending'});
-  if(insertError){say('মন্তব্য পাঠানো যায়নি: '+insertError.message);return;}
-  $('videoCommentText').value='';say('মন্তব্য পাঠানো হয়েছে। Admin অনুমোদনের পর দেখা যাবে।');
+  const textarea=$('videoCommentText'),submit=commentForm.querySelector('button[type="submit"]');
+  const body=textarea.value.trim();if(!body)return;
+  if(submit.disabled)return;
+  submit.disabled=true;const original=submit.textContent;submit.textContent='পাঠানো হচ্ছে…';
+  try{
+   const {error:insertError}=await db.from('video_comments').insert({video_id:videoId,user_id:user.id,body,status:'pending'});
+   if(insertError)throw insertError;
+   textarea.value='';say('মন্তব্য পাঠানো হয়েছে। Admin অনুমোদনের পর দেখা যাবে।');
+  }catch(err){
+   say('মন্তব্য পাঠানো যায়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।'));
+  }finally{submit.disabled=false;submit.textContent=original;}
  };
 }
 async function recordVideoView(videoId){
