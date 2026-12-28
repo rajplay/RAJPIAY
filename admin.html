@@ -697,8 +697,9 @@ $('siteSettingsForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const title=$('siteTitle').value.trim(),notice=$('welcomeNotice').value.trim(),telegram=$('telegramLink').value.trim(),whatsapp=$('whatsappLink').value.trim();
  if(!title){note('সাইটের নাম খালি রাখা যাবে না।',true);return;}
- if(telegram&&!/^https:\/\//i.test(telegram)){note('Telegram URL অবশ্যই HTTPS হতে হবে।',true);return;}
- if(whatsapp&&!/^https:\/\//i.test(whatsapp)){note('WhatsApp URL অবশ্যই HTTPS হতে হবে।',true);return;}
+ if(telegram&&!isSafeHttpsUrl(telegram)){note('Telegram URL অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
+ if(whatsapp&&!isSafeHttpsUrl(whatsapp)){note('WhatsApp URL অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
+ if(telegram.length>2048||whatsapp.length>2048){note('সামাজিক যোগাযোগের URL ২০৪৮ অক্ষরের মধ্যে রাখুন।',true);return;}
  const values=[{setting_name:'site_title',setting_value:title},{setting_name:'welcome_notice',setting_value:notice},{setting_name:'telegram_url',setting_value:telegram},{setting_name:'whatsapp_url',setting_value:whatsapp}];
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
  button.disabled=true;const original=button.textContent;button.textContent='সংরক্ষণ হচ্ছে…';
