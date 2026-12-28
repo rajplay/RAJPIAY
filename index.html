@@ -94,7 +94,7 @@ async function loadSiteSettings(){
   }
   const host=$('socialLinks');host.replaceChildren();
   for(const [key,label] of [['telegram_url','Telegram'],['whatsapp_url','WhatsApp']]){
-   const value=(m[key]||'').trim();if(!value.startsWith('https://'))continue;
+   const value=(m[key]||'').trim();if(!isSafeHttpsUrl(value)||value.length>2048)continue;
    const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;
    a.style.cssText='display:block;padding:10px 14px;border-radius:24px;background:#14283a;border:1px solid #25e6d0;color:#d9fff9;text-decoration:none;font-weight:750;box-shadow:0 4px 18px #0007;text-align:center';host.appendChild(a);
   }
