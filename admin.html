@@ -225,7 +225,7 @@ $('videoSearch').addEventListener('input',renderVideoList);
 $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
 $('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('drawerBackdrop').classList.toggle('show',$('sidebar').classList.contains('open'));});
 $('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');});
-async function loadAll(){await Promise.all([loadDashboard(),loadCategories(),loadVideos(),loadLive(),loadAdSettings()]);}
+async function loadAll(){await Promise.all([loadDashboard(),loadVideos(),loadAdSettings()]);await loadCategories();await loadLive();}
 async function loadDashboard(){
   const [all,category,adult,safe,locked,videoData] = await Promise.all([
     db.from('videos').select('id',{count:'exact',head:true}),
