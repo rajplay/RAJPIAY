@@ -136,7 +136,7 @@ function renderPlayerSource(url){
 function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
  const available=(sources.length?sources:(url?[{label:'Main Server',url}]:[])).filter(s=>/^https?:\/\//i.test(s.url||''));
  const controls=available.map((s,i)=>'<button type="button" class="alt" data-player-source="'+i+'">'+esc(s.label)+'</button>').join('');
- const engagement=videoId?'<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" class="alt" id="videoLikeButton">♥ Like</button><span id="videoLikeCount" class="hint">— likes</span><button type="button" class="alt" id="videoShareButton">↗ Share</button>'+(downloadUrl?'<a class="alt" id="videoDownloadButton" href="'+esc(downloadUrl)+'" target="_blank" rel="noopener noreferrer" download>⬇ Download</a>':'')+'</div><section style="margin-top:18px"><h3>মন্তব্য</h3><div id="videoComments" class="hint">লোড হচ্ছে…</div><form id="videoCommentForm" style="display:grid;gap:8px;margin-top:12px"><textarea id="videoCommentText" maxlength="1000" placeholder="আপনার মন্তব্য লিখুন…" required></textarea><button type="submit">মন্তব্য পাঠান</button></form><p class="hint">মন্তব্য Admin অনুমোদনের পর Public Website-এ দেখা যাবে।</p></section>':'';
+ const engagement=videoId?'<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" class="alt" id="videoLikeButton">♥ Like</button><span id="videoLikeCount" class="hint">— likes</span><span id="videoViewCount" class="hint">— views</span><button type="button" class="alt" id="videoShareButton">↗ Share</button>'+(downloadUrl?'<a class="alt" id="videoDownloadButton" href="'+esc(downloadUrl)+'" target="_blank" rel="noopener noreferrer" download>⬇ Download</a>':'')+'</div><section style="margin-top:18px"><h3>মন্তব্য</h3><div id="videoComments" class="hint">লোড হচ্ছে…</div><form id="videoCommentForm" style="display:grid;gap:8px;margin-top:12px"><textarea id="videoCommentText" maxlength="1000" placeholder="আপনার মন্তব্য লিখুন…" required></textarea><button type="submit">মন্তব্য পাঠান</button></form><p class="hint">মন্তব্য Admin অনুমোদনের পর Public Website-এ দেখা যাবে।</p></section>':'';
  $('watchContent').innerHTML='<div class="player" id="playerHost"></div>'+(available.length>1?'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+controls+'</div>':'')+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>'+engagement;
  if(available.length)renderPlayerSource(available[0].url);
  $('watchContent').querySelectorAll('[data-player-source]').forEach(b=>b.onclick=()=>renderPlayerSource(available[Number(b.dataset.playerSource)].url));
@@ -153,8 +153,8 @@ function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
  }
 }
 async function loadVideoEngagement(videoId){
- const {data:video,error:videoError}=await db.from('videos').select('likes').eq('id',videoId).maybeSingle();
- if(!videoError)$('videoLikeCount').textContent=(Number(video?.likes)||0).toLocaleString('en-US')+' likes';
+ const {data:video,error:videoError}=await db.from('videos').select('likes,views').eq('id',videoId).maybeSingle();
+ if(!videoError){$('videoLikeCount').textContent=(Number(video?.likes)||0).toLocaleString('en-US')+' likes';$('videoViewCount').textContent=(Number(video?.views)||0).toLocaleString('en-US')+' views';}
  if(user){
   const {data:liked}=await db.from('video_likes').select('id').eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
   $('videoLikeButton').textContent=liked?'♥ Unlike':'♥ Like';
@@ -187,7 +187,7 @@ async function recordVideoView(videoId){
 async function openVideo(id){
  const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;
  if(v.is_locked&&!user){say('এই ভিডিওটি দেখতে Login করতে হবে।');$('authBtn').click();return;}
- recordVideoView(v.id);
+ await recordVideoView(v.id);
  const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
  const sources=[];
  for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
