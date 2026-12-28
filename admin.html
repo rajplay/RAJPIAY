@@ -192,15 +192,25 @@ async function verifyAdmin() {
   showApp(session.user);
 }
 $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault(); clearNote();
-  const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  if(error){note('লগইন হয়নি: '+error.message,true);return;}
-  const {data:allowed,error:checkError}=await db.rpc('is_admin');
-  if(checkError || allowed !== true){
-    await db.auth.signOut({scope:'local'});
-    note('এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।',true);return;
+  e.preventDefault();
+  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+  if(button.disabled)return;
+  clearNote();button.disabled=true;button.textContent='যাচাই হচ্ছে…';
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    if(error)throw error;
+    const {data:allowed,error:checkError}=await db.rpc('is_admin');
+    if(checkError)throw checkError;
+    if(allowed!==true){
+      await db.auth.signOut({scope:'local'});
+      note('এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।',true);return;
+    }
+    showApp(data.user);
+  }catch(err){
+    note('লগইন হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।'),true);
+  }finally{
+    button.disabled=false;button.textContent='লগইন করুন';
   }
-  showApp(data.user);
 });
 $('logout').addEventListener('click',async()=>{
   const {error}=await db.auth.signOut({scope:'local'});
