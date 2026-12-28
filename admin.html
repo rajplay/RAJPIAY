@@ -104,9 +104,9 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}input:not([ty
 </div>
 
 
-<div id="users" class="tab panel hidden"><h2>User Management</h2><p class="small">শুধু Admin অনুমোদিত সার্ভার ফাংশনের মাধ্যমে অ্যাকাউন্ট তালিকা ও Block/Unblock হবে। Admin account এখানে block করা যাবে না।</p><div class="row"><input id="userSearch" type="search" placeholder="ইমেইল দিয়ে খুঁজুন"><button id="reloadUsers" type="button" class="secondary">Refresh</button></div><div id="userList" class="small">লোড করতে Refresh চাপুন।</div></div>
+<div id="users" class="tab panel hidden"><h2>User Management</h2><p class="small">শুধু Admin অনুমোদিত সার্ভার ফাংশনের মাধ্যমে অ্যাকাউন্ট তালিকা ও Block/Unblock হবে। Admin account এখানে block করা যাবে না।</p><div class="row"><input id="userSearch" type="search" placeholder="ইমেইল দিয়ে খুঁজুন"><button id="reloadUsers" type="button" class="secondary">Refresh</button></div><div id="userList" class="small">লোড হচ্ছে…</div><div class="row" style="margin-top:12px"><button id="prevUsers" class="secondary" type="button" disabled>আগের পৃষ্ঠা</button><span id="userPageLabel" class="small" style="text-align:center">পৃষ্ঠা ১</span><button id="nextUsers" class="secondary" type="button" disabled>পরের পৃষ্ঠা</button></div></div>
 <div id="reports" class="tab panel hidden"><h2>Reports & Statistics</h2><p class="small">বর্তমান ডেটাবেস থেকে হিসাব। তারিখভিত্তিক visitor/device tracking এখনো নেই।</p><div class="grid"><div class="stat">মোট ভিডিও<b id="rVideos">—</b></div><div class="stat">Published<b id="rPublished">—</b></div><div class="stat">মোট Views<b id="rViews">—</b></div><div class="stat">মোট Likes<b id="rLikes">—</b></div><div class="stat">Categories<b id="rCats">—</b></div><div class="stat">Active Live<b id="rLive">—</b></div></div><button id="reloadReports" type="button" class="secondary">রিপোর্ট Refresh</button></div>
-<div id="settings" class="tab panel hidden"><h2>Site Settings</h2><p class="small">এই মানগুলো site_settings টেবিলে সংরক্ষণ হবে। Public পেজে ব্যবহার করতে হলে সেটির পাঠ-ব্যবস্থাও যুক্ত থাকতে হবে।</p><form id="siteSettingsForm"><label>সাইটের নাম</label><input id="siteTitle" maxlength="80"><label>Welcome / Announcement Notice</label><textarea id="welcomeNotice" maxlength="1000"></textarea><label>Telegram Link</label><input id="telegramLink" type="url" placeholder="https://t.me/..."><label>WhatsApp Link</label><input id="whatsappLink" type="url" placeholder="https://wa.me/..."><button type="submit">Settings সংরক্ষণ</button></form></div>
+<div id="settings" class="tab panel hidden"><h2>Site Settings</h2><p class="small">এই মানগুলো site_settings টেবিলে সংরক্ষণ হবে এবং Public Website-এ প্রয়োগ হবে।</p><form id="siteSettingsForm"><label>সাইটের নাম</label><input id="siteTitle" maxlength="80"><label>Welcome / Announcement Notice</label><textarea id="welcomeNotice" maxlength="1000"></textarea><label>Telegram Link</label><input id="telegramLink" type="url" placeholder="https://t.me/..."><label>WhatsApp Link</label><input id="whatsappLink" type="url" placeholder="https://wa.me/..."><button type="submit">Settings সংরক্ষণ</button></form></div>
 <div id="account" class="tab panel hidden"><h2>Admin Account</h2><p class="small">বর্তমান Admin account-এর ইমেইল ও পাসওয়ার্ড পরিচালনা।</p><label>লগইন ইমেইল</label><input id="adminEmail" readonly><form id="passwordForm"><label>নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" required><label>নতুন পাসওয়ার্ড আবার লিখুন</label><input id="confirmAdminPassword" type="password" minlength="12" autocomplete="new-password" required><button type="submit">পাসওয়ার্ড পরিবর্তন</button></form></div>
 
 </main>
@@ -330,12 +330,12 @@ async function callAdminUsers(payload){
   if(!res.ok) throw new Error(result.error||'Admin request ব্যর্থ হয়েছে।');
   return result;
 }
-let cachedUsers=[];
-async function loadUsers(){
-  $('userList').textContent='লোড হচ্ছে…';
+let cachedUsers=[], userPage=1, usersHaveMore=false;
+async function loadUsers(page=userPage){
+  userPage=Math.max(1,page);$('userList').textContent='লোড হচ্ছে…';
   try{
-    const result=await callAdminUsers({action:'list'});
-    cachedUsers=result.users||[];
+    const result=await callAdminUsers({action:'list',page:userPage});
+    cachedUsers=result.users||[];usersHaveMore=!!result.hasMore;
     renderUsers();
   }catch(err){$('userList').textContent='User list লোড হয়নি: '+err.message;}
 }
@@ -343,9 +343,12 @@ function renderUsers(){
   const q=($('userSearch').value||'').trim().toLowerCase();
   const rows=cachedUsers.filter(u=>(u.email||'').toLowerCase().includes(q));
   $('userList').innerHTML=rows.map(u=>'<div class="item"><div><b>'+esc(u.email||'ইমেইল নেই')+'</b><div class="small">Created: '+esc(u.created_at||'—')+' · Last login: '+esc(u.last_sign_in_at||'—')+' · '+(u.is_admin?'Admin':(u.banned_until&&new Date(u.banned_until)>new Date()?'Blocked':'Active'))+'</div></div><div class="row" style="flex:0 1 auto">'+(u.is_admin?'<span class="status-pill">Admin</span>':'<button class="'+(u.banned_until&&new Date(u.banned_until)>new Date()?'secondary':'danger')+'" data-userid="'+esc(u.id)+'" data-block="'+(u.banned_until&&new Date(u.banned_until)>new Date()?'false':'true')+'">'+(u.banned_until&&new Date(u.banned_until)>new Date()?'Unblock':'Block')+'</button>')+'</div></div>').join('')||'কোনো User পাওয়া যায়নি।';
+  $('userPageLabel').textContent='পৃষ্ঠা '+userPage;$('prevUsers').disabled=userPage<=1;$('nextUsers').disabled=!usersHaveMore;
   document.querySelectorAll('[data-userid]').forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.block==='true'?'এই User-কে Block করবেন?':'এই User-কে Unblock করবেন?'))return;try{await callAdminUsers({action:'set_blocked',user_id:b.dataset.userid,blocked:b.dataset.block==='true'});note('User status পরিবর্তন হয়েছে।');await loadUsers();}catch(err){note(err.message,true);}});
 }
-$('reloadUsers').addEventListener('click',loadUsers);
+$('reloadUsers').addEventListener('click',()=>loadUsers(1));
+$('prevUsers').addEventListener('click',()=>loadUsers(userPage-1));
+$('nextUsers').addEventListener('click',()=>loadUsers(userPage+1));
 $('userSearch').addEventListener('input',renderUsers);
 async function loadReports(){
   const [v,p,c,l,rows]=await Promise.all([
