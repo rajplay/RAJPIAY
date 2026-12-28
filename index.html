@@ -45,7 +45,7 @@ async function recordVisitor(){
   let visitorId=localStorage.getItem('rajpiay-visitor-id');
   if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem('rajpiay-visitor-id',visitorId);}
   const deviceType=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'')?'mobile':'desktop';
-  await db.from('site_visits').insert({visitor_id:visitorId,device_type:deviceType});
+  await db.from('site_visits').upsert({visitor_id:visitorId,device_type:deviceType},{onConflict:'visitor_id',ignoreDuplicates:true});
  }catch(_){}
 }
 recordVisitor();
