@@ -83,7 +83,7 @@ async function loadCategories(){
  $('categories').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.cat;$('categories').querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderVideos();});
 }
 async function loadVideos(){
- const {data,error}=await db.from('videos').select('id,title,description,category_id,video_url,thumbnail_url,status,views,likes,created_at').eq('status','published').order('created_at',{ascending:false});
+ const {data,error}=await db.from('videos').select('id,title,description,category_id,video_url,thumbnail_url,status,views,likes,created_at,release_year,quality,content_type,is_adult,is_safe,is_locked,is_featured,is_trending,server_1_url,server_2_url,backup_server_url,embed_url,hls_url,download_url').eq('status','published').order('created_at',{ascending:false});
  if(error){$('videoList').innerHTML='<div class="empty">ভিডিও লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>';return;}
  allVideos=data||[];renderVideos();
 }
@@ -91,7 +91,11 @@ async function renderVideos(){
  const q=$('search').value.trim().toLowerCase();
  const list=allVideos.filter(v=>(selectedCategory==='all'||String(v.category_id)===selectedCategory)&&(!q||String(v.title||'').toLowerCase().includes(q)||String(v.description||'').toLowerCase().includes(q)));
  $('resultCount').textContent=list.length+' টি';
- const cards=await Promise.all(list.map(async v=>{const img=await assetUrl(v.thumbnail_url,'thumbnails');return '<article class="card" data-watch="'+v.id+'">'+(img?'<img class="poster" src="'+esc(img)+'" alt="'+esc(v.title)+'" loading="lazy">':'<div class="poster-fallback">▶</div>')+'<div class="card-info"><h3>'+esc(v.title)+'</h3><div class="meta"><span>◉ '+(Number(v.views)||0).toLocaleString()+' views</span><span>♥ '+(Number(v.likes)||0).toLocaleString()+'</span></div></div></article>';}));
+ const cards=await Promise.all(list.map(async v=>{
+  const img=await assetUrl(v.thumbnail_url,'thumbnails');
+  const badges=[v.quality||'',v.release_year||'',v.content_type==='series'?'Series':v.content_type==='live_tv'?'Live TV':'Movie',v.is_adult?'18+':'',v.is_featured?'Featured':'',v.is_trending?'Trending':''].filter(Boolean).map(x=>'<span class="hint">'+esc(x)+'</span>').join(' ');
+  return '<article class="card" data-watch="'+v.id+'">'+(img?'<img class="poster" src="'+esc(img)+'" alt="'+esc(v.title)+'" loading="lazy">':'<div class="poster-fallback">▶</div>')+'<div class="card-info"><h3>'+esc(v.title)+'</h3><div class="meta">'+badges+'</div><div class="meta"><span>◉ '+(Number(v.views)||0).toLocaleString()+' views</span><span>♥ '+(Number(v.likes)||0).toLocaleString()+'</span></div></div></article>';
+ }));
  $('videoList').innerHTML=cards.join('')||'<div class="empty">এখনও কোনো প্রকাশিত ভিডিও নেই।</div>';
  $('videoList').querySelectorAll('[data-watch]').forEach(card=>card.onclick=()=>openVideo(card.dataset.watch));
 }
@@ -101,27 +105,37 @@ async function loadLive(){
  $('liveList').innerHTML=(data||[]).map(v=>'<article class="live-card"><span class="live-dot"></span><strong>'+esc(v.title)+'</strong><button class="alt" data-live="'+v.id+'">Watch Live</button></article>').join('')||'<div class="empty">এখন কোনো লাইভ চ্যানেল চালু নেই।</div>';
  $('liveList').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{const v=data.find(x=>String(x.id)===b.dataset.live);if(v)openPlayer(v.title,v.live_url,'লাইভ সম্প্রচার');});
 }
-function openPlayer(title,url,desc){
+function renderPlayerSource(url){
  if(currentHls){currentHls.destroy();currentHls=null;}
  const safeUrl=/^https?:\/\//i.test(url||'')?url:'';
- let player='<div class="player"><div style="height:100%;display:grid;place-items:center;color:#aab6ca">ভিডিও লিংক পাওয়া যায়নি বা নিরাপদ নয়।</div></div>';
- if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl)){
-  player='<div class="player"><video id="hlsPlayer" controls playsinline></video></div>';
- }else if(safeUrl&&/\.(mp4|webm|ogg)(\?.*)?$/i.test(safeUrl)){
-  player='<div class="player"><video controls playsinline src="'+esc(safeUrl)+'"></video></div>';
- }else if(safeUrl){
-  player='<div class="player"><iframe src="'+esc(safeUrl)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
- }
- $('watchContent').innerHTML=player+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>';
+ let player='<div style="height:100%;display:grid;place-items:center;color:#aab6ca">এই ভিডিওর জন্য বৈধ Player URL দেওয়া হয়নি।</div>';
+ if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl))player='<video id="hlsPlayer" controls playsinline></video>';
+ else if(safeUrl&&/\.(mp4|webm|ogg)(\?.*)?$/i.test(safeUrl))player='<video controls playsinline src="'+esc(safeUrl)+'"></video>';
+ else if(safeUrl)player='<iframe src="'+esc(safeUrl)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+ $('playerHost').innerHTML=player;
  if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl)){
   const video=$('hlsPlayer');
   if(window.Hls&&Hls.isSupported()){currentHls=new Hls();currentHls.loadSource(safeUrl);currentHls.attachMedia(video);}
-  else if(video.canPlayType('application/vnd.apple.mpegurl'))video.src=safeUrl;
-  else video.outerHTML='<div style="height:100%;display:grid;place-items:center;color:#aab6ca;padding:16px;text-align:center">এই ব্রাউজারে HLS Live চালানো যাচ্ছে না। অন্য ব্রাউজার ব্যবহার করুন।</div>';
+  else if(video&&video.canPlayType('application/vnd.apple.mpegurl'))video.src=safeUrl;
+  else $('playerHost').textContent='এই ব্রাউজারে HLS চালানো যাচ্ছে না। অন্য ব্রাউজার ব্যবহার করুন।';
  }
+}
+function openPlayer(title,url,desc,sources=[]){
+ const available=(sources.length?sources:(url?[{label:'Main Server',url}]:[])).filter(s=>/^https?:\/\//i.test(s.url||''));
+ const controls=available.map((s,i)=>'<button type="button" class="alt" data-player-source="'+i+'">'+esc(s.label)+'</button>').join('');
+ $('watchContent').innerHTML='<div class="player" id="playerHost"></div>'+(available.length>1?'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+controls+'</div>':'')+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>';
+ if(available.length)renderPlayerSource(available[0].url);
+ $('watchContent').querySelectorAll('[data-player-source]').forEach(b=>b.onclick=()=>renderPlayerSource(available[Number(b.dataset.playerSource)].url));
  showModal('watchModal');
 }
-async function openVideo(id){const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;const media=await assetUrl(v.video_url,'videos');openPlayer(v.title,media,v.description);}
+async function openVideo(id){
+ const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;
+ if(v.is_locked&&!user){say('এই ভিডিওটি দেখতে Login করতে হবে।');$('authBtn').click();return;}
+ const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
+ const sources=[];
+ for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
+ openPlayer(v.title,sources[0]?.url||'',v.description,sources);
+}
 function openPlayerFromVideo(title,url,desc){openPlayer(title,url,desc);}
 async function refreshUser(){const {data}=await db.auth.getUser();user=data.user||null;$('authBtn').textContent=user?'My Account / Logout':'Login / Signup';}
 $('menuToggle').onclick=()=>{const open=$('quickMenu').classList.toggle('hidden')===false;$('menuToggle').setAttribute('aria-expanded',String(open));};
