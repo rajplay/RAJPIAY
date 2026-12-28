@@ -154,9 +154,13 @@ async function loadLive(){
   $('liveList').innerHTML='<div class="empty">লাইভ চ্যানেল লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।</div>';
  }
 }
+function isSafeHttpsUrl(value){
+ try{const parsed=new URL(String(value));return parsed.protocol==='https:'&&!!parsed.hostname&&!parsed.username&&!parsed.password;}
+ catch(_){return false;}
+}
 function renderPlayerSource(url){
  if(currentHls){currentHls.destroy();currentHls=null;}
- const safeUrl=/^https?:\/\//i.test(url||'')?url:'';
+ const safeUrl=isSafeHttpsUrl(url)?url:'';
  let player='<div style="height:100%;display:grid;place-items:center;color:#aab6ca">এই ভিডিওর জন্য বৈধ Player URL দেওয়া হয়নি।</div>';
  if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl))player='<video id="hlsPlayer" controls playsinline></video>';
  else if(safeUrl&&/\.(mp4|webm|ogg)(\?.*)?$/i.test(safeUrl))player='<video controls playsinline src="'+esc(safeUrl)+'"></video>';
@@ -170,8 +174,8 @@ function renderPlayerSource(url){
  }
 }
 function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
- const safeDownloadUrl=/^https?:\/\//i.test(downloadUrl||'')?downloadUrl:'';
- const available=(sources.length?sources:(url?[{label:'Main Server',url}]:[])).filter(s=>/^https?:\/\//i.test(s.url||''));
+ const safeDownloadUrl=isSafeHttpsUrl(downloadUrl)?downloadUrl:'';
+ const available=(sources.length?sources:(url?[{label:'Main Server',url}]:[])).filter(s=>isSafeHttpsUrl(s.url));
  const controls=available.map((s,i)=>'<button type="button" class="alt" data-player-source="'+i+'">'+esc(s.label)+'</button>').join('');
  const engagement=videoId?'<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" class="alt" id="videoLikeButton">♥ Like</button><span id="videoLikeCount" class="hint">— likes</span><span id="videoViewCount" class="hint">— views</span><button type="button" class="alt" id="videoShareButton">↗ Share</button>'+(safeDownloadUrl?'<a class="alt" id="videoDownloadButton" href="'+esc(safeDownloadUrl)+'" target="_blank" rel="noopener noreferrer" download>⬇ Download</a>':'')+'</div><section style="margin-top:18px"><h3>মন্তব্য</h3><div id="videoComments" class="hint">লোড হচ্ছে…</div><form id="videoCommentForm" style="display:grid;gap:8px;margin-top:12px"><textarea id="videoCommentText" maxlength="1000" placeholder="আপনার মন্তব্য লিখুন…" required></textarea><button type="submit">মন্তব্য পাঠান</button></form><p class="hint">মন্তব্য Admin অনুমোদনের পর Public Website-এ দেখা যাবে।</p></section>':'';
  $('watchContent').innerHTML='<div class="player" id="playerHost"></div>'+(available.length>1?'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+controls+'</div>':'')+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>'+engagement;
