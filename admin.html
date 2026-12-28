@@ -213,7 +213,7 @@ db.auth.onAuthStateChange((event,session)=>{
 function activateTab(tab){
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==tab));
-  const titles={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',categories:'Category Manage',live:'Live Management',ads:'Ad Control',users:'User Management',reports:'Reports & Statistics',settings:'Site Settings',account:'Admin Account'};
+  const titles={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',categories:'Category Manage',live:'Live Management',ads:'Ad Control',users:'User Management',reports:'Reports & Statistics',settings:'Site Settings',account:'Admin Account',comments:'Comments Moderation'};
   $('pageHeading').textContent=titles[tab]||'Dashboard';
   $('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');
   if(tab==='users') loadUsers();
