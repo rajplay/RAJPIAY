@@ -94,12 +94,17 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <h2>Category Manage</h2><form id="categoryForm"><label>নতুন Category নাম</label><div class="row"><input id="catname" required><button type="submit">যোগ করুন</button></div></form><div id="categoryList"></div>
 </div>
 <div id="live" class="tab panel hidden">
-<h2>Live Video Manage</h2><form id="liveForm">
-<label>Live-এর নাম</label><input id="ltitle" required>
-<label>Live URL (সরাসরি stream/embed URL)</label><input id="lurl" type="url" required>
-<label>Thumbnail URL (ঐচ্ছিক)</label><input id="lthumb" type="url">
-<button type="submit">Live যোগ করুন</button></form><div id="liveList"></div>
-</div>
+<h2>Live TV Channel Management</h2><form id="liveForm">
+<label>চ্যানেলের নাম</label><input id="ltitle" maxlength="100" required>
+<label>Stream URL (HLS/M3U8 অথবা Embed/MP4)</label><input id="lurl" type="url" required placeholder="https://...">
+<div class="grid"><div><label>Stream Type</label><select id="ltype"><option value="auto">Auto Detect</option><option value="hls">HLS / M3U8</option><option value="embed">Embed / Iframe</option><option value="mp4">MP4</option></select></div><div><label>Category</label><select id="lcategory"><option value="">Category নির্বাচন করুন</option></select></div></div>
+<label>Channel Logo URL (ঐচ্ছিক)</label><input id="llogo" type="url" placeholder="https://.../logo.png">
+<label>Thumbnail / Banner URL (ঐচ্ছিক)</label><input id="lthumb" type="url" placeholder="https://...">
+<label>চ্যানেলের বিবরণ (ঐচ্ছিক)</label><textarea id="ldescription" maxlength="500"></textarea>
+<label>Viewer সংখ্যা (ম্যানুয়ালি প্রদর্শনের জন্য; লাইভ গণনা নয়)</label><input id="lviewers" type="number" min="0" max="100000000" value="0">
+<div class="check-row"><label><input id="lactive" type="checkbox" checked> Public Website-এ চালু রাখুন</label></div>
+<button type="submit" id="liveSubmitButton">চ্যানেল যোগ করুন</button><button type="button" id="cancelLiveEdit" class="secondary hidden">Edit বাতিল</button>
+</form><div id="liveList"></div></div>
 
 <div id="ads" class="tab panel hidden">
 <h2>Ad Control · Guest Ads</h2>
@@ -296,12 +301,21 @@ async function editVideo(id){
   $('videofile').value='';$('thumbnail').value='';$('videoSubmitButton').textContent='পরিবর্তন সংরক্ষণ করুন';$('cancelVideoEdit').classList.remove('hidden');
   activateTab('upload');window.scrollTo({top:0,behavior:'smooth'});
 }
+let editingLiveId=null,liveCache=[];
 async function loadLive(){
-  const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false});
-  if(error){$('liveList').textContent='Live লোড হয়নি: '+error.message;return;}
-  $('liveList').innerHTML=(data||[]).map(v=>`<div class="item"><div><b>${esc(v.title)}</b><div class="small">${v.is_active?'Active':'Inactive'}</div></div><div class="row" style="flex:0 1 auto"><button class="secondary" data-togglelive="${v.id}" data-active="${!v.is_active}">${v.is_active?'বন্ধ':'চালু'}</button><button class="danger" data-dellive="${v.id}">Delete</button></div></div>`).join('')||'কোনো Live নেই।';
-  document.querySelectorAll('[data-togglelive]').forEach(b=>b.onclick=async()=>{const {error}=await db.from('live_videos').update({is_active:b.dataset.active==='true'}).eq('id',b.dataset.togglelive);if(error)note(error.message,true);else loadLive();});
-  document.querySelectorAll('[data-dellive]').forEach(b=>b.onclick=async()=>{if(!confirm('এই Live মুছবেন?'))return;const {error}=await db.from('live_videos').delete().eq('id',b.dataset.dellive);if(error)note(error.message,true);else loadLive();});
+ const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false});
+ if(error){$('liveList').textContent='Live লোড হয়নি: '+error.message;return;}
+ liveCache=data||[];const categoryMap=new Map(categories.map(c=>[String(c.id),c.name]));
+ $('lcategory').innerHTML='<option value="">Category নির্বাচন করুন</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ $('liveList').innerHTML=liveCache.map(v=>`<div class="item"><div style="display:flex;gap:12px;align-items:center;min-width:0"><img src="${esc(v.logo_url||v.thumbnail_url||'')}" alt="" onerror="this.style.display='none'" style="width:58px;height:58px;object-fit:contain;border-radius:12px;background:#07101b"><div><b>${esc(v.title)}</b><div class="small">${esc(categoryMap.get(String(v.category_id))||'Uncategorized')} · ${esc(v.stream_type||'auto')} · ${Number(v.viewer_count)||0} viewers</div><div class="small">${v.is_active?'Active':'Inactive'}</div></div></div><div class="row" style="flex:0 1 auto"><button type="button" class="secondary" data-editlive="${v.id}">Edit</button><button type="button" class="secondary" data-togglelive="${v.id}" data-active="${!v.is_active}">${v.is_active?'বন্ধ':'চালু'}</button><button type="button" class="danger" data-dellive="${v.id}">Delete</button></div></div>`).join('')||'কোনো Live নেই।';
+ document.querySelectorAll('[data-editlive]').forEach(b=>b.onclick=()=>editLive(b.dataset.editlive));
+ document.querySelectorAll('[data-togglelive]').forEach(b=>b.onclick=async()=>{const {error}=await db.from('live_videos').update({is_active:b.dataset.active==='true'}).eq('id',b.dataset.togglelive);if(error)note(error.message,true);else{note('Live status পরিবর্তন হয়েছে।');await loadLive();}});
+ document.querySelectorAll('[data-dellive]').forEach(b=>b.onclick=async()=>{if(!confirm('এই Live channel মুছবেন?'))return;const {error}=await db.from('live_videos').delete().eq('id',b.dataset.dellive);if(error)note(error.message,true);else{note('Live channel মুছে ফেলা হয়েছে।');await loadLive();}});
+}
+function editLive(id){
+ const v=liveCache.find(x=>String(x.id)===String(id));if(!v)return;
+ editingLiveId=v.id;$('ltitle').value=v.title||'';$('lurl').value=v.live_url||'';$('lthumb').value=v.thumbnail_url||'';$('llogo').value=v.logo_url||'';$('ltype').value=v.stream_type||'auto';$('lcategory').value=v.category_id||'';$('ldescription').value=v.description||'';$('lviewers').value=Number(v.viewer_count)||0;$('lactive').checked=!!v.is_active;
+ $('liveSubmitButton').textContent='পরিবর্তন সংরক্ষণ করুন';$('cancelLiveEdit').classList.remove('hidden');activateTab('live');window.scrollTo({top:0,behavior:'smooth'});
 }
 
 async function loadAdSettings(){
@@ -370,9 +384,15 @@ $('categoryForm').addEventListener('submit',async e=>{
   if(error)note('Category যোগ হয়নি: '+error.message,true);else{$('catname').value='';note('Category যোগ হয়েছে।');await loadCategories();await loadDashboard();}
 });
 $('liveForm').addEventListener('submit',async e=>{
-  e.preventDefault();const {error}=await db.from('live_videos').insert({title:$('ltitle').value.trim(),live_url:$('lurl').value.trim(),thumbnail_url:$('lthumb').value.trim()||null,is_active:true});
-  if(error)note('Live যোগ হয়নি: '+error.message,true);else{$('liveForm').reset();note('Live যোগ হয়েছে।');await loadLive();}
+ e.preventDefault();const title=$('ltitle').value.trim(),url=$('lurl').value.trim(),viewers=Number($('lviewers').value);
+ if(!(url.startsWith('https://')||url.startsWith('http://'))){note('Stream URL অবশ্যই http বা https হতে হবে।',true);return;}
+ if(!Number.isInteger(viewers)||viewers<0||viewers>100000000){note('Viewer সংখ্যা সঠিকভাবে দিন।',true);return;}
+ const payload={title,live_url:url,thumbnail_url:$('lthumb').value.trim()||null,logo_url:$('llogo').value.trim()||null,category_id:$('lcategory').value?Number($('lcategory').value):null,stream_type:$('ltype').value,description:$('ldescription').value.trim()||null,viewer_count:viewers,is_active:$('lactive').checked};
+ const result=editingLiveId?await db.from('live_videos').update(payload).eq('id',editingLiveId):await db.from('live_videos').insert(payload);
+ if(result.error)note('Live সংরক্ষণ হয়নি: '+result.error.message,true);
+ else{note(editingLiveId?'Live channel আপডেট হয়েছে।':'Live channel যোগ হয়েছে।');editingLiveId=null;$('liveForm').reset();$('lactive').checked=true;$('lviewers').value='0';$('liveSubmitButton').textContent='চ্যানেল যোগ করুন';$('cancelLiveEdit').classList.add('hidden');await loadLive();}
 });
+$('cancelLiveEdit').addEventListener('click',()=>{editingLiveId=null;$('liveForm').reset();$('lactive').checked=true;$('lviewers').value='0';$('liveSubmitButton').textContent='চ্যানেল যোগ করুন';$('cancelLiveEdit').classList.add('hidden');note('Live Edit বাতিল হয়েছে।');});
 async function changeStatus(id,status){const {error}=await db.from('videos').update({status}).eq('id',id);if(error)note(error.message,true);else{note('ভিডিওর অবস্থা পরিবর্তন হয়েছে।');await loadVideos();await loadDashboard();}}
 async function deleteVideo(id){if(!confirm('এই ভিডিওটি মুছবেন?'))return;const {error}=await db.from('videos').delete().eq('id',id);if(error)note('মুছতে সমস্যা: '+error.message,true);else{note('ভিডিও মুছে ফেলা হয়েছে।');await loadVideos();await loadDashboard();}}
 async function editCategory(id){
