@@ -317,9 +317,15 @@ async function loadVideos(){
   const list=$('videoList');
   if(list)list.textContent='ভিডিও লোড হচ্ছে…';
   try{
-    const {data,error}=await db.from('videos').select('id,title,description,status,views,likes,created_at,thumbnail_url,release_year,quality,content_type,is_locked,is_featured,is_trending,is_adult,is_safe').order('created_at',{ascending:false});
-    if(error)throw error;
-    cachedVideos=Array.isArray(data)?data:[];
+    const rows=[];
+    for(let offset=0;offset<1000000;offset+=1000){
+      const {data,error}=await db.from('videos').select('id,title,description,status,views,likes,created_at,thumbnail_url,release_year,quality,content_type,is_locked,is_featured,is_trending,is_adult,is_safe').order('created_at',{ascending:false}).range(offset,offset+999);
+      if(error)throw error;
+      const page=Array.isArray(data)?data:[];
+      rows.push(...page);
+      if(page.length<1000)break;
+    }
+    cachedVideos=rows;
     await renderVideoList();
   }catch(err){
     cachedVideos=[];
@@ -486,6 +492,8 @@ $('videoForm').addEventListener('submit',async e=>{
   if(invalidUrl){note(invalidUrl[0]+' অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
   const sourceUrls=urlFields.slice(0,6).map(([,value])=>value).filter(Boolean);
   if(!file&&!sourceUrls.length&&!editingVideoOriginal?.video_url){note('ভিডিও ফাইল অথবা অন্তত একটি Stream/Server URL দিন।',true);return;}
+  if(file&&!['video/mp4','video/webm'].includes(file.type)){note('শুধু MP4 অথবা WebM ভিডিও ফাইল Upload করা যাবে।',true);return;}
+  if(thumb&&!['image/jpeg','image/png','image/webp'].includes(thumb.type)){note('শুধু JPG, PNG অথবা WebP Thumbnail Upload করা যাবে।',true);return;}
   if(file&&file.size>50*1024*1024){note('ভিডিও ফাইল ৫০ MB-এর বেশি।',true);return;}
   if(thumb&&thumb.size>5*1024*1024){note('Thumbnail ছবি ৫ MB-এর বেশি হতে পারবে না।',true);return;}
   const submitButton=$('videoSubmitButton');
