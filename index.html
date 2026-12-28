@@ -25,6 +25,7 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <header><div class="top"><a class="brand" href="./">RAJPIAY</a><div class="search"><input id="search" type="search" placeholder="সিনেমা বা ভিডিও খুঁজুন… / Search videos"></div><button class="alt" id="themeBtn" type="button">☼</button><button id="authBtn" type="button">Login / Signup</button></div></header>
 <main>
 <div id="notice" class="hidden" role="status"></div>
+<div id="socialLinks" style="position:fixed;right:14px;bottom:16px;z-index:15;display:grid;gap:8px"></div>
 <section class="hero"><div class="eyebrow">WELCOME TO RAJPIAY</div><h1>আপনার বিনোদন, আপনার পছন্দে</h1><p>সিনেমা, ভিডিও ও লাইভ কনটেন্ট এক জায়গায়। পছন্দের কনটেন্ট খুঁজুন এবং উপভোগ করুন।</p></section>
 <section><div class="section-head"><h2>ক্যাটাগরি / Categories</h2></div><div class="chips" id="categories"><span class="hint">লোড হচ্ছে…</span></div></section>
 <section><div class="section-head"><h2>🔴 Live TV</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
@@ -49,6 +50,21 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hideModal(m.id)}));
 $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('rajpiay-theme',document.body.classList.contains('light')?'light':'dark');};
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
+async function loadSiteSettings(){
+ const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',['site_title','welcome_notice','telegram_url','whatsapp_url']);
+ if(error)return;
+ const m=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
+ if(m.site_title){document.title=m.site_title+' — Watch & Enjoy';document.querySelector('.brand').textContent=m.site_title;document.querySelector('footer').childNodes[2]?.remove?.();}
+ const notice=(m.welcome_notice||'').trim();
+ if(notice){$('notice').textContent=notice;$('notice').classList.remove('hidden');}
+ const host=$('socialLinks');host.replaceChildren();
+ for(const [key,label] of [['telegram_url','Telegram'],['whatsapp_url','WhatsApp']]){
+  const value=(m[key]||'').trim();if(!/^https:\/\//i.test(value))continue;
+  const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;
+  a.style.cssText='display:block;padding:10px 14px;border-radius:24px;background:#14283a;border:1px solid #25e6d0;color:#d9fff9;text-decoration:none;font-weight:750;box-shadow:0 4px 18px #0007;text-align:center';
+  host.appendChild(a);
+ }
+}
 async function loadCategories(){
  const {data,error}=await db.from('categories').select('id,name').order('name');
  if(error){$('categories').innerHTML='<span class="hint">ক্যাটাগরি লোড করা যায়নি।</span>';return;}
@@ -87,7 +103,7 @@ $('authSwitch').addEventListener('click',e=>{if(e.target.id!=='switchMode')retur
 $('authForm').onsubmit=async e=>{e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;$('authSubmit').disabled=true;$('authMessage').textContent='অপেক্ষা করুন…';let result=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});$('authSubmit').disabled=false;if(result.error){$('authMessage').textContent=result.error.message;return;}if(signup&&!result.data.session){$('authMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে লগইন করুন।';return;}user=result.data.user||null;hideModal('authModal');say(signup?'অ্যাকাউন্ট তৈরি হয়েছে।':'সফলভাবে লগইন হয়েছে।');$('authBtn').textContent='My Account / Logout';};
 $('search').addEventListener('input',renderVideos);
 db.auth.onAuthStateChange(()=>{refreshUser();});
-loadCategories();loadVideos();loadLive();refreshUser();
+loadSiteSettings();loadCategories();loadVideos();loadLive();refreshUser();
 })();
 </script>
 </body></html>
