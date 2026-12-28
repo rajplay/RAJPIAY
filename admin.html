@@ -252,6 +252,17 @@ $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
 $('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('drawerBackdrop').classList.toggle('show',$('sidebar').classList.contains('open'));});
 $('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');});
 async function loadAll(){await Promise.all([loadDashboard(),loadVideos(),loadAdSettings()]);await loadCategories();await loadLive();}
+async function getVideoTotals(){
+  let views=0,likes=0;
+  for(let offset=0;offset<1000000;offset+=1000){
+    const {data,error}=await db.from('videos').select('views,likes').range(offset,offset+999);
+    if(error)throw error;
+    const rows=Array.isArray(data)?data:[];
+    for(const video of rows){views+=Number(video.views)||0;likes+=Number(video.likes)||0;}
+    if(rows.length<1000)break;
+  }
+  return {views,likes};
+}
 async function loadDashboard(){
   const ids=['totalVideos','totalCategories','adultVideos','safeVideos','lockedVideos','totalViews','registeredUsers','mobileUsers','desktopUsers'];
   ids.forEach(id=>$(id).textContent='লোড…');
@@ -262,12 +273,12 @@ async function loadDashboard(){
       db.from('videos').select('id',{count:'exact',head:true}).eq('is_adult',true),
       db.from('videos').select('id',{count:'exact',head:true}).eq('is_safe',true),
       db.from('videos').select('id',{count:'exact',head:true}).eq('is_locked',true),
-      db.from('videos').select('views')
+      getVideoTotals()
     ]);
     const counts={totalVideos:all,totalCategories:category,adultVideos:adult,safeVideos:safe,lockedVideos:locked};
     let failed=false;
     Object.entries(counts).forEach(([id,result])=>{if(result.error){$(id).textContent='—';failed=true;}else $(id).textContent=result.count??'—';});
-    if(videoData.error){$('totalViews').textContent='—';failed=true;}else $('totalViews').textContent=(videoData.data||[]).reduce((sum,v)=>sum+(Number(v.views)||0),0).toLocaleString('en-US');
+    $('totalViews').textContent=Number(videoData.views||0).toLocaleString('en-US');
     try{
       const stats=await callAdminUsers({action:'stats'});
       $('registeredUsers').textContent=Number(stats.registeredUsers||0).toLocaleString('en-US');
@@ -638,11 +649,13 @@ async function loadReports(){
       db.from('videos').select('id',{count:'exact',head:true}).eq('status','published'),
       db.from('categories').select('id',{count:'exact',head:true}),
       db.from('live_videos').select('id',{count:'exact',head:true}).eq('is_active',true),
-      db.from('videos').select('views,likes')
+      getVideoTotals()
     ]);
-    const results={rVideos:v,rPublished:p,rCats:c,rLive:l,rViews:rows,rLikes:rows};
+    const results={rVideos:v,rPublished:p,rCats:c,rLive:l};
     let failed=false;
-    for(const id of ids){const result=results[id];if(result.error){$(id).textContent='—';failed=true;}else if(id==='rViews')$(id).textContent=(result.data||[]).reduce((n,x)=>n+(Number(x.views)||0),0).toLocaleString('en-US');else if(id==='rLikes')$(id).textContent=(result.data||[]).reduce((n,x)=>n+(Number(x.likes)||0),0).toLocaleString('en-US');else $(id).textContent=result.count??'—';}
+    for(const id of ['rVideos','rPublished','rCats','rLive']){const result=results[id];if(result.error){$(id).textContent='—';failed=true;}else $(id).textContent=result.count??'—';}
+    $('rViews').textContent=Number(rows.views||0).toLocaleString('en-US');
+    $('rLikes').textContent=Number(rows.likes||0).toLocaleString('en-US');
     if(failed)note('কিছু রিপোর্ট ডেটা লোড করা যায়নি।',true);
   }catch(err){ids.forEach(id=>$(id).textContent='—');note('রিপোর্ট লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
 }
