@@ -209,7 +209,23 @@ $('menuThemeBtn').onclick=()=>{closeQuickMenu();$('themeBtn').click();};
 $('menuAuthBtn').onclick=()=>{closeQuickMenu();$('authBtn').click();};
 $('authBtn').onclick=async()=>{if(user){const {error}=await db.auth.signOut();if(error)say(error.message);else{user=null;$('authBtn').textContent='Login / Signup';say('লগআউট হয়েছে।');}return;}signup=false;$('authTitle').textContent='Login';$('authSubmit').textContent='Login';$('authSwitch').classList.remove('hidden');$('authMessage').textContent='';showModal('authModal');};
 $('authSwitch').addEventListener('click',e=>{if(e.target.id!=='switchMode')return;e.preventDefault();signup=!signup;$('authTitle').textContent=signup?'Create account':'Login';$('authSubmit').textContent=signup?'Signup':'Login';$('authSwitch').innerHTML=signup?'আগে অ্যাকাউন্ট আছে? <a href="#" id="switchMode">Login করুন</a>':'নতুন অ্যাকাউন্ট? <a href="#" id="switchMode">Signup করুন</a>';});
-$('authForm').onsubmit=async e=>{e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;if(signup&&password.length<12){$('authMessage').textContent='নতুন অ্যাকাউন্টের পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।';return;}$('authSubmit').disabled=true;$('authMessage').textContent='অপেক্ষা করুন…';let result=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});$('authSubmit').disabled=false;if(result.error){$('authMessage').textContent=result.error.message;return;}if(signup&&!result.data.session){$('authMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে লগইন করুন।';return;}user=result.data.user||null;hideModal('authModal');say(signup?'অ্যাকাউন্ট তৈরি হয়েছে।':'সফলভাবে লগইন হয়েছে।');$('authBtn').textContent='My Account / Logout';};
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();
+ const email=$('authEmail').value.trim(),password=$('authPassword').value,button=$('authSubmit');
+ if(button.disabled)return;
+ if(signup&&password.length<12){$('authMessage').textContent='নতুন অ্যাকাউন্টের পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।';return;}
+ button.disabled=true;$('authMessage').textContent='অপেক্ষা করুন…';
+ try{
+  const result=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(signup&&!result.data.session){$('authMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে লগইন করুন।';return;}
+  user=result.data.user||null;hideModal('authModal');say(signup?'অ্যাকাউন্ট তৈরি হয়েছে।':'সফলভাবে লগইন হয়েছে।');$('authBtn').textContent='My Account / Logout';
+ }catch(err){
+  $('authMessage').textContent=err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।';
+ }finally{
+  button.disabled=false;
+ }
+};
 $('search').addEventListener('input',renderVideos);
 db.auth.onAuthStateChange(()=>{refreshUser();});
 loadSiteSettings();loadCategories();loadVideos();loadLive();refreshUser();
