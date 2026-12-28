@@ -227,32 +227,35 @@ $('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('ope
 $('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');});
 async function loadAll(){await Promise.all([loadDashboard(),loadVideos(),loadAdSettings()]);await loadCategories();await loadLive();}
 async function loadDashboard(){
-  const [all,category,adult,safe,locked,videoData] = await Promise.all([
-    db.from('videos').select('id',{count:'exact',head:true}),
-    db.from('categories').select('id',{count:'exact',head:true}),
-    db.from('videos').select('id',{count:'exact',head:true}).eq('is_adult',true),
-    db.from('videos').select('id',{count:'exact',head:true}).eq('is_safe',true),
-    db.from('videos').select('id',{count:'exact',head:true}).eq('is_locked',true),
-    db.from('videos').select('views')
-  ]);
-  $('totalVideos').textContent=all.count??'—';
-  $('totalCategories').textContent=category.count??'—';
-  $('adultVideos').textContent=adult.count??'—';
-  $('safeVideos').textContent=safe.count??'—';
-  $('lockedVideos').textContent=locked.count??'—';
-  $('totalViews').textContent=videoData.error?'—':(videoData.data||[]).reduce((s,v)=>s+(Number(v.views)||0),0).toLocaleString('en-US');
-  try {
-    const stats=await callAdminUsers({action:'stats'});
-    $('registeredUsers').textContent=Number(stats.registeredUsers||0).toLocaleString('en-US');
-    $('mobileUsers').textContent=Number(stats.mobileUsers||0).toLocaleString('en-US');
-    $('desktopUsers').textContent=Number(stats.desktopUsers||0).toLocaleString('en-US');
-  } catch(err) {
-    $('registeredUsers').textContent='—';
-    $('mobileUsers').textContent='—';
-    $('desktopUsers').textContent='—';
-    $('registeredUsers').title='নিরাপদ server-side count পাওয়া যায়নি';
-    $('mobileUsers').title='Visitor statistics পাওয়া যায়নি';
-    $('desktopUsers').title='Visitor statistics পাওয়া যায়নি';
+  const ids=['totalVideos','totalCategories','adultVideos','safeVideos','lockedVideos','totalViews','registeredUsers','mobileUsers','desktopUsers'];
+  ids.forEach(id=>$(id).textContent='লোড…');
+  try{
+    const [all,category,adult,safe,locked,videoData]=await Promise.all([
+      db.from('videos').select('id',{count:'exact',head:true}),
+      db.from('categories').select('id',{count:'exact',head:true}),
+      db.from('videos').select('id',{count:'exact',head:true}).eq('is_adult',true),
+      db.from('videos').select('id',{count:'exact',head:true}).eq('is_safe',true),
+      db.from('videos').select('id',{count:'exact',head:true}).eq('is_locked',true),
+      db.from('videos').select('views')
+    ]);
+    const counts={totalVideos:all,totalCategories:category,adultVideos:adult,safeVideos:safe,lockedVideos:locked};
+    let failed=false;
+    Object.entries(counts).forEach(([id,result])=>{if(result.error){$(id).textContent='—';failed=true;}else $(id).textContent=result.count??'—';});
+    if(videoData.error){$('totalViews').textContent='—';failed=true;}else $('totalViews').textContent=(videoData.data||[]).reduce((sum,v)=>sum+(Number(v.views)||0),0).toLocaleString('en-US');
+    try{
+      const stats=await callAdminUsers({action:'stats'});
+      $('registeredUsers').textContent=Number(stats.registeredUsers||0).toLocaleString('en-US');
+      $('mobileUsers').textContent=Number(stats.mobileUsers||0).toLocaleString('en-US');
+      $('desktopUsers').textContent=Number(stats.desktopUsers||0).toLocaleString('en-US');
+      $('registeredUsers').title='';$('mobileUsers').title='';$('desktopUsers').title='';
+    }catch(err){
+      $('registeredUsers').textContent='—';$('mobileUsers').textContent='—';$('desktopUsers').textContent='—';
+      $('registeredUsers').title='নিরাপদ server-side count পাওয়া যায়নি';$('mobileUsers').title='Visitor statistics পাওয়া যায়নি';$('desktopUsers').title='Visitor statistics পাওয়া যায়নি';failed=true;
+    }
+    if(failed)note('Dashboard-এর কিছু পরিসংখ্যান লোড করা যায়নি।',true);
+  }catch(err){
+    ids.forEach(id=>$(id).textContent='—');
+    note('Dashboard লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।'),true);
   }
 }
 async function loadCategories(){
