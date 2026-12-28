@@ -100,10 +100,14 @@ async function renderVideos(){
  $('videoList').querySelectorAll('[data-watch]').forEach(card=>card.onclick=()=>openVideo(card.dataset.watch));
 }
 async function loadLive(){
- const {data,error}=await db.from('live_videos').select('id,title,live_url,thumbnail_url,is_active,created_at').eq('is_active',true).order('created_at',{ascending:false});
+ const {data,error}=await db.from('live_videos').select('id,title,live_url,thumbnail_url,logo_url,description,category_id,viewer_count,stream_type,is_active,created_at,categories(name)').eq('is_active',true).order('created_at',{ascending:false});
  if(error){$('liveList').innerHTML='<div class="empty">লাইভ চ্যানেল এখন লোড করা যাচ্ছে না।</div>';return;}
- $('liveList').innerHTML=(data||[]).map(v=>'<article class="live-card"><span class="live-dot"></span><strong>'+esc(v.title)+'</strong><button class="alt" data-live="'+v.id+'">Watch Live</button></article>').join('')||'<div class="empty">এখন কোনো লাইভ চ্যানেল চালু নেই।</div>';
- $('liveList').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{const v=data.find(x=>String(x.id)===b.dataset.live);if(v)openPlayer(v.title,v.live_url,'লাইভ সম্প্রচার');});
+ $('liveList').innerHTML=(data||[]).map(v=>{
+  const logo=v.logo_url||v.thumbnail_url||'';
+  const image=(logo.startsWith('https://')||logo.startsWith('http://'))?'<img src="'+esc(logo)+'" alt="'+esc(v.title)+'" loading="lazy" style="width:76px;height:76px;object-fit:contain;border-radius:14px;background:#07101b">':'<div style="width:76px;height:76px;display:grid;place-items:center;border-radius:14px;background:#142237;font-size:24px">📺</div>';
+  return '<article class="live-card" style="display:flex;align-items:center;gap:14px;padding:14px">'+image+'<div style="flex:1;min-width:0"><span class="live-dot"></span><strong>'+esc(v.title)+'</strong><div class="hint">'+esc(v.categories?.name||'Live TV')+' · '+(Number(v.viewer_count)||0).toLocaleString('en-US')+' viewers</div><div class="hint">'+esc(v.description||'Live broadcast')+'</div></div><button class="alt" data-live="'+v.id+'">Watch Live</button></article>';
+ }).join('')||'<div class="empty">এখন কোনো লাইভ চ্যানেল চালু নেই।</div>';
+ $('liveList').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{const v=data.find(x=>String(x.id)===b.dataset.live);if(v)openPlayer(v.title,v.live_url,v.description||'লাইভ সম্প্রচার');});
 }
 function renderPlayerSource(url){
  if(currentHls){currentHls.destroy();currentHls=null;}
