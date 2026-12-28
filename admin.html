@@ -40,6 +40,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <button data-tab="dashboard" class="active"><span class="nav-icon">▦</span>Dashboard</button>
 <button data-tab="upload"><span class="nav-icon">＋</span>ভিডিও Upload</button>
 <button data-tab="videos"><span class="nav-icon">▣</span>ভিডিও Manage</button>
+<button data-tab="comments"><span class="nav-icon">✉</span>মন্তব্য Moderation</button>
 <button data-tab="live"><span class="nav-icon">◉</span>Live Management</button>
 <button data-tab="categories"><span class="nav-icon">▤</span>Category</button>
 <button data-tab="ads"><span class="nav-icon">Ad</span>Ad Control</button>
@@ -90,6 +91,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 </form>
 </div>
 <div id="videos" class="tab panel hidden"><h2>ভিডিও Manage</h2><label for="videoSearch">ভিডিও খুঁজুন</label><input id="videoSearch" type="search" placeholder="ভিডিওর নাম লিখুন…"><div id="videoList">লোড হচ্ছে…</div></div>
+<div id="comments" class="tab panel hidden"><h2>মন্তব্য Moderation</h2><label for="commentStatusFilter">মন্তব্যের অবস্থা</label><select id="commentStatusFilter"><option value="pending">অনুমোদনের অপেক্ষায়</option><option value="approved">অনুমোদিত</option><option value="rejected">Rejected</option></select><div id="adminCommentList" class="small">লোড হচ্ছে…</div></div>
 <div id="categories" class="tab panel hidden">
 <h2>Category Manage</h2><form id="categoryForm"><label>নতুন Category নাম</label><div class="row"><input id="catname" required><button type="submit">যোগ করুন</button></div></form><div id="categoryList"></div>
 </div>
@@ -215,6 +217,7 @@ function activateTab(tab){
   $('pageHeading').textContent=titles[tab]||'Dashboard';
   $('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');
   if(tab==='users') loadUsers();
+  if(tab==='comments') loadAdminComments();
   if(tab==='reports') loadReports();
 }
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
@@ -305,6 +308,25 @@ async function editVideo(id){
   activateTab('upload');window.scrollTo({top:0,behavior:'smooth'});
 }
 let editingLiveId=null,liveCache=[];
+async function loadAdminComments(){
+ const status=$('commentStatusFilter').value;$('adminCommentList').textContent='লোড হচ্ছে…';
+ const [{data:comments,error},{data:videos}]=await Promise.all([
+  db.from('video_comments').select('id,video_id,user_id,body,status,created_at').eq('status',status).order('created_at',{ascending:false}).limit(100),
+  db.from('videos').select('id,title')
+ ]);
+ if(error){$('adminCommentList').textContent='মন্তব্য লোড হয়নি: '+error.message;return;}
+ const titles=new Map((videos||[]).map(v=>[String(v.id),v.title]));
+ $('adminCommentList').innerHTML=(comments||[]).map(x=>'<div class="item"><div style="min-width:0;flex:1"><b>'+esc(titles.get(String(x.video_id))||'Deleted video')+'</b><div class="small">'+esc(x.user_id)+' · '+esc(new Date(x.created_at).toLocaleString())+'</div><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.body)+'</p></div><div class="row" style="flex:0 1 auto">'+(status!=='approved'?'<button type="button" data-approvecomment="'+x.id+'">Approve</button>':'')+(status!=='rejected'?'<button type="button" class="secondary" data-rejectcomment="'+x.id+'">Reject</button>':'')+'<button type="button" class="danger" data-deletecomment="'+x.id+'">Delete</button></div></div>').join('')||'এই অবস্থায় কোনো মন্তব্য নেই।';
+ document.querySelectorAll('[data-approvecomment]').forEach(b=>b.onclick=()=>moderateComment(b.dataset.approvecomment,'approved'));
+ document.querySelectorAll('[data-rejectcomment]').forEach(b=>b.onclick=()=>moderateComment(b.dataset.rejectcomment,'rejected'));
+ document.querySelectorAll('[data-deletecomment]').forEach(b=>b.onclick=async()=>{if(!confirm('মন্তব্যটি স্থায়ীভাবে মুছবেন?'))return;const {error}=await db.from('video_comments').delete().eq('id',b.dataset.deletecomment);if(error)note('মন্তব্য মুছতে সমস্যা: '+error.message,true);else{note('মন্তব্য মুছে ফেলা হয়েছে।');await loadAdminComments();}});
+}
+async function moderateComment(id,status){
+ const {error}=await db.from('video_comments').update({status}).eq('id',id);
+ if(error)note('মন্তব্যের অবস্থা পরিবর্তন হয়নি: '+error.message,true);else{note(status==='approved'?'মন্তব্য অনুমোদিত হয়েছে।':'মন্তব্য Reject করা হয়েছে।');await loadAdminComments();}
+}
+$('commentStatusFilter').addEventListener('change',loadAdminComments);
+
 async function loadLive(){
  const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false});
  if(error){$('liveList').textContent='Live লোড হয়নি: '+error.message;return;}
