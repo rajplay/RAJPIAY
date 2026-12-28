@@ -298,14 +298,19 @@ async function loadDashboard(){
 async function loadCategories(){
   const list=$('categoryList');if(list)list.textContent='Category লোড হচ্ছে…';
   try{
-    const [{data,error},{data:videoRefs,error:videoError}]=await Promise.all([
-      db.from('categories').select('id,name').order('name'),
-      db.from('videos').select('category_id')
-    ]);
-    if(error)throw error;if(videoError)throw videoError;
+    const {data,error}=await db.from('categories').select('id,name').order('name');
+    if(error)throw error;
+    const videoRefs=[];
+    for(let offset=0;offset<1000000;offset+=1000){
+      const {data:page,error:videoError}=await db.from('videos').select('category_id').range(offset,offset+999);
+      if(videoError)throw videoError;
+      const rows=Array.isArray(page)?page:[];
+      videoRefs.push(...rows);
+      if(rows.length<1000)break;
+    }
     categories=Array.isArray(data)?data:[];
     const usage=new Map();
-    (videoRefs||[]).forEach(v=>{if(v.category_id!=null)usage.set(String(v.category_id),(usage.get(String(v.category_id))||0)+1);});
+    videoRefs.forEach(v=>{if(v.category_id!=null)usage.set(String(v.category_id),(usage.get(String(v.category_id))||0)+1);});
     $('vcategory').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
     $('categoryList').innerHTML=categories.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><div class="small">${usage.get(String(c.id))||0}টি ভিডিও এই Category-তে আছে</div></div><div class="row" style="flex:0 1 auto"><button type="button" class="secondary" data-editcat="${c.id}">নাম পরিবর্তন</button><button type="button" class="danger" data-delcat="${c.id}" ${(usage.get(String(c.id))||0)>0?'disabled title="আগে ভিডিও অন্য Category-তে সরান"':''}>Delete</button></div></div>`).join('')||'<p class="small">কোনো Category নেই।</p>';
     document.querySelectorAll('[data-delcat]').forEach(b=>b.onclick=()=>runAdminAction(b,()=>deleteCategory(b.dataset.delcat),'Category মুছতে সমস্যা'));
@@ -412,21 +417,28 @@ async function loadLive(){
  const list=$('liveList');
  if(list)list.textContent='Live channel লোড হচ্ছে…';
  try{
- const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false});
- if(error)throw error;
- liveCache=Array.isArray(data)?data:[];const categoryMap=new Map(categories.map(c=>[String(c.id),c.name]));
- $('lcategory').innerHTML='<option value="">Category নির্বাচন করুন</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
- $('liveList').innerHTML=liveCache.map(v=>`<div class="item"><div style="display:flex;gap:12px;align-items:center;min-width:0"><img src="${esc(v.logo_url||v.thumbnail_url||'')}" alt="" onerror="this.style.display='none'" style="width:58px;height:58px;object-fit:contain;border-radius:12px;background:#07101b"><div><b>${esc(v.title)}</b><div class="small">${esc(categoryMap.get(String(v.category_id))||'Uncategorized')} · ${esc(v.stream_type||'auto')} · ${Number(v.viewer_count)||0} viewers</div><div class="small">${v.is_active?'Active':'Inactive'}</div></div></div><div class="row" style="flex:0 1 auto"><button type="button" class="secondary" data-editlive="${v.id}">Edit</button><button type="button" class="secondary" data-togglelive="${v.id}" data-active="${!v.is_active}">${v.is_active?'বন্ধ':'চালু'}</button><button type="button" class="danger" data-dellive="${v.id}">Delete</button></div></div>`).join('')||'কোনো Live নেই।';
- document.querySelectorAll('[data-editlive]').forEach(b=>b.onclick=()=>editLive(b.dataset.editlive));
- document.querySelectorAll('[data-togglelive]').forEach(b=>b.onclick=()=>runLiveAction(b,async()=>{
+  const rows=[];
+  for(let offset=0;offset<1000000;offset+=1000){
+   const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false}).range(offset,offset+999);
+   if(error)throw error;
+   const page=Array.isArray(data)?data:[];
+   rows.push(...page);
+   if(page.length<1000)break;
+  }
+  liveCache=rows;
+  const categoryMap=new Map(categories.map(c=>[String(c.id),c.name]));
+  $('lcategory').innerHTML='<option value="">Category নির্বাচন করুন</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+  $('liveList').innerHTML=liveCache.map(v=>'<div class="item"><div style="display:flex;gap:12px;align-items:center;min-width:0"><img src="'+esc(isSafeHttpsUrl(v.logo_url)?v.logo_url:(isSafeHttpsUrl(v.thumbnail_url)?v.thumbnail_url:''))+'" alt="" onerror="this.style.display=\\'none\\'" style="width:58px;height:58px;object-fit:contain;border-radius:12px;background:#07101b"><div><b>'+esc(v.title)+'</b><div class="small">'+esc(categoryMap.get(String(v.category_id))||'Uncategorized')+' · '+esc(v.stream_type||'auto')+' · '+(Number(v.viewer_count)||0)+' viewers</div><div class="small">'+(v.is_active?'Active':'Inactive')+'</div></div></div><div class="row" style="flex:0 1 auto"><button type="button" class="secondary" data-editlive="'+v.id+'">Edit</button><button type="button" class="secondary" data-togglelive="'+v.id+'" data-active="'+(!v.is_active)+'">'+(v.is_active?'বন্ধ':'চালু')+'</button><button type="button" class="danger" data-dellive="'+v.id+'">Delete</button></div></div>').join('')||'কোনো Live নেই।';
+  document.querySelectorAll('[data-editlive]').forEach(b=>b.onclick=()=>editLive(b.dataset.editlive));
+  document.querySelectorAll('[data-togglelive]').forEach(b=>b.onclick=()=>runLiveAction(b,async()=>{
    const {error}=await db.from('live_videos').update({is_active:b.dataset.active==='true'}).eq('id',b.dataset.togglelive);
    if(error)throw error;note('Live status পরিবর্তন হয়েছে।');await loadLive();
- }));
- document.querySelectorAll('[data-dellive]').forEach(b=>b.onclick=()=>runLiveAction(b,async()=>{
+  }));
+  document.querySelectorAll('[data-dellive]').forEach(b=>b.onclick=()=>runLiveAction(b,async()=>{
    if(!confirm('এই Live channel মুছবেন?'))return;
    const {error}=await db.from('live_videos').delete().eq('id',b.dataset.dellive);
    if(error)throw error;note('Live channel মুছে ফেলা হয়েছে।');await loadLive();
- }));
+  }));
  }catch(err){liveCache=[];if(list)list.textContent='Live লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।');}
 }
 async function runLiveAction(button,action){
@@ -460,8 +472,8 @@ async function loadAdSettings(){
 $('adSettingsForm').addEventListener('submit',async e=>{
  e.preventDefault();const interval=Number($('guestAdInterval').value),image=$('bannerAdImage').value.trim(),link=$('bannerAdLink').value.trim();
  if(!Number.isInteger(interval)||interval<1||interval>1440){note('বিজ্ঞাপনের বিরতি ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',true);return;}
- if(image&&!/^https:\/\//i.test(image)){note('Banner Image URL অবশ্যই HTTPS হতে হবে।',true);return;}
- if(link&&!/^https:\/\//i.test(link)){note('Banner Link অবশ্যই HTTPS হতে হবে।',true);return;}
+ if(image&&!isSafeHttpsUrl(image)){note('Banner Image URL অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
+ if(link&&!isSafeHttpsUrl(link)){note('Banner Link অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
  if($('bannerAdEnabled').checked&&!image){note('Banner চালু করতে Image URL দিন।',true);return;}
  const values=[
   {setting_name:'guest_ads_enabled',setting_value:$('guestAdsEnabled').checked?'true':'false'},
@@ -559,6 +571,7 @@ $('liveForm').addEventListener('submit',async e=>{
   if(!isSafeHttpsUrl(url)){note('Stream URL অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
   const artworkUrls=[$('lthumb').value.trim(),$('llogo').value.trim()].filter(Boolean);
   if(artworkUrls.some(value=>!isSafeHttpsUrl(value))){note('Channel Logo ও Thumbnail-এর URL অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
+  if(url.length>2048||artworkUrls.some(value=>value.length>2048)){note('Stream ও Artwork URL ২০৪৮ অক্ষরের মধ্যে রাখুন।',true);return;}
  if(!Number.isInteger(viewers)||viewers<0||viewers>100000000){note('Viewer সংখ্যা সঠিকভাবে দিন।',true);return;}
  const payload={title,live_url:url,thumbnail_url:$('lthumb').value.trim()||null,logo_url:$('llogo').value.trim()||null,category_id:$('lcategory').value?Number($('lcategory').value):null,stream_type:$('ltype').value,description:$('ldescription').value.trim()||null,viewer_count:viewers,is_active:$('lactive').checked};
  const button=$('liveSubmitButton');if(button.disabled)return;
