@@ -349,14 +349,31 @@ async function moderateComment(id,status){
 $('commentStatusFilter').addEventListener('change',loadAdminComments);
 
 async function loadLive(){
+ const list=$('liveList');
+ if(list)list.textContent='Live channel লোড হচ্ছে…';
+ try{
  const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false});
- if(error){$('liveList').textContent='Live লোড হয়নি: '+error.message;return;}
- liveCache=data||[];const categoryMap=new Map(categories.map(c=>[String(c.id),c.name]));
+ if(error)throw error;
+ liveCache=Array.isArray(data)?data:[];const categoryMap=new Map(categories.map(c=>[String(c.id),c.name]));
  $('lcategory').innerHTML='<option value="">Category নির্বাচন করুন</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
  $('liveList').innerHTML=liveCache.map(v=>`<div class="item"><div style="display:flex;gap:12px;align-items:center;min-width:0"><img src="${esc(v.logo_url||v.thumbnail_url||'')}" alt="" onerror="this.style.display='none'" style="width:58px;height:58px;object-fit:contain;border-radius:12px;background:#07101b"><div><b>${esc(v.title)}</b><div class="small">${esc(categoryMap.get(String(v.category_id))||'Uncategorized')} · ${esc(v.stream_type||'auto')} · ${Number(v.viewer_count)||0} viewers</div><div class="small">${v.is_active?'Active':'Inactive'}</div></div></div><div class="row" style="flex:0 1 auto"><button type="button" class="secondary" data-editlive="${v.id}">Edit</button><button type="button" class="secondary" data-togglelive="${v.id}" data-active="${!v.is_active}">${v.is_active?'বন্ধ':'চালু'}</button><button type="button" class="danger" data-dellive="${v.id}">Delete</button></div></div>`).join('')||'কোনো Live নেই।';
  document.querySelectorAll('[data-editlive]').forEach(b=>b.onclick=()=>editLive(b.dataset.editlive));
- document.querySelectorAll('[data-togglelive]').forEach(b=>b.onclick=async()=>{const {error}=await db.from('live_videos').update({is_active:b.dataset.active==='true'}).eq('id',b.dataset.togglelive);if(error)note(error.message,true);else{note('Live status পরিবর্তন হয়েছে।');await loadLive();}});
- document.querySelectorAll('[data-dellive]').forEach(b=>b.onclick=async()=>{if(!confirm('এই Live channel মুছবেন?'))return;const {error}=await db.from('live_videos').delete().eq('id',b.dataset.dellive);if(error)note(error.message,true);else{note('Live channel মুছে ফেলা হয়েছে।');await loadLive();}});
+ document.querySelectorAll('[data-togglelive]').forEach(b=>b.onclick=()=>runLiveAction(b,async()=>{
+   const {error}=await db.from('live_videos').update({is_active:b.dataset.active==='true'}).eq('id',b.dataset.togglelive);
+   if(error)throw error;note('Live status পরিবর্তন হয়েছে।');await loadLive();
+ }));
+ document.querySelectorAll('[data-dellive]').forEach(b=>b.onclick=()=>runLiveAction(b,async()=>{
+   if(!confirm('এই Live channel মুছবেন?'))return;
+   const {error}=await db.from('live_videos').delete().eq('id',b.dataset.dellive);
+   if(error)throw error;note('Live channel মুছে ফেলা হয়েছে।');await loadLive();
+ }));
+ }catch(err){liveCache=[];if(list)list.textContent='Live লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।');}
+}
+async function runLiveAction(button,action){
+ if(button.disabled)return;
+ button.disabled=true;const original=button.textContent;button.textContent='অপেক্ষা করুন…';
+ try{await action();}catch(err){note('Live channel-এর কাজ সম্পন্ন হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+ finally{if(button.isConnected){button.disabled=false;button.textContent=original;}}
 }
 function editLive(id){
  const v=liveCache.find(x=>String(x.id)===String(id));if(!v)return;
