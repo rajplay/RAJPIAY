@@ -559,35 +559,47 @@ $('prevUsers').addEventListener('click',()=>loadUsers(userPage-1));
 $('nextUsers').addEventListener('click',()=>loadUsers(userPage+1));
 $('userSearch').addEventListener('input',renderUsers);
 async function loadReports(){
-  const [v,p,c,l,rows]=await Promise.all([
-    db.from('videos').select('id',{count:'exact',head:true}),
-    db.from('videos').select('id',{count:'exact',head:true}).eq('status','published'),
-    db.from('categories').select('id',{count:'exact',head:true}),
-    db.from('live_videos').select('id',{count:'exact',head:true}).eq('is_active',true),
-    db.from('videos').select('views,likes')
-  ]);
-  $('rVideos').textContent=v.count??'—';$('rPublished').textContent=p.count??'—';$('rCats').textContent=c.count??'—';$('rLive').textContent=l.count??'—';
-  $('rViews').textContent=rows.error?'—':(rows.data||[]).reduce((n,x)=>n+(Number(x.views)||0),0).toLocaleString('en-US');
-  $('rLikes').textContent=rows.error?'—':(rows.data||[]).reduce((n,x)=>n+(Number(x.likes)||0),0).toLocaleString('en-US');
-  if(v.error||p.error||c.error||l.error||rows.error) note('কিছু রিপোর্ট ডেটা লোড করা যায়নি।',true);
+  const ids=['rVideos','rPublished','rCats','rLive','rViews','rLikes'];ids.forEach(id=>$(id).textContent='লোড…');
+  try{
+    const [v,p,c,l,rows]=await Promise.all([
+      db.from('videos').select('id',{count:'exact',head:true}),
+      db.from('videos').select('id',{count:'exact',head:true}).eq('status','published'),
+      db.from('categories').select('id',{count:'exact',head:true}),
+      db.from('live_videos').select('id',{count:'exact',head:true}).eq('is_active',true),
+      db.from('videos').select('views,likes')
+    ]);
+    const results={rVideos:v,rPublished:p,rCats:c,rLive:l,rViews:rows,rLikes:rows};
+    let failed=false;
+    for(const id of ids){const result=results[id];if(result.error){$(id).textContent='—';failed=true;}else if(id==='rViews')$(id).textContent=(result.data||[]).reduce((n,x)=>n+(Number(x.views)||0),0).toLocaleString('en-US');else if(id==='rLikes')$(id).textContent=(result.data||[]).reduce((n,x)=>n+(Number(x.likes)||0),0).toLocaleString('en-US');else $(id).textContent=result.count??'—';}
+    if(failed)note('কিছু রিপোর্ট ডেটা লোড করা যায়নি।',true);
+  }catch(err){ids.forEach(id=>$(id).textContent='—');note('রিপোর্ট লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
 }
-$('reloadReports').addEventListener('click',loadReports);
+$('reloadReports').addEventListener('click',()=>runAdminAction($('reloadReports'),loadReports,'রিপোর্ট Refresh করা যায়নি'));
 const settingKeys=['site_title','welcome_notice','telegram_url','whatsapp_url'];
 async function loadSiteSettings(){
- const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',settingKeys);
- if(error){note('Site Settings লোড হয়নি: '+error.message,true);return;}
- const m=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
- $('siteTitle').value=m.site_title||'RAJPIAY';$('welcomeNotice').value=m.welcome_notice||'';$('telegramLink').value=m.telegram_url||'';$('whatsappLink').value=m.whatsapp_url||'';
+ const form=$('siteSettingsForm');form.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
+ try{
+  const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',settingKeys);
+  if(error)throw error;
+  const m=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
+  $('siteTitle').value=m.site_title||'RAJPIAY';$('welcomeNotice').value=m.welcome_notice||'';$('telegramLink').value=m.telegram_url||'';$('whatsappLink').value=m.whatsapp_url||'';
+  note('Site Settings লোড হয়েছে।');
+ }catch(err){note('Site Settings লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+ finally{form.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);}
 }
 $('siteSettingsForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const title=$('siteTitle').value.trim(),notice=$('welcomeNotice').value.trim(),telegram=$('telegramLink').value.trim(),whatsapp=$('whatsappLink').value.trim();
  if(!title){note('সাইটের নাম খালি রাখা যাবে না।',true);return;}
- if(telegram&&!telegram.startsWith('https://')){note('Telegram URL অবশ্যই HTTPS হতে হবে।',true);return;}
- if(whatsapp&&!whatsapp.startsWith('https://')){note('WhatsApp URL অবশ্যই HTTPS হতে হবে।',true);return;}
+ if(telegram&&!/^https:\/\//i.test(telegram)){note('Telegram URL অবশ্যই HTTPS হতে হবে।',true);return;}
+ if(whatsapp&&!/^https:\/\//i.test(whatsapp)){note('WhatsApp URL অবশ্যই HTTPS হতে হবে।',true);return;}
  const values=[{setting_name:'site_title',setting_value:title},{setting_name:'welcome_notice',setting_value:notice},{setting_name:'telegram_url',setting_value:telegram},{setting_name:'whatsapp_url',setting_value:whatsapp}];
- const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_name'});
- if(error){note('Settings সংরক্ষণ হয়নি: '+error.message,true);return;}note('Settings সংরক্ষিত হয়েছে। Public Website-এ পরিবর্তনগুলো দেখা যাবে।');
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
+ button.disabled=true;const original=button.textContent;button.textContent='সংরক্ষণ হচ্ছে…';
+ try{const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_name'});if(error)throw error;
+  note('Settings সংরক্ষিত হয়েছে। Public Website-এ পরিবর্তনগুলো দেখা যাবে।');
+ }catch(err){note('Settings সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+ finally{button.disabled=false;button.textContent=original;}
 });
 $('passwordForm').addEventListener('submit',async e=>{
  e.preventDefault();const a=$('newAdminPassword').value,b=$('confirmAdminPassword').value;
