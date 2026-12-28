@@ -489,13 +489,22 @@ $('categoryForm').addEventListener('submit',async e=>{
   finally{button.disabled=false;button.textContent=original;}
 });
 $('liveForm').addEventListener('submit',async e=>{
- e.preventDefault();const title=$('ltitle').value.trim(),url=$('lurl').value.trim(),viewers=Number($('lviewers').value);
- if(!(url.startsWith('https://')||url.startsWith('http://'))){note('Stream URL অবশ্যই http বা https হতে হবে।',true);return;}
+ e.preventDefault();
+ const title=$('ltitle').value.trim(),url=$('lurl').value.trim(),viewers=Number($('lviewers').value);
+ if(!title){note('Live channel-এর নাম লিখুন।',true);return;}
+ if(!/^https?:\/\//i.test(url)){note('Stream URL অবশ্যই http বা https হতে হবে।',true);return;}
  if(!Number.isInteger(viewers)||viewers<0||viewers>100000000){note('Viewer সংখ্যা সঠিকভাবে দিন।',true);return;}
  const payload={title,live_url:url,thumbnail_url:$('lthumb').value.trim()||null,logo_url:$('llogo').value.trim()||null,category_id:$('lcategory').value?Number($('lcategory').value):null,stream_type:$('ltype').value,description:$('ldescription').value.trim()||null,viewer_count:viewers,is_active:$('lactive').checked};
- const result=editingLiveId?await db.from('live_videos').update(payload).eq('id',editingLiveId):await db.from('live_videos').insert(payload);
- if(result.error)note('Live সংরক্ষণ হয়নি: '+result.error.message,true);
- else{note(editingLiveId?'Live channel আপডেট হয়েছে।':'Live channel যোগ হয়েছে।');editingLiveId=null;$('liveForm').reset();$('lactive').checked=true;$('lviewers').value='0';$('liveSubmitButton').textContent='চ্যানেল যোগ করুন';$('cancelLiveEdit').classList.add('hidden');await loadLive();}
+ const button=$('liveSubmitButton');if(button.disabled)return;
+ const original=button.textContent;button.disabled=true;button.textContent='সংরক্ষণ হচ্ছে…';
+ try{
+  const result=editingLiveId?await db.from('live_videos').update(payload).eq('id',editingLiveId):await db.from('live_videos').insert(payload);
+  if(result.error)throw result.error;
+  note(editingLiveId?'Live channel আপডেট হয়েছে।':'Live channel যোগ হয়েছে।');
+  editingLiveId=null;$('liveForm').reset();$('lactive').checked=true;$('lviewers').value='0';$('liveSubmitButton').textContent='চ্যানেল যোগ করুন';$('cancelLiveEdit').classList.add('hidden');
+  await loadLive();
+ }catch(err){note('Live সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+ finally{button.disabled=false;button.textContent=editingLiveId?'পরিবর্তন সংরক্ষণ করুন':'চ্যানেল যোগ করুন';}
 });
 $('cancelLiveEdit').addEventListener('click',()=>{editingLiveId=null;$('liveForm').reset();$('lactive').checked=true;$('lviewers').value='0';$('liveSubmitButton').textContent='চ্যানেল যোগ করুন';$('cancelLiveEdit').classList.add('hidden');note('Live Edit বাতিল হয়েছে।');});
 async function changeStatus(id,status){
