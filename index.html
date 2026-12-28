@@ -167,9 +167,17 @@ async function loadVideoEngagement(videoId){
   $('videoCommentText').value='';say('মন্তব্য পাঠানো হয়েছে। Admin অনুমোদনের পর দেখা যাবে।');
  };
 }
+async function recordVideoView(videoId){
+ try{
+  const visitorId=localStorage.getItem('rajpiay-visitor-id');if(!visitorId)return;
+  const {error}=await db.from('video_view_events').insert({video_id:videoId,visitor_id:visitorId});
+  if(error&&error.code!=='23505')console.warn('Video view was not recorded:',error.message);
+ }catch(_){}
+}
 async function openVideo(id){
  const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;
  if(v.is_locked&&!user){say('এই ভিডিওটি দেখতে Login করতে হবে।');$('authBtn').click();return;}
+ recordVideoView(v.id);
  const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
  const sources=[];
  for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
