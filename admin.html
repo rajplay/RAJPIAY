@@ -254,7 +254,7 @@ $('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove(
 async function loadAll(){await Promise.all([loadDashboard(),loadVideos(),loadAdSettings()]);await loadCategories();await loadLive();}
 async function getVideoTotals(){
   let views=0,likes=0;
-  for(let offset=0;offset<1000000;offset+=1000){
+  for(let offset=0;;offset+=1000){
     const {data,error}=await db.from('videos').select('views,likes').range(offset,offset+999);
     if(error)throw error;
     const rows=Array.isArray(data)?data:[];
