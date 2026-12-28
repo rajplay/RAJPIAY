@@ -46,12 +46,18 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}input:not([ty
 </nav><div class="sidebar-foot">RAJ PLAY ADMIN<br>নিরাপদ অ্যাডমিন কন্ট্রোল প্যানেল</div></aside>
 <main><div class="content-top"><div><div class="eyebrow">CONTROL CENTER</div><h2 id="pageHeading">Dashboard</h2></div></div>
 <div id="dashboard" class="tab panel">
-<h2>Dashboard</h2><div class="grid">
-<div class="stat">▣ &nbsp; মোট ভিডিও<b id="totalVideos">39</b></div>
-<div class="stat">◉ &nbsp; প্রকাশিত ভিডিও<b id="publishedVideos">38</b></div>
-<div class="stat">▤ &nbsp; Category<b id="totalCategories">8</b></div>
-<div class="stat">♡ &nbsp; মোট Views<b id="totalViews">113,109,129</b></div>
-</div>
+<h2>Dashboard · Live Database Stats</h2><div class="grid">
+<div class="stat">মোট ভিডিও<b id="totalVideos">—</b></div>
+<div class="stat">প্রকাশিত ভিডিও<b id="publishedVideos">—</b></div>
+<div class="stat">Pending ভিডিও<b id="pendingVideos">—</b></div>
+<div class="stat">Category<b id="totalCategories">—</b></div>
+<div class="stat">সক্রিয় Live<b id="activeLive">—</b></div>
+<div class="stat">মোট Views<b id="totalViews">—</b></div>
+<div class="stat">মোট Likes<b id="totalLikes">—</b></div>
+<div class="stat">Mobile Users<b id="mobileUsers">—</b><span class="small">ডেটাবেসে তথ্য নেই</span></div>
+<div class="stat">Desktop Users<b id="desktopUsers">—</b><span class="small">ডেটাবেসে তথ্য নেই</span></div>
+<div class="stat">Registered Users<b id="registeredUsers">—</b><span class="small">নিরাপদ server-side গণনা প্রয়োজন</span></div>
+</div><p class="small">যেসব পরিসংখ্যানের জন্য বর্তমান ডেটাবেসে তথ্য নেই, সেগুলো — হিসেবে দেখানো হচ্ছে।</p>
 </div>
 <div id="upload" class="tab panel hidden">
 <h2>নতুন ভিডিও যোগ করুন</h2>
@@ -66,7 +72,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}input:not([ty
 <button type="submit">ভিডিও যোগ করুন</button>
 </form>
 </div>
-<div id="videos" class="tab panel hidden"><h2>ভিডিও Manage</h2><div id="videoList">লোড হচ্ছে…</div></div>
+<div id="videos" class="tab panel hidden"><h2>ভিডিও Manage</h2><label for="videoSearch">ভিডিও খুঁজুন</label><input id="videoSearch" type="search" placeholder="ভিডিওর নাম লিখুন…"><div id="videoList">লোড হচ্ছে…</div></div>
 <div id="categories" class="tab panel hidden">
 <h2>Category Manage</h2><form id="categoryForm"><label>নতুন Category নাম</label><div class="row"><input id="catname" required><button type="submit">যোগ করুন</button></div></form><div id="categoryList"></div>
 </div>
@@ -174,18 +180,29 @@ function activateTab(tab){
   $('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');
 }
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
+$('videoSearch').addEventListener('input',renderVideoList);
 $('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('drawerBackdrop').classList.toggle('show',$('sidebar').classList.contains('open'));});
 $('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');});
 async function loadAll(){await Promise.all([loadDashboard(),loadCategories(),loadVideos(),loadLive(),loadAdSettings()]);}
 async function loadDashboard(){
-  const [{count:a},{count:b},{count:c},{data:viewsData}] = await Promise.all([
+  const [all,published,pending,category,live,videoData] = await Promise.all([
     db.from('videos').select('*',{count:'exact',head:true}),
     db.from('videos').select('*',{count:'exact',head:true}).eq('status','published'),
+    db.from('videos').select('*',{count:'exact',head:true}).eq('status','pending'),
     db.from('categories').select('*',{count:'exact',head:true}),
-    db.from('videos').select('views')
+    db.from('live_videos').select('*',{count:'exact',head:true}).eq('is_active',true),
+    db.from('videos').select('views,likes')
   ]);
-  $('totalVideos').textContent=a??'—';$('publishedVideos').textContent=b??'—';$('totalCategories').textContent=c??'—';
-  $('totalViews').textContent=(viewsData||[]).reduce((sum,v)=>sum+(Number(v.views)||0),0).toLocaleString('en-US');
+  $('totalVideos').textContent=all.count??'—';
+  $('publishedVideos').textContent=published.count??'—';
+  $('pendingVideos').textContent=pending.count??'—';
+  $('totalCategories').textContent=category.count??'—';
+  $('activeLive').textContent=live.count??'—';
+  if(videoData.error){$('totalViews').textContent='—';$('totalLikes').textContent='—';}
+  else{
+    $('totalViews').textContent=(videoData.data||[]).reduce((s,v)=>s+(Number(v.views)||0),0).toLocaleString('en-US');
+    $('totalLikes').textContent=(videoData.data||[]).reduce((s,v)=>s+(Number(v.likes)||0),0).toLocaleString('en-US');
+  }
 }
 async function loadCategories(){
   const {data,error}=await db.from('categories').select('id,name').order('name');
@@ -195,12 +212,28 @@ async function loadCategories(){
   $('categoryList').innerHTML=categories.map(c=>`<div class="item"><span>${esc(c.name)}</span><button class="danger" data-delcat="${c.id}">Delete</button></div>`).join('');
   document.querySelectorAll('[data-delcat]').forEach(b=>b.onclick=()=>deleteCategory(b.dataset.delcat));
 }
+let cachedVideos=[];
 async function loadVideos(){
-  const {data,error}=await db.from('videos').select('id,title,status,views,likes,created_at,thumbnail_url').order('created_at',{ascending:false});
+  const {data,error}=await db.from('videos').select('id,title,description,status,views,likes,created_at,thumbnail_url').order('created_at',{ascending:false});
   if(error){$('videoList').textContent='ভিডিও লোড হয়নি: '+error.message;return;}
-  $('videoList').innerHTML=(data||[]).map(v=>`<article class="item video-card">${v.thumbnail_url?`<img class="video-cover" src="${esc(v.thumbnail_url)}" alt="${esc(v.title)}" loading="lazy">`:`<div class="video-cover" style="display:grid;place-items:center;color:#73839c">▶ RAJ PLAY</div>`}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="status-pill">${v.status==='published'?'Published':esc(v.status)}</span><span class="small">Ad: Global</span></div><h3 class="video-title">${esc(v.title)}</h3><div class="video-meta"><span>◉ ${(Number(v.views)||0).toLocaleString('en-US')} Views</span><span>♥ ${(Number(v.likes)||0).toLocaleString('en-US')} Likes</span></div><div class="video-actions"><button class="secondary" data-status="${v.id}" data-next="${v.status==='published'?'hidden':'published'}">${v.status==='published'?'Hide':'Publish'}</button><button class="danger" data-delvideo="${v.id}">▤ Delete</button></div></article>`).join('')||'এখনও কোনো ভিডিও নেই।';
+  cachedVideos=data||[];renderVideoList();
+}
+function renderVideoList(){
+  const q=($('videoSearch')?.value||'').trim().toLowerCase();
+  const rows=cachedVideos.filter(v=>String(v.title||'').toLowerCase().includes(q));
+  $('videoList').innerHTML=rows.map(v=>`<article class="item video-card">${v.thumbnail_url?`<img class="video-cover" src="${esc(v.thumbnail_url)}" alt="${esc(v.title)}" loading="lazy">`:`<div class="video-cover" style="display:grid;place-items:center;color:#73839c">▶ RAJ PLAY</div>`}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="status-pill">${v.status==='published'?'Published':esc(v.status)}</span><span class="small">Ad: Global</span></div><h3 class="video-title">${esc(v.title)}</h3><div class="video-meta"><span>◉ ${(Number(v.views)||0).toLocaleString('en-US')} Views</span><span>♥ ${(Number(v.likes)||0).toLocaleString('en-US')} Likes</span></div><div class="video-actions"><button class="secondary" data-editvideo="${v.id}">Edit</button><button class="secondary" data-status="${v.id}" data-next="${v.status==='published'?'hidden':'published'}">${v.status==='published'?'Hide':'Publish'}</button><button class="danger" data-delvideo="${v.id}">▤ Delete</button></div></article>`).join('')||'কোনো মিল পাওয়া যায়নি।';
   document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.status,b.dataset.next));
   document.querySelectorAll('[data-delvideo]').forEach(b=>b.onclick=()=>deleteVideo(b.dataset.delvideo));
+  document.querySelectorAll('[data-editvideo]').forEach(b=>b.onclick=()=>editVideo(b.dataset.editvideo));
+}
+async function editVideo(id){
+  const v=cachedVideos.find(x=>String(x.id)===String(id));if(!v)return;
+  const title=prompt('ভিডিওর নতুন নাম লিখুন:',v.title||'');if(title===null)return;
+  const description=prompt('ভিডিওর বর্ণনা লিখুন:',v.description||'');if(description===null)return;
+  if(!title.trim()){note('ভিডিওর নাম খালি রাখা যাবে না।',true);return;}
+  const {error}=await db.from('videos').update({title:title.trim(),description:description.trim()}).eq('id',id);
+  if(error){note('ভিডিও Edit হয়নি: '+error.message,true);return;}
+  note('ভিডিওর তথ্য আপডেট হয়েছে।');await loadVideos();
 }
 async function loadLive(){
   const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false});
