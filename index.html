@@ -85,8 +85,8 @@ async function loadSiteSettings(){
   const notice=(m.welcome_notice||'').trim();if(notice){$('notice').textContent=notice;$('notice').classList.remove('hidden');}
   const banner=document.getElementById('bannerAd');banner.replaceChildren();
   const image=(m.banner_ad_image||'').trim(),link=(m.banner_ad_link||'').trim();
-  if(m.banner_ad_enabled==='true'&&image.startsWith('https://')){
-   const holder=link.startsWith('https://')?document.createElement('a'):document.createElement('div');
+  if(m.banner_ad_enabled==='true'&&isSafeHttpsUrl(image)){
+   const holder=isSafeHttpsUrl(link)?document.createElement('a'):document.createElement('div');
    if(holder.tagName==='A'){holder.href=link;holder.target='_blank';holder.rel='noopener noreferrer sponsored';}
    holder.style.cssText='display:block;max-width:1100px;margin:18px auto;padding:0 16px;text-decoration:none';
    const img=document.createElement('img');img.src=image;img.alt='Sponsored banner';img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;border:1px solid #26364c';
@@ -146,15 +146,32 @@ async function renderVideos(){
 async function loadLive(){
  $('liveList').innerHTML='<div class="empty">লাইভ চ্যানেল লোড হচ্ছে…</div>';
  try{
-  const {data,error}=await db.from('live_videos').select('id,title,live_url,thumbnail_url,logo_url,description,category_id,viewer_count,stream_type,is_active,created_at,categories(name)').eq('is_active',true).order('created_at',{ascending:false});
-  if(error)throw error;
-  const channels=Array.isArray(data)?data:[];
-  $('liveList').innerHTML=channels.map(v=>{
-   const logo=v.logo_url||v.thumbnail_url||'';
-   const image=logo.startsWith('https://')?'<img src="'+esc(logo)+'" alt="'+esc(v.title)+'" loading="lazy" style="width:76px;height:76px;object-fit:contain;border-radius:14px;background:#07101b">':'<div style="width:76px;height:76px;display:grid;place-items:center;border-radius:14px;background:#142237;font-size:24px">📺</div>';
+  const rows=[];
+  for(let offset=0;offset<1000000;offset+=1000){
+   const {data,error}=await db.from('live_videos').select('id,title,live_url,thumbnail_url,logo_url,description,category_id,viewer_count,stream_type,is_active,created_at,categories(name)').eq('is_active',true).order('created_at',{ascending:false}).range(offset,offset+999);
+   if(error)throw error;
+   const page=Array.isArray(data)?data:[];
+   rows.push(...page);
+   if(page.length<1000)break;
+  }
+  const channels=rows;
+  const cards=await Promise.all(channels.map(async v=>{
+   const artwork=v.logo_url||v.thumbnail_url||'';
+   const imageUrl=await assetUrl(artwork,'thumbnails');
+   const image=imageUrl&&isSafeHttpsUrl(imageUrl)?'<img src="'+esc(imageUrl)+'" alt="'+esc(v.title)+'" loading="lazy" style="width:76px;height:76px;object-fit:contain;border-radius:14px;background:#07101b">':'<div style="width:76px;height:76px;display:grid;place-items:center;border-radius:14px;background:#142237;font-size:24px">📺</div>';
    return '<article class="live-card" style="display:flex;align-items:center;gap:14px;padding:14px">'+image+'<div style="flex:1;min-width:0"><span class="live-dot"></span><strong>'+esc(v.title)+'</strong><div class="hint">'+esc(v.categories?.name||'Live TV')+' · '+(Number(v.viewer_count)||0).toLocaleString('en-US')+' viewers</div><div class="hint">'+esc(v.description||'Live broadcast')+'</div></div><button class="alt" data-live="'+v.id+'">Watch Live</button></article>';
-  }).join('')||'<div class="empty">এখন কোনো লাইভ চ্যানেল চালু নেই।</div>';
-  $('liveList').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{const v=channels.find(x=>String(x.id)===b.dataset.live);if(v)openPlayer(v.title,v.live_url,v.description||'লাইভ সম্প্রচার');});
+  }));
+  $('liveList').innerHTML=cards.join('')||'<div class="empty">এখন কোনো লাইভ চ্যানেল চালু নেই।</div>';
+  $('liveList').querySelectorAll('[data-live]').forEach(b=>b.onclick=async()=>{
+   const v=channels.find(x=>String(x.id)===b.dataset.live);if(!v)return;
+   b.disabled=true;
+   try{
+    const stream=await assetUrl(v.live_url,'videos');
+    if(!isSafeHttpsUrl(stream)){say('এই Live channel-এর নিরাপদ HTTPS Stream URL পাওয়া যায়নি।');return;}
+    openPlayer(v.title,stream,v.description||'লাইভ সম্প্রচার');
+   }catch(err){say('Live channel চালু করা যায়নি। Stream URL পরীক্ষা করুন.');}
+   finally{b.disabled=false;}
+  });
  }catch(err){
   console.warn('Live channels could not be loaded:',err?.message||err);
   $('liveList').innerHTML='<div class="empty">লাইভ চ্যানেল লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।</div>';
