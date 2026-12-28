@@ -186,6 +186,10 @@ async function recordVideoView(videoId){
 }
 async function openVideo(id){
  const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;
+ if(v.is_adult&&sessionStorage.getItem('rajpiay-age-confirmed')!=='yes'){
+  if(!window.confirm('এই ভিডিওটি ১৮+ কনটেন্ট। আপনি কি ১৮ বছর বা তার বেশি বয়সী?'))return;
+  sessionStorage.setItem('rajpiay-age-confirmed','yes');
+ }
  if(v.is_locked&&!user){say('এই ভিডিওটি দেখতে Login করতে হবে।');$('authBtn').click();return;}
  await recordVideoView(v.id);
  const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
