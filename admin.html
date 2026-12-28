@@ -233,10 +233,15 @@ async function loadVideos(){
   if(error){$('videoList').textContent='ভিডিও লোড হয়নি: '+error.message;return;}
   cachedVideos=data||[];renderVideoList();
 }
-function renderVideoList(){
+async function renderVideoList(){
   const q=($('videoSearch')?.value||'').trim().toLowerCase();
   const rows=cachedVideos.filter(v=>String(v.title||'').toLowerCase().includes(q));
-  $('videoList').innerHTML=rows.map(v=>`<article class="item video-card">${v.thumbnail_url?`<img class="video-cover" src="${esc(v.thumbnail_url)}" alt="${esc(v.title)}" loading="lazy">`:`<div class="video-cover" style="display:grid;place-items:center;color:#73839c">▶ RAJ PLAY</div>`}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="status-pill">${v.status==='published'?'Published':esc(v.status)}</span><span class="small">Ad: Global</span></div><h3 class="video-title">${esc(v.title)}</h3><div class="video-meta"><span>◉ ${(Number(v.views)||0).toLocaleString('en-US')} Views</span><span>♥ ${(Number(v.likes)||0).toLocaleString('en-US')} Likes</span></div><div class="video-actions"><button class="secondary" data-editvideo="${v.id}">Edit</button><button class="secondary" data-status="${v.id}" data-next="${v.status==='published'?'hidden':'published'}">${v.status==='published'?'Hide':'Publish'}</button><button class="danger" data-delvideo="${v.id}">▤ Delete</button></div></article>`).join('')||'কোনো মিল পাওয়া যায়নি।';
+  const cards=await Promise.all(rows.map(async v=>{
+    const thumb=await adminMediaUrl(v.thumbnail_url,'thumbnails');
+    const image=thumb?'<img class="video-cover" src="'+esc(thumb)+'" alt="'+esc(v.title)+'" loading="lazy">':'<div class="video-cover" style="display:grid;place-items:center;color:#73839c">▶ RAJ PLAY</div>';
+    return '<article class="item video-card">'+image+'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="status-pill">'+(v.status==='published'?'Published':esc(v.status))+'</span><span class="small">Ad: Global</span></div><h3 class="video-title">'+esc(v.title)+'</h3><div class="video-meta"><span>◉ '+(Number(v.views)||0).toLocaleString('en-US')+' Views</span><span>♥ '+(Number(v.likes)||0).toLocaleString('en-US')+' Likes</span></div><div class="video-actions"><button class="secondary" data-editvideo="'+v.id+'">Edit</button><button class="secondary" data-status="'+v.id+'" data-next="'+(v.status==='published'?'hidden':'published')+'">'+(v.status==='published'?'Hide':'Publish')+'</button><button class="danger" data-delvideo="'+v.id+'">▤ Delete</button></div></article>';
+  }));
+  $('videoList').innerHTML=cards.join('')||'কোনো মিল পাওয়া যায়নি।';
   document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.status,b.dataset.next));
   document.querySelectorAll('[data-delvideo]').forEach(b=>b.onclick=()=>deleteVideo(b.dataset.delvideo));
   document.querySelectorAll('[data-editvideo]').forEach(b=>b.onclick=()=>editVideo(b.dataset.editvideo));
@@ -294,7 +299,7 @@ $('videoForm').addEventListener('submit',async e=>{
       const ext=(thumb.name.split('.').pop()||'jpg').toLowerCase(), path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
       const up=await db.storage.from('thumbnails').upload(path,thumb,{upsert:false,contentType:thumb.type});
       if(up.error)throw up.error;
-      thumbnail_url=db.storage.from('thumbnails').getPublicUrl(path).data.publicUrl;
+      thumbnail_url=path;
     }
     if(file){
       const ext=(file.name.split('.').pop()||'mp4').toLowerCase(), path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
@@ -320,6 +325,7 @@ async function changeStatus(id,status){const {error}=await db.from('videos').upd
 async function deleteVideo(id){if(!confirm('এই ভিডিওটি মুছবেন?'))return;const {error}=await db.from('videos').delete().eq('id',id);if(error)note('মুছতে সমস্যা: '+error.message,true);else{note('ভিডিও মুছে ফেলা হয়েছে।');await loadVideos();await loadDashboard();}}
 async function deleteCategory(id){if(!confirm('এই Category মুছবেন?'))return;const {error}=await db.from('categories').delete().eq('id',id);if(error)note('মুছতে সমস্যা: '+error.message,true);else{await loadCategories();await loadDashboard();}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function adminMediaUrl(value,bucket){if(!value)return '';if(/^https?:\/\//i.test(value)&&!value.includes('/storage/v1/object/'))return value;let path=value;const marker='/storage/v1/object/';const i=value.indexOf(marker);if(i>=0){let rest=value.slice(i+marker.length).replace(/^(public|sign)\//,'');const prefix=bucket+'/';if(rest.startsWith(prefix))path=rest.slice(prefix.length);}const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);return error?'':data.signedUrl;}
 
 const adminFunctionUrl = SUPABASE_URL + '/functions/v1/admin-users';
 async function callAdminUsers(payload){
