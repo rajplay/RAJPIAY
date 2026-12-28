@@ -470,7 +470,10 @@ $('videoForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!currentUser)return;
   const title=$('vtitle').value.trim(), file=$('videofile').files[0], thumb=$('thumbnail').files[0], external=$('videourl').value.trim();
   if(!title){note('ভিডিওর নাম লিখুন।',true);return;}
-  const sourceUrls=[$('vserver1').value.trim(),$('vserver2').value.trim(),$('vbackup').value.trim(),$('vembed').value.trim(),$('vhls').value.trim(),external].filter(Boolean);
+  const urlFields=[['Video URL',external],['Server 1',$('vserver1').value.trim()],['Server 2',$('vserver2').value.trim()],['Backup Server',$('vbackup').value.trim()],['Embed URL',$('vembed').value.trim()],['HLS URL',$('vhls').value.trim()],['Download URL',$('vdownload').value.trim()]];
+  const invalidUrl=urlFields.find(([,value])=>value&&!isSafeHttpsUrl(value));
+  if(invalidUrl){note(invalidUrl[0]+' অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
+  const sourceUrls=urlFields.slice(0,6).map(([,value])=>value).filter(Boolean);
   if(!file&&!sourceUrls.length&&!editingVideoOriginal?.video_url){note('ভিডিও ফাইল অথবা অন্তত একটি Stream/Server URL দিন।',true);return;}
   if(file&&file.size>50*1024*1024){note('ভিডিও ফাইল ৫০ MB-এর বেশি।',true);return;}
   if(thumb&&thumb.size>5*1024*1024){note('Thumbnail ছবি ৫ MB-এর বেশি হতে পারবে না।',true);return;}
@@ -534,7 +537,9 @@ $('liveForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const title=$('ltitle').value.trim(),url=$('lurl').value.trim(),viewers=Number($('lviewers').value);
  if(!title){note('Live channel-এর নাম লিখুন।',true);return;}
- if(!/^https?:\/\//i.test(url)){note('Stream URL অবশ্যই http বা https হতে হবে।',true);return;}
+  if(!isSafeHttpsUrl(url)){note('Stream URL অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
+  const artworkUrls=[$('lthumb').value.trim(),$('llogo').value.trim()].filter(Boolean);
+  if(artworkUrls.some(value=>!isSafeHttpsUrl(value))){note('Channel Logo ও Thumbnail-এর URL অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
  if(!Number.isInteger(viewers)||viewers<0||viewers>100000000){note('Viewer সংখ্যা সঠিকভাবে দিন।',true);return;}
  const payload={title,live_url:url,thumbnail_url:$('lthumb').value.trim()||null,logo_url:$('llogo').value.trim()||null,category_id:$('lcategory').value?Number($('lcategory').value):null,stream_type:$('ltype').value,description:$('ldescription').value.trim()||null,viewer_count:viewers,is_active:$('lactive').checked};
  const button=$('liveSubmitButton');if(button.disabled)return;
@@ -577,6 +582,7 @@ async function deleteCategory(id){
   note('Category মুছে ফেলা হয়েছে।');await loadCategories();await loadDashboard();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function isSafeHttpsUrl(value){try{const url=new URL(String(value));return url.protocol==='https:'&&!!url.hostname&&!url.username&&!url.password;}catch(_){return false;}}
 async function adminMediaUrl(value,bucket){if(!value)return '';if(/^https?:\/\//i.test(value)&&!value.includes('/storage/v1/object/'))return value;let path=value;const marker='/storage/v1/object/';const i=value.indexOf(marker);if(i>=0){let rest=value.slice(i+marker.length).replace(/^(public|sign)\//,'');const prefix=bucket+'/';if(rest.startsWith(prefix))path=rest.slice(prefix.length);}const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);return error?'':data.signedUrl;}
 
 const adminFunctionUrl = SUPABASE_URL + '/functions/v1/admin-users';
