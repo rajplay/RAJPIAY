@@ -55,7 +55,20 @@ $('year').textContent=new Date().getFullYear();
 function say(message){$('notice').textContent=message;$('notice').classList.remove('hidden');}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function storagePath(value,bucket){if(!value)return '';const marker='/storage/v1/object/';const i=value.indexOf(marker);if(i>=0){let rest=value.slice(i+marker.length).replace(/^(public|sign)\//,'');const prefix=bucket+'/';if(rest.startsWith(prefix))return rest.slice(prefix.length);}return value;}
-async function assetUrl(value,bucket){if(!value)return '';if(/^https?:\/\//i.test(value)&&!value.includes('/storage/v1/object/'))return value;if(value.startsWith('data:'))return value;const path=storagePath(value,bucket);const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);return error?'':data.signedUrl;}
+async function assetUrl(value,bucket){
+ if(!value)return '';
+ if(/^https?:\/\//i.test(value)&&!value.includes('/storage/v1/object/'))return value;
+ if(value.startsWith('data:'))return value;
+ try{
+  const path=storagePath(value,bucket);
+  if(!path)return '';
+  const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);
+  return error?'':(data?.signedUrl||'');
+ }catch(err){
+  console.warn('Media URL could not be prepared:',err?.message||err);
+  return '';
+ }
+}
 function showModal(id){$(id).classList.add('show');}
 function hideModal(id){$(id).classList.remove('show');if(id==='watchModal'&&currentHls){currentHls.destroy();currentHls=null;}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
@@ -88,10 +101,16 @@ async function loadSiteSettings(){
  }catch(err){console.warn('Site settings could not be loaded:',err?.message||err);}
 }
 async function loadCategories(){
- const {data,error}=await db.from('categories').select('id,name').order('name');
- if(error){$('categories').innerHTML='<span class="hint">ক্যাটাগরি লোড করা যায়নি।</span>';return;}
- $('categories').innerHTML='<button class="chip active" data-cat="all">সব / All</button>'+(data||[]).map(c=>'<button class="chip" data-cat="'+c.id+'">'+esc(c.name)+'</button>').join('');
- $('categories').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.cat;$('categories').querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderVideos();});
+ try{
+  const {data,error}=await db.from('categories').select('id,name').order('name');
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  $('categories').innerHTML='<button class="chip active" data-cat="all">সব / All</button>'+rows.map(c=>'<button class="chip" data-cat="'+c.id+'">'+esc(c.name)+'</button>').join('');
+  $('categories').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.cat;$('categories').querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderVideos().catch(err=>console.warn('Video filtering failed:',err));});
+ }catch(err){
+  console.warn('Categories could not be loaded:',err?.message||err);
+  $('categories').innerHTML='<span class="hint">ক্যাটাগরি লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।</span>';
+ }
 }
 async function loadVideos(){
  $('videoList').innerHTML='<div class="empty">ভিডিও লোড হচ্ছে…</div>';
@@ -204,17 +223,22 @@ async function recordVideoView(videoId){
 }
 async function openVideo(id){
  const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;
- if(v.is_adult&&sessionStorage.getItem('rajpiay-age-confirmed')!=='yes'){
-  if(!window.confirm('এই ভিডিওটি ১৮+ কনটেন্ট। আপনি কি ১৮ বছর বা তার বেশি বয়সী?'))return;
-  sessionStorage.setItem('rajpiay-age-confirmed','yes');
+ try{
+  if(v.is_adult&&sessionStorage.getItem('rajpiay-age-confirmed')!=='yes'){
+   if(!window.confirm('এই ভিডিওটি ১৮+ কনটেন্ট। আপনি কি ১৮ বছর বা তার বেশি বয়সী?'))return;
+   sessionStorage.setItem('rajpiay-age-confirmed','yes');
+  }
+  if(v.is_locked&&!user){say('এই ভিডিওটি দেখতে Login করতে হবে।');$('authBtn').click();return;}
+  await recordVideoView(v.id);
+  const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
+  const sources=[];
+  for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
+  const downloadUrl=v.download_url?await assetUrl(v.download_url,'videos'):'';
+  openPlayer(v.title,sources[0]?.url||'',v.description,sources,v.id,downloadUrl);
+ }catch(err){
+  console.warn('Video could not be opened:',err?.message||err);
+  say('ভিডিও চালু করা যায়নি। ইন্টারনেট বা ভিডিও সার্ভার পরীক্ষা করে আবার চেষ্টা করুন।');
  }
- if(v.is_locked&&!user){say('এই ভিডিওটি দেখতে Login করতে হবে।');$('authBtn').click();return;}
- await recordVideoView(v.id);
- const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
- const sources=[];
- for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
- const downloadUrl=v.download_url?await assetUrl(v.download_url,'videos'):'';
- openPlayer(v.title,sources[0]?.url||'',v.description,sources,v.id,downloadUrl);
 }
 function openPlayerFromVideo(title,url,desc){openPlayer(title,url,desc);}
 async function refreshUser(){
