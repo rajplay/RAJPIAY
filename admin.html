@@ -477,18 +477,21 @@ $('videoForm').addEventListener('submit',async e=>{
   const submitButton=$('videoSubmitButton');
   if(submitButton.disabled)return;
   submitButton.disabled=true;submitButton.textContent='সংরক্ষণ হচ্ছে…';
+  const uploadedAssets=[];
   try{
     let thumbnail_url=editingVideoOriginal?.thumbnail_url||null, video_url=external||editingVideoOriginal?.video_url||null;
     if(thumb){
       const ext=(thumb.name.split('.').pop()||'jpg').toLowerCase(), path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
       const up=await db.storage.from('thumbnails').upload(path,thumb,{upsert:false,contentType:thumb.type});
       if(up.error)throw up.error;
+      uploadedAssets.push({bucket:'thumbnails',path});
       thumbnail_url=path;
     }
     if(file){
       const ext=(file.name.split('.').pop()||'mp4').toLowerCase(), path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
       const up=await db.storage.from('videos').upload(path,file,{upsert:false,contentType:file.type});
       if(up.error)throw up.error;
+      uploadedAssets.push({bucket:'videos',path});
       video_url=path;
     }
     const year=$('vyear').value?Number($('vyear').value):null;
@@ -498,7 +501,20 @@ $('videoForm').addEventListener('submit',async e=>{
     if(result.error)throw result.error;
     editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
     note('ভিডিওর তথ্য সংরক্ষণ হয়েছে।');await loadAll();
-  }catch(err){note('ভিডিও সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+  }catch(err){
+    if(uploadedAssets.length){
+      const cleanup=await Promise.all(uploadedAssets.map(async asset=>{
+        try{
+          const {error}=await db.storage.from(asset.bucket).remove([asset.path]);
+          if(error)throw error;
+          return null;
+        }catch(cleanupError){return cleanupError?.message||'Storage cleanup failed';}
+      }));
+      const cleanupFailures=cleanup.filter(Boolean);
+      if(cleanupFailures.length)console.warn('Uploaded media cleanup needs review:',cleanupFailures);
+    }
+    note('ভিডিও সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা')+(uploadedAssets.length?'। অস্থায়ীভাবে Upload হওয়া ফাইল মুছে ফেলার চেষ্টা করা হয়েছে.':''),true);
+  }
   finally{submitButton.disabled=false;submitButton.textContent=editingVideoId?'পরিবর্তন সংরক্ষণ করুন':'ভিডিও যোগ করুন';}
 });
 $('cancelVideoEdit').addEventListener('click',()=>{
