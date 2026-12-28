@@ -391,7 +391,7 @@ $('videoForm').addEventListener('submit',async e=>{
   if(thumb&&thumb.size>5*1024*1024){note('Thumbnail ছবি ৫ MB-এর বেশি হতে পারবে না।',true);return;}
   const submitButton=$('videoSubmitButton');
   if(submitButton.disabled)return;
-  const submitLabel=submitButton.textContent;submitButton.disabled=true;submitButton.textContent='সংরক্ষণ হচ্ছে…';
+  submitButton.disabled=true;submitButton.textContent='সংরক্ষণ হচ্ছে…';
   try{
     let thumbnail_url=editingVideoOriginal?.thumbnail_url||null, video_url=external||editingVideoOriginal?.video_url||null;
     if(thumb){
@@ -414,7 +414,7 @@ $('videoForm').addEventListener('submit',async e=>{
     editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
     note('ভিডিওর তথ্য সংরক্ষণ হয়েছে।');await loadAll();
   }catch(err){note('ভিডিও সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
-  finally{submitButton.disabled=false;if(editingVideoId)submitButton.textContent='পরিবর্তন সংরক্ষণ করুন';else submitButton.textContent=submitLabel;}
+  finally{submitButton.disabled=false;submitButton.textContent=editingVideoId?'পরিবর্তন সংরক্ষণ করুন':'ভিডিও যোগ করুন';}
 });
 $('cancelVideoEdit').addEventListener('click',()=>{
  editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');note('Edit বাতিল হয়েছে।');
