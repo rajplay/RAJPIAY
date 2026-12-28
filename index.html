@@ -28,6 +28,7 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <div id="notice" class="hidden" role="status"></div>
 <div id="socialLinks" style="position:fixed;right:14px;bottom:16px;z-index:15;display:grid;gap:8px"></div>
 <section class="hero"><div class="eyebrow">WELCOME TO RAJPIAY</div><h1>আপনার বিনোদন, আপনার পছন্দে</h1><p>সিনেমা, ভিডিও ও লাইভ কনটেন্ট এক জায়গায়। পছন্দের কনটেন্ট খুঁজুন এবং উপভোগ করুন।</p></section>
+<div id="bannerAd" aria-label="Advertisement"></div>
 <section><div class="section-head"><h2>ক্যাটাগরি / Categories</h2></div><div class="chips" id="categories"><span class="hint">লোড হচ্ছে…</span></div></section>
 <section id="liveSection"><div class="section-head"><h2>🔴 Live TV</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
 <section id="videoSection"><div class="section-head"><h2>নতুন ভিডিও / Latest Videos</h2><span class="hint" id="resultCount"></span></div><div class="cards" id="videoList"><div class="loading">ভিডিও লোড হচ্ছে…</div></div></section>
@@ -62,18 +63,25 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('rajpiay-theme',document.body.classList.contains('light')?'light':'dark');};
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
 async function loadSiteSettings(){
- const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',['site_title','welcome_notice','telegram_url','whatsapp_url']);
- if(error)return;
+ const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link'];
+ const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',keys);if(error)return;
  const m=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
  if(m.site_title){document.title=m.site_title+' — Watch & Enjoy';document.querySelector('.brand').textContent=m.site_title;}
- const notice=(m.welcome_notice||'').trim();
- if(notice){$('notice').textContent=notice;$('notice').classList.remove('hidden');}
+ const notice=(m.welcome_notice||'').trim();if(notice){$('notice').textContent=notice;$('notice').classList.remove('hidden');}
+ const banner=document.getElementById('bannerAd');banner.replaceChildren();
+ const image=(m.banner_ad_image||'').trim(),link=(m.banner_ad_link||'').trim();
+ if(m.banner_ad_enabled==='true'&&image.startsWith('https://')){
+  const holder=link.startsWith('https://')?document.createElement('a'):document.createElement('div');
+  if(holder.tagName==='A'){holder.href=link;holder.target='_blank';holder.rel='noopener noreferrer sponsored';}
+  holder.style.cssText='display:block;max-width:1100px;margin:18px auto;padding:0 16px;text-decoration:none';
+  const img=document.createElement('img');img.src=image;img.alt='Sponsored banner';img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;border:1px solid #26364c';
+  holder.appendChild(img);banner.appendChild(holder);
+ }
  const host=$('socialLinks');host.replaceChildren();
  for(const [key,label] of [['telegram_url','Telegram'],['whatsapp_url','WhatsApp']]){
-  const value=(m[key]||'').trim();if(!/^https:\/\//i.test(value))continue;
+  const value=(m[key]||'').trim();if(!value.startsWith('https://'))continue;
   const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;
-  a.style.cssText='display:block;padding:10px 14px;border-radius:24px;background:#14283a;border:1px solid #25e6d0;color:#d9fff9;text-decoration:none;font-weight:750;box-shadow:0 4px 18px #0007;text-align:center';
-  host.appendChild(a);
+  a.style.cssText='display:block;padding:10px 14px;border-radius:24px;background:#14283a;border:1px solid #25e6d0;color:#d9fff9;text-decoration:none;font-weight:750;box-shadow:0 4px 18px #0007;text-align:center';host.appendChild(a);
  }
 }
 async function loadCategories(){
