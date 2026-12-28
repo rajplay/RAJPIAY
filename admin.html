@@ -294,9 +294,10 @@ async function renderVideoList(){
 }
 async function setVideoFlag(id,field,value){
   if(!['is_locked','is_featured','is_trending'].includes(field))return;
-  const {error}=await db.from('videos').update({[field]:value}).eq('id',id);
-  if(error){note('ভিডিওর সেটিং পরিবর্তন হয়নি: '+error.message,true);return;}
-  note('ভিডিওর সেটিং আপডেট হয়েছে।');await loadVideos();await loadDashboard();
+  try{
+    const {error}=await db.from('videos').update({[field]:value}).eq('id',id);if(error)throw error;
+    note('ভিডিওর সেটিং আপডেট হয়েছে।');await loadVideos();await loadDashboard();
+  }catch(err){note('ভিডিওর সেটিং পরিবর্তন হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
 }
 async function editVideo(id){
   const v=cachedVideos.find(x=>String(x.id)===String(id));if(!v)return;
@@ -388,6 +389,9 @@ $('videoForm').addEventListener('submit',async e=>{
   if(!file&&!sourceUrls.length&&!editingVideoOriginal?.video_url){note('ভিডিও ফাইল অথবা অন্তত একটি Stream/Server URL দিন।',true);return;}
   if(file&&file.size>50*1024*1024){note('ভিডিও ফাইল ৫০ MB-এর বেশি।',true);return;}
   if(thumb&&thumb.size>5*1024*1024){note('Thumbnail ছবি ৫ MB-এর বেশি হতে পারবে না।',true);return;}
+  const submitButton=$('videoSubmitButton');
+  if(submitButton.disabled)return;
+  const submitLabel=submitButton.textContent;submitButton.disabled=true;submitButton.textContent='সংরক্ষণ হচ্ছে…';
   try{
     let thumbnail_url=editingVideoOriginal?.thumbnail_url||null, video_url=external||editingVideoOriginal?.video_url||null;
     if(thumb){
@@ -409,7 +413,8 @@ $('videoForm').addEventListener('submit',async e=>{
     if(result.error)throw result.error;
     editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
     note('ভিডিওর তথ্য সংরক্ষণ হয়েছে।');await loadAll();
-  }catch(err){note('ভিডিও সংরক্ষণ হয়নি: '+err.message,true);}
+  }catch(err){note('ভিডিও সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+  finally{submitButton.disabled=false;if(editingVideoId)submitButton.textContent='পরিবর্তন সংরক্ষণ করুন';else submitButton.textContent=submitLabel;}
 });
 $('cancelVideoEdit').addEventListener('click',()=>{
  editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');note('Edit বাতিল হয়েছে।');
@@ -430,8 +435,17 @@ $('liveForm').addEventListener('submit',async e=>{
  else{note(editingLiveId?'Live channel আপডেট হয়েছে।':'Live channel যোগ হয়েছে।');editingLiveId=null;$('liveForm').reset();$('lactive').checked=true;$('lviewers').value='0';$('liveSubmitButton').textContent='চ্যানেল যোগ করুন';$('cancelLiveEdit').classList.add('hidden');await loadLive();}
 });
 $('cancelLiveEdit').addEventListener('click',()=>{editingLiveId=null;$('liveForm').reset();$('lactive').checked=true;$('lviewers').value='0';$('liveSubmitButton').textContent='চ্যানেল যোগ করুন';$('cancelLiveEdit').classList.add('hidden');note('Live Edit বাতিল হয়েছে।');});
-async function changeStatus(id,status){const {error}=await db.from('videos').update({status}).eq('id',id);if(error)note(error.message,true);else{note('ভিডিওর অবস্থা পরিবর্তন হয়েছে।');await loadVideos();await loadDashboard();}}
-async function deleteVideo(id){if(!confirm('এই ভিডিওটি মুছবেন?'))return;const {error}=await db.from('videos').delete().eq('id',id);if(error)note('মুছতে সমস্যা: '+error.message,true);else{note('ভিডিও মুছে ফেলা হয়েছে।');await loadVideos();await loadDashboard();}}
+async function changeStatus(id,status){
+  try{const {error}=await db.from('videos').update({status}).eq('id',id);if(error)throw error;
+    note('ভিডিওর অবস্থা পরিবর্তন হয়েছে।');await loadVideos();await loadDashboard();
+  }catch(err){note('ভিডিওর অবস্থা পরিবর্তন হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+}
+async function deleteVideo(id){
+  if(!confirm('এই ভিডিওটি মুছবেন?'))return;
+  try{const {error}=await db.from('videos').delete().eq('id',id);if(error)throw error;
+    note('ভিডিও মুছে ফেলা হয়েছে।');await loadVideos();await loadDashboard();
+  }catch(err){note('ভিডিও মুছতে সমস্যা: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
+}
 async function editCategory(id){
   const category=categories.find(c=>String(c.id)===String(id));if(!category)return;
   const next=prompt('নতুন Category নাম লিখুন:',category.name);if(next===null)return;
