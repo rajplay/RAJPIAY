@@ -499,9 +499,13 @@ async function loadSiteSettings(){
 }
 $('siteSettingsForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const values=[{setting_name:'site_title',setting_value:$('siteTitle').value.trim()},{setting_name:'welcome_notice',setting_value:$('welcomeNotice').value.trim()},{setting_name:'telegram_url',setting_value:$('telegramLink').value.trim()},{setting_name:'whatsapp_url',setting_value:$('whatsappLink').value.trim()}];
+ const title=$('siteTitle').value.trim(),notice=$('welcomeNotice').value.trim(),telegram=$('telegramLink').value.trim(),whatsapp=$('whatsappLink').value.trim();
+ if(!title){note('সাইটের নাম খালি রাখা যাবে না।',true);return;}
+ if(telegram&&!telegram.startsWith('https://')){note('Telegram URL অবশ্যই HTTPS হতে হবে।',true);return;}
+ if(whatsapp&&!whatsapp.startsWith('https://')){note('WhatsApp URL অবশ্যই HTTPS হতে হবে।',true);return;}
+ const values=[{setting_name:'site_title',setting_value:title},{setting_name:'welcome_notice',setting_value:notice},{setting_name:'telegram_url',setting_value:telegram},{setting_name:'whatsapp_url',setting_value:whatsapp}];
  const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_name'});
- if(error){note('Settings সংরক্ষণ হয়নি: '+error.message,true);return;}note('Settings ডেটাবেসে সংরক্ষিত হয়েছে। Public পেজে দেখাতে Public integration লাগবে।');
+ if(error){note('Settings সংরক্ষণ হয়নি: '+error.message,true);return;}note('Settings সংরক্ষিত হয়েছে। Public Website-এ পরিবর্তনগুলো দেখা যাবে।');
 });
 $('passwordForm').addEventListener('submit',async e=>{
  e.preventDefault();const a=$('newAdminPassword').value,b=$('confirmAdminPassword').value;
