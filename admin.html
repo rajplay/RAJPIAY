@@ -462,19 +462,32 @@ async function callAdminUsers(payload){
 }
 let cachedUsers=[], userPage=1, usersHaveMore=false;
 async function loadUsers(page=userPage){
-  userPage=Math.max(1,page);$('userList').textContent='লোড হচ্ছে…';
+  userPage=Math.max(1,page);cachedUsers=[];usersHaveMore=false;
+  $('userList').textContent='লোড হচ্ছে…';$('userPageLabel').textContent='পৃষ্ঠা '+userPage;
+  $('prevUsers').disabled=userPage<=1;$('nextUsers').disabled=true;
   try{
     const result=await callAdminUsers({action:'list',page:userPage});
-    cachedUsers=result.users||[];usersHaveMore=!!result.hasMore;
+    cachedUsers=Array.isArray(result.users)?result.users:[];usersHaveMore=!!result.hasMore;
     renderUsers();
-  }catch(err){$('userList').textContent='User list লোড হয়নি: '+err.message;}
+  }catch(err){
+    cachedUsers=[];usersHaveMore=false;$('userList').textContent='User list লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা');
+    $('prevUsers').disabled=userPage<=1;$('nextUsers').disabled=true;
+  }
 }
 function renderUsers(){
   const q=($('userSearch').value||'').trim().toLowerCase();
   const rows=cachedUsers.filter(u=>(u.email||'').toLowerCase().includes(q));
   $('userList').innerHTML=rows.map(u=>'<div class="item"><div><b>'+esc(u.email||'ইমেইল নেই')+'</b><div class="small">Created: '+esc(u.created_at||'—')+' · Last login: '+esc(u.last_sign_in_at||'—')+' · '+(u.is_admin?'Admin':(u.banned_until&&new Date(u.banned_until)>new Date()?'Blocked':'Active'))+'</div></div><div class="row" style="flex:0 1 auto">'+(u.is_admin?'<span class="status-pill">Admin</span>':'<button class="'+(u.banned_until&&new Date(u.banned_until)>new Date()?'secondary':'danger')+'" data-userid="'+esc(u.id)+'" data-block="'+(u.banned_until&&new Date(u.banned_until)>new Date()?'false':'true')+'">'+(u.banned_until&&new Date(u.banned_until)>new Date()?'Unblock':'Block')+'</button>')+'</div></div>').join('')||'কোনো User পাওয়া যায়নি।';
   $('userPageLabel').textContent='পৃষ্ঠা '+userPage;$('prevUsers').disabled=userPage<=1;$('nextUsers').disabled=!usersHaveMore;
-  document.querySelectorAll('[data-userid]').forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.block==='true'?'এই User-কে Block করবেন?':'এই User-কে Unblock করবেন?'))return;try{await callAdminUsers({action:'set_blocked',user_id:b.dataset.userid,blocked:b.dataset.block==='true'});note('User status পরিবর্তন হয়েছে।');await loadUsers();}catch(err){note(err.message,true);}});
+  document.querySelectorAll('[data-userid]').forEach(b=>b.onclick=async()=>{
+  if(b.disabled)return;
+  if(!confirm(b.dataset.block==='true'?'এই User-কে Block করবেন?':'এই User-কে Unblock করবেন?'))return;
+  const original=b.textContent;b.disabled=true;b.textContent='অপেক্ষা করুন…';
+  try{
+    await callAdminUsers({action:'set_blocked',user_id:b.dataset.userid,blocked:b.dataset.block==='true'});
+    note('User status পরিবর্তন হয়েছে।');await loadUsers();
+  }catch(err){note(err?.message||'নেটওয়ার্ক সমস্যায় User status পরিবর্তন হয়নি।',true);b.disabled=false;b.textContent=original;}
+});
 }
 $('reloadUsers').addEventListener('click',()=>loadUsers(1));
 $('prevUsers').addEventListener('click',()=>loadUsers(userPage-1));
