@@ -54,7 +54,7 @@ async function loadSiteSettings(){
  const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',['site_title','welcome_notice','telegram_url','whatsapp_url']);
  if(error)return;
  const m=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
- if(m.site_title){document.title=m.site_title+' — Watch & Enjoy';document.querySelector('.brand').textContent=m.site_title;document.querySelector('footer').childNodes[2]?.remove?.();}
+ if(m.site_title){document.title=m.site_title+' — Watch & Enjoy';document.querySelector('.brand').textContent=m.site_title;}
  const notice=(m.welcome_notice||'').trim();
  if(notice){$('notice').textContent=notice;$('notice').classList.remove('hidden');}
  const host=$('socialLinks');host.replaceChildren();
