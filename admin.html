@@ -69,9 +69,21 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <label>ভিডিওর নাম</label><input id="vtitle" required>
 <label>বর্ণনা</label><textarea id="vdescription"></textarea>
 <label>Category</label><select id="vcategory"></select>
+<div class="grid">
+<div><label>Release Year</label><input id="vyear" type="number" min="1900" max="2100" placeholder="2026"></div>
+<div><label>Quality</label><select id="vquality"><option value="">নির্বাচন করুন</option><option>SD</option><option>HD</option><option>720p</option><option>1080p</option><option>4K</option></select></div>
+<div><label>Content Type</label><select id="vtype"><option value="movie">Movie</option><option value="series">Series</option><option value="live_tv">Live TV</option></select></div>
+</div>
 <label>Thumbnail ছবি (ঐচ্ছিক)</label><input id="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
 <label>ভিডিও ফাইল (সর্বোচ্চ ৫০ MB) অথবা নিচে ভিডিও URL দিন</label><input id="videofile" type="file" accept="video/mp4,video/webm">
 <label>বাহ্যিক সরাসরি MP4/WebM URL (ঐচ্ছিক)</label><input id="videourl" type="url" placeholder="https://...">
+<label>Server 1 URL</label><input id="vserver1" type="url" placeholder="https://...">
+<label>Server 2 URL</label><input id="vserver2" type="url" placeholder="https://...">
+<label>Backup Server URL</label><input id="vbackup" type="url" placeholder="https://...">
+<label>Iframe Embed URL</label><input id="vembed" type="url" placeholder="https://...">
+<label>HLS / M3U8 URL</label><input id="vhls" type="url" placeholder="https://.../playlist.m3u8">
+<label>Download URL</label><input id="vdownload" type="url" placeholder="https://...">
+<div class="check-row"><label><input id="visFeatured" type="checkbox"> Featured</label><label><input id="visTrending" type="checkbox"> Trending</label></div>
 <label>প্রকাশের অবস্থা</label><select id="vstatus"><option value="published">Published</option><option value="pending">Pending</option><option value="hidden">Hidden</option></select>
 <div class="check-row"><label><input id="visAdult" type="checkbox"> 18+ কনটেন্ট</label><label><input id="visSafe" type="checkbox" checked> Safe কনটেন্ট</label><label><input id="visLocked" type="checkbox"> Locked ভিডিও</label></div>
 <button type="submit">ভিডিও যোগ করুন</button>
@@ -315,7 +327,9 @@ $('videoForm').addEventListener('submit',async e=>{
       if(up.error)throw up.error;
       video_url=path;
     }
-    const {error}=await db.from('videos').insert({title,description:$('vdescription').value.trim(),category_id:$('vcategory').value||null,thumbnail_url,video_url,status:$('vstatus').value,is_adult:$('visAdult').checked,is_safe:$('visSafe').checked,is_locked:$('visLocked').checked});
+    const year=$('vyear').value?Number($('vyear').value):null;
+    if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100))throw new Error('Release Year 1900 থেকে 2100-এর মধ্যে দিন।');
+    const {error}=await db.from('videos').insert({title,description:$('vdescription').value.trim(),category_id:$('vcategory').value||null,thumbnail_url,video_url,status:$('vstatus').value,is_adult:$('visAdult').checked,is_safe:$('visSafe').checked,is_locked:$('visLocked').checked,release_year:year,quality:$('vquality').value||null,content_type:$('vtype').value,server_1_url:$('vserver1').value.trim()||null,server_2_url:$('vserver2').value.trim()||null,backup_server_url:$('vbackup').value.trim()||null,embed_url:$('vembed').value.trim()||null,hls_url:$('vhls').value.trim()||null,download_url:$('vdownload').value.trim()||null,is_featured:$('visFeatured').checked,is_trending:$('visTrending').checked});
     if(error)throw error;
     $('videoForm').reset();note('ভিডিও যোগ হয়েছে।');await loadAll();
   }catch(err){note('ভিডিও যোগ হয়নি: '+err.message,true);}
