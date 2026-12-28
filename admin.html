@@ -248,7 +248,7 @@ async function loadCategories(){
 }
 let cachedVideos=[];
 async function loadVideos(){
-  const {data,error}=await db.from('videos').select('id,title,description,status,views,likes,created_at,thumbnail_url').order('created_at',{ascending:false});
+  const {data,error}=await db.from('videos').select('id,title,description,status,views,likes,created_at,thumbnail_url,release_year,quality,content_type,is_locked,is_featured,is_trending,is_adult,is_safe').order('created_at',{ascending:false});
   if(error){$('videoList').textContent='ভিডিও লোড হয়নি: '+error.message;return;}
   cachedVideos=data||[];renderVideoList();
 }
@@ -258,12 +258,21 @@ async function renderVideoList(){
   const cards=await Promise.all(rows.map(async v=>{
     const thumb=await adminMediaUrl(v.thumbnail_url,'thumbnails');
     const image=thumb?'<img class="video-cover" src="'+esc(thumb)+'" alt="'+esc(v.title)+'" loading="lazy">':'<div class="video-cover" style="display:grid;place-items:center;color:#73839c">▶ RAJ PLAY</div>';
-    return '<article class="item video-card">'+image+'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="status-pill">'+(v.status==='published'?'Published':esc(v.status))+'</span><span class="small">Ad: Global</span></div><h3 class="video-title">'+esc(v.title)+'</h3><div class="video-meta"><span>◉ '+(Number(v.views)||0).toLocaleString('en-US')+' Views</span><span>♥ '+(Number(v.likes)||0).toLocaleString('en-US')+' Likes</span></div><div class="video-actions"><button class="secondary" data-editvideo="'+v.id+'">Edit</button><button class="secondary" data-status="'+v.id+'" data-next="'+(v.status==='published'?'hidden':'published')+'">'+(v.status==='published'?'Hide':'Publish')+'</button><button class="danger" data-delvideo="'+v.id+'">▤ Delete</button></div></article>';
+    const meta=[v.content_type||'movie',v.release_year||'',v.quality||''].filter(Boolean).join(' · ');
+    const flags=[v.is_adult?'18+':'',v.is_safe?'Safe':'',v.is_locked?'Locked':'',v.is_featured?'Featured':'',v.is_trending?'Trending':''].filter(Boolean).join(' · ');
+    return '<article class="item video-card">'+image+'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="status-pill">'+(v.status==='published'?'Published':esc(v.status))+'</span><span class="small">'+esc(meta)+'</span></div><h3 class="video-title">'+esc(v.title)+'</h3><div class="small">'+esc(flags||'কোনো বিশেষ চিহ্ন নেই')+'</div><div class="video-meta"><span>◉ '+(Number(v.views)||0).toLocaleString('en-US')+' Views</span><span>♥ '+(Number(v.likes)||0).toLocaleString('en-US')+' Likes</span></div><div class="video-actions"><button class="secondary" data-editvideo="'+v.id+'">Edit</button><button class="secondary" data-status="'+v.id+'" data-next="'+(v.status==='published'?'hidden':'published')+'">'+(v.status==='published'?'Hide':'Publish')+'</button><button class="secondary" data-flag="is_locked" data-id="'+v.id+'" data-value="'+(!v.is_locked)+'">'+(v.is_locked?'Unlock':'Lock')+'</button><button class="secondary" data-flag="is_featured" data-id="'+v.id+'" data-value="'+(!v.is_featured)+'">'+(v.is_featured?'Unfeature':'Featured')+'</button><button class="secondary" data-flag="is_trending" data-id="'+v.id+'" data-value="'+(!v.is_trending)+'">'+(v.is_trending?'Untrend':'Trending')+'</button><button class="danger" data-delvideo="'+v.id+'">▤ Delete</button></div></article>';
   }));
   $('videoList').innerHTML=cards.join('')||'কোনো মিল পাওয়া যায়নি।';
   document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.status,b.dataset.next));
+  document.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>setVideoFlag(b.dataset.id,b.dataset.flag,b.dataset.value==='true'));
   document.querySelectorAll('[data-delvideo]').forEach(b=>b.onclick=()=>deleteVideo(b.dataset.delvideo));
   document.querySelectorAll('[data-editvideo]').forEach(b=>b.onclick=()=>editVideo(b.dataset.editvideo));
+}
+async function setVideoFlag(id,field,value){
+  if(!['is_locked','is_featured','is_trending'].includes(field))return;
+  const {error}=await db.from('videos').update({[field]:value}).eq('id',id);
+  if(error){note('ভিডিওর সেটিং পরিবর্তন হয়নি: '+error.message,true);return;}
+  note('ভিডিওর সেটিং আপডেট হয়েছে।');await loadVideos();await loadDashboard();
 }
 async function editVideo(id){
   const v=cachedVideos.find(x=>String(x.id)===String(id));if(!v)return;
