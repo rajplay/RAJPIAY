@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#080b14"><meta name="description" content="RAJPIAY — বাংলা ও ইংরেজি বিনোদন, সিনেমা ও লাইভ ভিডিও।">
 <title>RAJPIAY — Watch & Enjoy</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#080b14;--panel:#111827;--panel2:#172033;--line:#28364d;--text:#f3f6ff;--muted:#9eabc2;--a:#25e6d0;--b:#b45cff;--danger:#ff6685}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#22204a 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,"Noto Sans Bengali",sans-serif;min-height:100vh}
@@ -39,14 +40,14 @@ const URL='https://eqndbuzrqrvrwzrtupqd.supabase.co';
 const KEY='sb_publishable_hbAuGY4hqD3zWy0SEhBZSg_kMXOEfeU';
 const db=window.supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
-let allVideos=[], selectedCategory='all', signup=false, user=null;
+let allVideos=[], selectedCategory='all', signup=false, user=null, currentHls=null;
 $('year').textContent=new Date().getFullYear();
 function say(message){$('notice').textContent=message;$('notice').classList.remove('hidden');}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function storagePath(value,bucket){if(!value)return '';const marker='/storage/v1/object/';const i=value.indexOf(marker);if(i>=0){let rest=value.slice(i+marker.length).replace(/^(public|sign)\//,'');const prefix=bucket+'/';if(rest.startsWith(prefix))return rest.slice(prefix.length);}return value;}
 async function assetUrl(value,bucket){if(!value)return '';if(/^https?:\/\//i.test(value)&&!value.includes('/storage/v1/object/'))return value;if(value.startsWith('data:'))return value;const path=storagePath(value,bucket);const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);return error?'':data.signedUrl;}
 function showModal(id){$(id).classList.add('show');}
-function hideModal(id){$(id).classList.remove('show');}
+function hideModal(id){$(id).classList.remove('show');if(id==='watchModal'&&currentHls){currentHls.destroy();currentHls=null;}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hideModal(m.id)}));
 $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('rajpiay-theme',document.body.classList.contains('light')?'light':'dark');};
@@ -92,9 +93,23 @@ async function loadLive(){
  $('liveList').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{const v=data.find(x=>String(x.id)===b.dataset.live);if(v)openPlayer(v.title,v.live_url,'লাইভ সম্প্রচার');});
 }
 function openPlayer(title,url,desc){
- let player='<div class="player"><div style="height:100%;display:grid;place-items:center;color:#aab6ca">ভিডিও লিংক পাওয়া যায়নি।</div></div>';
- if(url){const safe=esc(url);if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)){player='<div class="player"><video controls playsinline src="'+safe+'"></video></div>';}else{player='<div class="player"><iframe src="'+safe+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';}}
+ if(currentHls){currentHls.destroy();currentHls=null;}
+ const safeUrl=/^https?:\/\//i.test(url||'')?url:'';
+ let player='<div class="player"><div style="height:100%;display:grid;place-items:center;color:#aab6ca">ভিডিও লিংক পাওয়া যায়নি বা নিরাপদ নয়।</div></div>';
+ if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl)){
+  player='<div class="player"><video id="hlsPlayer" controls playsinline></video></div>';
+ }else if(safeUrl&&/\.(mp4|webm|ogg)(\?.*)?$/i.test(safeUrl)){
+  player='<div class="player"><video controls playsinline src="'+esc(safeUrl)+'"></video></div>';
+ }else if(safeUrl){
+  player='<div class="player"><iframe src="'+esc(safeUrl)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+ }
  $('watchContent').innerHTML=player+'<h2>'+esc(title)+'</h2><p>'+esc(desc||'')+'</p>';
+ if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl)){
+  const video=$('hlsPlayer');
+  if(window.Hls&&Hls.isSupported()){currentHls=new Hls();currentHls.loadSource(safeUrl);currentHls.attachMedia(video);}
+  else if(video.canPlayType('application/vnd.apple.mpegurl'))video.src=safeUrl;
+  else video.outerHTML='<div style="height:100%;display:grid;place-items:center;color:#aab6ca;padding:16px;text-align:center">এই ব্রাউজারে HLS Live চালানো যাচ্ছে না। অন্য ব্রাউজার ব্যবহার করুন।</div>';
+ }
  showModal('watchModal');
 }
 async function openVideo(id){const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;const media=await assetUrl(v.video_url,'videos');openPlayer(v.title,media,v.description);}
