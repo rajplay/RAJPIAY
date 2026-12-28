@@ -181,15 +181,22 @@ function showApp(user) {
   clearNote(); $('adminEmail').value=user.email||''; loadAll(); loadSiteSettings();
 }
 async function verifyAdmin() {
-  const {data:{session},error}=await db.auth.getSession();
-  if(error || !session) { showLoggedOut(); return; }
-  const {data,error:adminCheckError}=await db.rpc('is_admin');
-  if(adminCheckError || data !== true) {
-    await db.auth.signOut({scope:'local'});
-    showLoggedOut('এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।');
-    return;
+  try {
+    const {data,error}=await db.auth.getSession();
+    if(error) throw error;
+    const session=data?.session;
+    if(!session) { showLoggedOut(); return; }
+    const {data:allowed,error:adminCheckError}=await db.rpc('is_admin');
+    if(adminCheckError) throw adminCheckError;
+    if(allowed !== true) {
+      await db.auth.signOut({scope:'local'});
+      showLoggedOut('এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।');
+      return;
+    }
+    showApp(session.user);
+  } catch(err) {
+    showLoggedOut('অ্যাডমিন সেশন যাচাই করা যায়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।'));
   }
-  showApp(session.user);
 }
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -213,9 +220,18 @@ $('loginForm').addEventListener('submit',async e=>{
   }
 });
 $('logout').addEventListener('click',async()=>{
-  const {error}=await db.auth.signOut({scope:'local'});
-  if(error){note('লগআউট সমস্যা: '+error.message,true);return;}
-  showLoggedOut('সফলভাবে লগআউট হয়েছে।');
+  const button=$('logout');
+  if(button.disabled)return;
+  button.disabled=true;
+  try{
+    const {error}=await db.auth.signOut({scope:'local'});
+    if(error)throw error;
+    showLoggedOut('সফলভাবে লগআউট হয়েছে।');
+  }catch(err){
+    note('লগআউট সমস্যা: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।'),true);
+  }finally{
+    button.disabled=false;
+  }
 });
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT') showLoggedOut();
