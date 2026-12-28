@@ -115,11 +115,17 @@ async function loadCategories(){
 async function loadVideos(){
  $('videoList').innerHTML='<div class="empty">ভিডিও লোড হচ্ছে…</div>';
  try{
-  const {data,error}=await db.from('videos').select('id,title,description,category_id,video_url,thumbnail_url,status,views,likes,created_at,release_year,quality,content_type,is_adult,is_safe,is_locked,is_featured,is_trending,server_1_url,server_2_url,backup_server_url,embed_url,hls_url,download_url').eq('status','published').order('created_at',{ascending:false});
-  if(error)throw error;
-  allVideos=Array.isArray(data)?data:[];
+  const rows=[];
+  for(let offset=0;offset<1000000;offset+=1000){
+   const {data,error}=await db.from('videos').select('id,title,description,category_id,video_url,thumbnail_url,status,views,likes,created_at,release_year,quality,content_type,is_adult,is_safe,is_locked,is_featured,is_trending,server_1_url,server_2_url,backup_server_url,embed_url,hls_url,download_url').eq('status','published').order('created_at',{ascending:false}).range(offset,offset+999);
+   if(error)throw error;
+   const page=Array.isArray(data)?data:[];
+   rows.push(...page);
+   if(page.length<1000)break;
+  }
+  allVideos=rows;
   await renderVideos();
-  const shared=window.location.hash.match(/^#video-(\d+)$/);if(shared)await openVideo(shared[1]);
+  const shared=window.location.hash.match(/^#video-([0-9]+)$/);if(shared)await openVideo(shared[1]);
  }catch(err){
   console.warn('Videos could not be loaded:',err?.message||err);
   $('videoList').innerHTML='<div class="empty">ভিডিও লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।</div>';
