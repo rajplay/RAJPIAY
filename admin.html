@@ -216,6 +216,13 @@ async function loadDashboard(){
   $('safeVideos').textContent=safe.count??'—';
   $('lockedVideos').textContent=locked.count??'—';
   $('totalViews').textContent=videoData.error?'—':(videoData.data||[]).reduce((s,v)=>s+(Number(v.views)||0),0).toLocaleString('en-US');
+  try {
+    const stats=await callAdminUsers({action:'stats'});
+    $('registeredUsers').textContent=Number(stats.registeredUsers||0).toLocaleString('en-US');
+  } catch(err) {
+    $('registeredUsers').textContent='—';
+    $('registeredUsers').title='নিরাপদ server-side count পাওয়া যায়নি';
+  }
 }
 async function loadCategories(){
   const {data,error}=await db.from('categories').select('id,name').order('name');
