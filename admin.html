@@ -623,19 +623,23 @@ $('siteSettingsForm').addEventListener('submit',async e=>{
  finally{button.disabled=false;button.textContent=original;}
 });
 $('passwordForm').addEventListener('submit',async e=>{
- e.preventDefault();const a=$('newAdminPassword').value,b=$('confirmAdminPassword').value;
- if(a.length<12){note('পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।',true);return;}
- if(a!==b){note('দুটি পাসওয়ার্ড মিলছে না।',true);return;}
+ e.preventDefault();
+ const password=$('newAdminPassword').value,confirmation=$('confirmAdminPassword').value;
+ if(password.length<12){note('পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।',true);return;}
+ if(password.length>72){note('পাসওয়ার্ড ৭২ অক্ষরের মধ্যে রাখুন।',true);return;}
+ if(password!==confirmation){note('দুটি পাসওয়ার্ড মিলছে না।',true);return;}
  const submitButton=$('passwordForm').querySelector('button[type="submit"]');
- submitButton.disabled=true;
- try {
-  const {error}=await db.auth.updateUser({password:a});
-  if(error){note('পাসওয়ার্ড পরিবর্তন হয়নি: '+error.message,true);return;}
-  $('passwordForm').reset();note('Admin password পরিবর্তন হয়েছে।');
- } catch(err) {
-  note('পাসওয়ার্ড পরিবর্তনের অনুরোধ সম্পন্ন হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',true);
- } finally {
-  submitButton.disabled=false;
+ if(submitButton.disabled)return;
+ const original=submitButton.textContent;submitButton.disabled=true;submitButton.textContent='পরিবর্তন হচ্ছে…';
+ try{
+  const {data,error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  $('passwordForm').reset();
+  note('Admin password সফলভাবে পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে পরবর্তী লগইন করুন।');
+ }catch(err){
+  note('পাসওয়ার্ড পরিবর্তন হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'),true);
+ }finally{
+  submitButton.disabled=false;submitButton.textContent=original;
  }
 });
 
