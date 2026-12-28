@@ -86,7 +86,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <div class="check-row"><label><input id="visFeatured" type="checkbox"> Featured</label><label><input id="visTrending" type="checkbox"> Trending</label></div>
 <label>প্রকাশের অবস্থা</label><select id="vstatus"><option value="published">Published</option><option value="pending">Pending</option><option value="hidden">Hidden</option></select>
 <div class="check-row"><label><input id="visAdult" type="checkbox"> 18+ কনটেন্ট</label><label><input id="visSafe" type="checkbox" checked> Safe কনটেন্ট</label><label><input id="visLocked" type="checkbox"> Locked ভিডিও</label></div>
-<button type="submit">ভিডিও যোগ করুন</button>
+<button type="submit" id="videoSubmitButton">ভিডিও যোগ করুন</button><button type="button" id="cancelVideoEdit" class="secondary hidden">Edit বাতিল</button>
 </form>
 </div>
 <div id="videos" class="tab panel hidden"><h2>ভিডিও Manage</h2><label for="videoSearch">ভিডিও খুঁজুন</label><input id="videoSearch" type="search" placeholder="ভিডিওর নাম লিখুন…"><div id="videoList">লোড হচ্ছে…</div></div>
@@ -155,6 +155,8 @@ const note = (text, bad=false) => { $('notice').textContent=text; $('notice').cl
 const clearNote = () => $('notice').classList.add('hidden');
 let currentUser = null;
 let categories = [];
+let editingVideoId = null;
+let editingVideoOriginal = null;
 
 function showLoggedOut(message='') {
   currentUser=null;
@@ -276,12 +278,16 @@ async function setVideoFlag(id,field,value){
 }
 async function editVideo(id){
   const v=cachedVideos.find(x=>String(x.id)===String(id));if(!v)return;
-  const title=prompt('ভিডিওর নতুন নাম লিখুন:',v.title||'');if(title===null)return;
-  const description=prompt('ভিডিওর বর্ণনা লিখুন:',v.description||'');if(description===null)return;
-  if(!title.trim()){note('ভিডিওর নাম খালি রাখা যাবে না।',true);return;}
-  const {error}=await db.from('videos').update({title:title.trim(),description:description.trim()}).eq('id',id);
-  if(error){note('ভিডিও Edit হয়নি: '+error.message,true);return;}
-  note('ভিডিওর তথ্য আপডেট হয়েছে।');await loadVideos();
+  editingVideoId=v.id;editingVideoOriginal=v;
+  $('vtitle').value=v.title||'';$('vdescription').value=v.description||'';$('vcategory').value=v.category_id||'';
+  $('vyear').value=v.release_year||'';$('vquality').value=v.quality||'';$('vtype').value=v.content_type||'movie';
+  $('videourl').value=/^https?:/i.test(v.video_url||'')?v.video_url:'';
+  $('vserver1').value=v.server_1_url||'';$('vserver2').value=v.server_2_url||'';$('vbackup').value=v.backup_server_url||'';
+  $('vembed').value=v.embed_url||'';$('vhls').value=v.hls_url||'';$('vdownload').value=v.download_url||'';
+  $('vstatus').value=v.status||'pending';$('visAdult').checked=!!v.is_adult;$('visSafe').checked=!!v.is_safe;$('visLocked').checked=!!v.is_locked;
+  $('visFeatured').checked=!!v.is_featured;$('visTrending').checked=!!v.is_trending;
+  $('videofile').value='';$('thumbnail').value='';$('videoSubmitButton').textContent='পরিবর্তন সংরক্ষণ করুন';$('cancelVideoEdit').classList.remove('hidden');
+  activateTab('upload');window.scrollTo({top:0,behavior:'smooth'});
 }
 async function loadLive(){
   const {data,error}=await db.from('live_videos').select('*').order('created_at',{ascending:false});
@@ -319,11 +325,13 @@ $('adSettingsForm').addEventListener('submit',async e=>{
 $('videoForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!currentUser)return;
   const title=$('vtitle').value.trim(), file=$('videofile').files[0], thumb=$('thumbnail').files[0], external=$('videourl').value.trim();
-  if(!file&&!external){note('ভিডিও ফাইল অথবা সরাসরি ভিডিও URL দিন।',true);return;}
+  if(!title){note('ভিডিওর নাম লিখুন।',true);return;}
+  const sourceUrls=[$('vserver1').value.trim(),$('vserver2').value.trim(),$('vbackup').value.trim(),$('vembed').value.trim(),$('vhls').value.trim(),external].filter(Boolean);
+  if(!file&&!sourceUrls.length&&!editingVideoOriginal?.video_url){note('ভিডিও ফাইল অথবা অন্তত একটি Stream/Server URL দিন।',true);return;}
   if(file&&file.size>50*1024*1024){note('ভিডিও ফাইল ৫০ MB-এর বেশি।',true);return;}
   if(thumb&&thumb.size>5*1024*1024){note('Thumbnail ছবি ৫ MB-এর বেশি হতে পারবে না।',true);return;}
   try{
-    let thumbnail_url=null, video_url=external||null;
+    let thumbnail_url=editingVideoOriginal?.thumbnail_url||null, video_url=external||editingVideoOriginal?.video_url||null;
     if(thumb){
       const ext=(thumb.name.split('.').pop()||'jpg').toLowerCase(), path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
       const up=await db.storage.from('thumbnails').upload(path,thumb,{upsert:false,contentType:thumb.type});
@@ -338,10 +346,15 @@ $('videoForm').addEventListener('submit',async e=>{
     }
     const year=$('vyear').value?Number($('vyear').value):null;
     if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100))throw new Error('Release Year 1900 থেকে 2100-এর মধ্যে দিন।');
-    const {error}=await db.from('videos').insert({title,description:$('vdescription').value.trim(),category_id:$('vcategory').value||null,thumbnail_url,video_url,status:$('vstatus').value,is_adult:$('visAdult').checked,is_safe:$('visSafe').checked,is_locked:$('visLocked').checked,release_year:year,quality:$('vquality').value||null,content_type:$('vtype').value,server_1_url:$('vserver1').value.trim()||null,server_2_url:$('vserver2').value.trim()||null,backup_server_url:$('vbackup').value.trim()||null,embed_url:$('vembed').value.trim()||null,hls_url:$('vhls').value.trim()||null,download_url:$('vdownload').value.trim()||null,is_featured:$('visFeatured').checked,is_trending:$('visTrending').checked});
-    if(error)throw error;
-    $('videoForm').reset();note('ভিডিও যোগ হয়েছে।');await loadAll();
-  }catch(err){note('ভিডিও যোগ হয়নি: '+err.message,true);}
+    const values={title,description:$('vdescription').value.trim(),category_id:$('vcategory').value||null,thumbnail_url,video_url,status:$('vstatus').value,is_adult:$('visAdult').checked,is_safe:$('visSafe').checked,is_locked:$('visLocked').checked,release_year:year,quality:$('vquality').value||null,content_type:$('vtype').value,server_1_url:$('vserver1').value.trim()||null,server_2_url:$('vserver2').value.trim()||null,backup_server_url:$('vbackup').value.trim()||null,embed_url:$('vembed').value.trim()||null,hls_url:$('vhls').value.trim()||null,download_url:$('vdownload').value.trim()||null,is_featured:$('visFeatured').checked,is_trending:$('visTrending').checked};
+    const result=editingVideoId?await db.from('videos').update(values).eq('id',editingVideoId):await db.from('videos').insert(values);
+    if(result.error)throw result.error;
+    editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
+    note('ভিডিওর তথ্য সংরক্ষণ হয়েছে।');await loadAll();
+  }catch(err){note('ভিডিও সংরক্ষণ হয়নি: '+err.message,true);}
+});
+$('cancelVideoEdit').addEventListener('click',()=>{
+ editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');note('Edit বাতিল হয়েছে।');
 });
 $('categoryForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('catname').value.trim();if(!name)return;
