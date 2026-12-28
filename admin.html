@@ -158,8 +158,8 @@ function showApp(user) {
 async function verifyAdmin() {
   const {data:{session},error}=await db.auth.getSession();
   if(error || !session) { showLoggedOut(); return; }
-  const {data,isError}=await db.rpc('is_admin');
-  if(isError || data !== true) {
+  const {data,error:adminCheckError}=await db.rpc('is_admin');
+  if(adminCheckError || data !== true) {
     await db.auth.signOut({scope:'local'});
     showLoggedOut('এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।');
     return;
@@ -191,6 +191,8 @@ function activateTab(tab){
   const titles={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',categories:'Category Manage',live:'Live Management',ads:'Ad Control',users:'User Management',reports:'Reports & Statistics',settings:'Site Settings',account:'Admin Account'};
   $('pageHeading').textContent=titles[tab]||'Dashboard';
   $('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');
+  if(tab==='users') loadUsers();
+  if(tab==='reports') loadReports();
 }
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
 $('videoSearch').addEventListener('input',renderVideoList);
