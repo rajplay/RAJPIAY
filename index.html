@@ -63,6 +63,10 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
  .quick-menu{top:76px;right:12px}
 }
 @media(max-width:380px){.top{gap:8px;padding-left:10px;padding-right:10px}.brand{font-size:19px;gap:8px}.brand:before{width:50px;height:50px;min-width:50px}.search-toggle,.menu-toggle{width:46px;height:46px;min-width:46px!important;min-height:46px!important}}
+
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:92px;padding:15px 20px;text-align:center;font-size:clamp(18px,3.1vw,27px);line-height:1.35}
+.hero-main{font-weight:900}.hero-sub{font-weight:950;color:#111;font-size:1.12em}
+@media(max-width:700px){.hero{min-height:82px;padding:12px 14px;font-size:clamp(17px,4.4vw,23px)}}
 </style>
 </head>
 <body>
@@ -70,7 +74,7 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <main>
 <div id="notice" class="hidden" role="status"></div>
 <div id="socialLinks" style="position:fixed;right:14px;bottom:16px;z-index:15;display:grid;gap:8px"></div>
-<section class="hero">হাই-ডেফিনিশন ভিডিও উপভোগ করুন · আপনার বিনোদন, আপনার পছন্দে</section>
+<section class="hero"><span class="hero-main">অ্যাড-ফ্রি ভিডিও উপভোগ করতে</span><span class="hero-sub">সাইন আপ করুন</span></section>
 <div id="bannerAd" aria-label="Advertisement"></div>
 <section><div class="section-head"><h2>ভিডিও ক্যাটাগরি</h2></div><div class="chips" id="categories"><span class="hint">লোড হচ্ছে…</span></div></section>
 <section id="liveSection"><div class="section-head"><h2>🔥 সরাসরি লাইভ দেখুন 🔥</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
