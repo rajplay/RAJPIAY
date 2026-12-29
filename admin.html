@@ -121,10 +121,14 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <label>Banner Image URL (HTTPS)</label><input id="bannerAdImage" type="url" placeholder="https://.../banner.jpg">
 <label>Banner Click Link (HTTPS)</label><input id="bannerAdLink" type="url" placeholder="https://advertiser.example">
 <p class="small">শুধু অনুমোদিত বিজ্ঞাপন এবং নিরাপদ HTTPS লিংক ব্যবহার করুন। Banner Public Website-এর Hero অংশের নিচে দেখা যাবে।</p>
-<hr style="border-color:#26364c;margin:20px 0"><h3>Adsterra Smartlink</h3>
-<label><input id="smartlinkEnabled" type="checkbox" style="width:auto"> Smartlink বিজ্ঞাপন চালু</label>
-<label>Adsterra Smartlink URL (HTTPS)</label><input id="smartlinkUrl" type="url" placeholder="https://...">
-<p class="small">এটি Public Website-এ Sponsored লিংক হিসেবে দেখাবে। এটি Adsterra script code নয়; Smartlink কাজ করবে কি না তা Adsterra account থেকে নিশ্চিত করুন।
+<hr style="border-color:#26364c;margin:20px 0"><h3>Adsterra Smartlink · Placement Control</h3>
+<p class="small">প্রতিটি অবস্থানের বিজ্ঞাপন আলাদাভাবে চালু/বন্ধ করুন এবং আলাদা Smartlink URL দিন। ফাঁকা URL থাকলে সেই জায়গায় বিজ্ঞাপন দেখাবে না।</p>
+<div class="ad-placement"><h4>১. হোমের Hero-এর নিচে</h4><label><input id="smartlinkHeroEnabled" type="checkbox" style="width:auto"> এখানে বিজ্ঞাপন দেখান</label><input id="smartlinkHeroUrl" type="url" placeholder="HTTPS Smartlink URL"></div>
+<div class="ad-placement"><h4>২. Category-এর নিচে / Live-এর আগে</h4><label><input id="smartlinkCategoryEnabled" type="checkbox" style="width:auto"> এখানে বিজ্ঞাপন দেখান</label><input id="smartlinkCategoryUrl" type="url" placeholder="HTTPS Smartlink URL"></div>
+<div class="ad-placement"><h4>৩. Live TV-এর নিচে / Video-এর আগে</h4><label><input id="smartlinkLiveEnabled" type="checkbox" style="width:auto"> এখানে বিজ্ঞাপন দেখান</label><input id="smartlinkLiveUrl" type="url" placeholder="HTTPS Smartlink URL"></div>
+<div class="ad-placement"><h4>৪. Video তালিকার মাঝখানে (৪টি ভিডিওর পরে)</h4><label><input id="smartlinkVideoEnabled" type="checkbox" style="width:auto"> এখানে বিজ্ঞাপন দেখান</label><input id="smartlinkVideoUrl" type="url" placeholder="HTTPS Smartlink URL"></div>
+<div class="ad-placement"><h4>৫. পেজের একদম নিচে / Footer-এর আগে</h4><label><input id="smartlinkFooterEnabled" type="checkbox" style="width:auto"> এখানে বিজ্ঞাপন দেখান</label><input id="smartlinkFooterUrl" type="url" placeholder="HTTPS Smartlink URL"></div>
+<p class="small">আপনার দেওয়া আগের Smartlink URL Hero-এর নিচের ঘরে প্রাথমিকভাবে বসানো থাকবে। এটি শুধু ক্লিকযোগ্য Sponsored লিংক হিসেবে দেখাবে; Adsterra script বা pop-under স্বয়ংক্রিয়ভাবে চালাবে না।</p>
 <label>Ad Network Code (ঐচ্ছিক; শুধু সংরক্ষিত থাকবে, Public Page-এ execute হবে না)</label><textarea id="guestAdCode" placeholder="প্রয়োজনে অনুমোদিত ad code সংরক্ষণ করুন"></textarea>
 <button type="submit">Ad Settings সংরক্ষণ করুন</button>
 </form>
@@ -463,7 +467,7 @@ function editLive(id){
 }
 
 async function loadAdSettings(){
- const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url'];
+ const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
  const form=$('adSettingsForm');form.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
  try{
   const [{data,error},{data:privateData,error:privateError}]=await Promise.all([
@@ -473,17 +477,20 @@ async function loadAdSettings(){
   if(error)throw error;if(privateError)throw privateError;
   const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
   $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=privateData?.setting_value||'';
-  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';$('smartlinkEnabled').checked=map.adsterra_smartlink_enabled==='true';$('smartlinkUrl').value=map.adsterra_smartlink_url||'https://full-measure.org/4/fd58080cb504ae9b918132b042c984b3';
+  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';$('smartlinkEnabled').checked=map.adsterra_smartlink_enabled==='true';$('smartlinkUrl').value=map.adsterra_smartlink_url||'';
+  const placements=[['Hero','hero'],['Category','category'],['Live','live'],['Video','video'],['Footer','footer']];for(const [label,key] of placements){$('smartlink'+label+'Enabled').checked=map['adsterra_'+key+'_enabled']==='true';$('smartlink'+label+'Url').value=map['adsterra_'+key+'_url']||(key==='hero'?'https://full-measure.org/4/fd58080cb504ae9b918132b042c984b3':'');}
   $('adSettingsStatus').textContent='বর্তমান Guest Ads ও Banner Ad সেটিংস লোড হয়েছে।';
  }catch(err){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা');}
  finally{form.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);}
 }
 $('adSettingsForm').addEventListener('submit',async e=>{
  e.preventDefault();const interval=Number($('guestAdInterval').value),image=$('bannerAdImage').value.trim(),link=$('bannerAdLink').value.trim(),smartlink=$('smartlinkUrl').value.trim();
+ const placements=[['Hero','hero'],['Category','category'],['Live','live'],['Video','video'],['Footer','footer']].map(([label,key])=>({label,key,enabled:$('smartlink'+label+'Enabled').checked,url:$('smartlink'+label+'Url').value.trim()}));
  if(!Number.isInteger(interval)||interval<1||interval>1440){note('বিজ্ঞাপনের বিরতি ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',true);return;}
  if(image&&!isSafeHttpsUrl(image)){note('Banner Image URL অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
  if(link&&!isSafeHttpsUrl(link)){note('Banner Link অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
  if($('bannerAdEnabled').checked&&!image){note('Banner চালু করতে Image URL দিন।',true);return;}
+ const invalidPlacement=placements.find(p=>(p.url&&!isSafeHttpsUrl(p.url))||(p.enabled&&!p.url));if(invalidPlacement){note(invalidPlacement.label+' placement-এর জন্য বৈধ HTTPS URL দিন অথবা সুইচ বন্ধ করুন।',true);return;}
  const values=[
   {setting_name:'guest_ads_enabled',setting_value:$('guestAdsEnabled').checked?'true':'false'},
   {setting_name:'guest_ad_interval_minutes',setting_value:String(interval)},
@@ -491,7 +498,8 @@ $('adSettingsForm').addEventListener('submit',async e=>{
   {setting_name:'banner_ad_image',setting_value:image},
   {setting_name:'banner_ad_link',setting_value:link},
   {setting_name:'adsterra_smartlink_enabled',setting_value:$('smartlinkEnabled').checked?'true':'false'},
-  {setting_name:'adsterra_smartlink_url',setting_value:smartlink}
+  {setting_name:'adsterra_smartlink_url',setting_value:smartlink},
+  ...placements.flatMap(p=>[{setting_name:'adsterra_'+p.key+'_enabled',setting_value:p.enabled?'true':'false'},{setting_name:'adsterra_'+p.key+'_url',setting_value:p.url}])
  ];
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
  button.disabled=true;const original=button.textContent;button.textContent='সংরক্ষণ হচ্ছে…';
