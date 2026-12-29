@@ -116,7 +116,11 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <label><input id="guestAdsEnabled" type="checkbox" style="width:auto"> অতিথি (লগইন না করা) দর্শকদের বিজ্ঞাপন চালু</label>
 <label>কত মিনিট পরপর বিজ্ঞাপন দেখাবেন</label><input id="guestAdInterval" type="number" min="1" max="1440" value="5" required>
 <hr style="border-color:#26364c;margin:20px 0">
-<h3>Public Website Banner Ad</h3>
+<hr style="border-color:#26364c;margin:20px 0"><h3>Adsterra Banner Tag · 300×250</h3>
+<label><input id="adsterraBannerEnabled" type="checkbox" style="width:auto"> Adsterra Banner চালু</label>
+<label>Adsterra Banner Code</label><textarea id="adsterraBannerCode" placeholder="Adsterra থেকে পাওয়া সম্পূর্ণ Banner code এখানে দিন"></textarea>
+<p class="small">এই বিজ্ঞাপনটি Hero-এর নিচে দেখাবে। কোডটি sandboxed iframe-এ চলবে। Admin থেকে চালু/বন্ধ করা যাবে।</p>
+<h3>Public Website Banner Ad (Image)</h3>
 <label><input id="bannerAdEnabled" type="checkbox" style="width:auto"> Banner বিজ্ঞাপন চালু</label>
 <label>Banner Image URL (HTTPS)</label><input id="bannerAdImage" type="url" placeholder="https://.../banner.jpg">
 <label>Banner Click Link (HTTPS)</label><input id="bannerAdLink" type="url" placeholder="https://advertiser.example">
@@ -467,7 +471,7 @@ function editLive(id){
 }
 
 async function loadAdSettings(){
- const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
+ const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_banner_enabled','adsterra_banner_code','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
  const form=$('adSettingsForm');form.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
  try{
   const [{data,error},{data:privateData,error:privateError}]=await Promise.all([
@@ -477,7 +481,7 @@ async function loadAdSettings(){
   if(error)throw error;if(privateError)throw privateError;
   const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
   $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=privateData?.setting_value||'';
-  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';
+  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';$('adsterraBannerEnabled').checked=map.adsterra_banner_enabled==='true';$('adsterraBannerCode').value=map.adsterra_banner_code||"<script>\n  atOptions = {\n    'key' : '56c861a0e85cd6219987fe3d696c281f',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bancadeltempoidea.org/22/56c861a0e85cd6219987fe3d696c281f\"></script>";
   const placements=[['Hero','hero'],['Category','category'],['Live','live'],['Video','video'],['Footer','footer']];for(const [label,key] of placements){$('smartlink'+label+'Enabled').checked=map['adsterra_'+key+'_enabled']!==undefined?map['adsterra_'+key+'_enabled']==='true':key==='hero';$('smartlink'+label+'Url').value=map['adsterra_'+key+'_url']||(key==='hero'?'https://full-measure.org/4/fd58080cb504ae9b918132b042c984b3':'');}
   $('adSettingsStatus').textContent='বর্তমান Guest Ads, Banner এবং Smartlink সেটিংস লোড হয়েছে।';
  }catch(err){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা');}
@@ -489,7 +493,11 @@ $('adSettingsForm').addEventListener('submit',async e=>{
  if(!Number.isInteger(interval)||interval<1||interval>1440){note('বিজ্ঞাপনের বিরতি ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',true);return;}
  if(image&&!isSafeHttpsUrl(image)){note('Banner Image URL অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
  if(link&&!isSafeHttpsUrl(link)){note('Banner Link অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
- if($('bannerAdEnabled').checked&&!image){note('Banner চালু করতে Image URL দিন।',true);return;}
+ if($('bannerAdEnabled').checked&&!image){note('Image Banner চালু করতে Image URL দিন।',true);return;}
+ const adTag=$('adsterraBannerCode').value.trim();
+ const adKey=(adTag.match(/['\"]key['\"]\\s*:\\s*['\"]([a-f0-9]{32})['\"]/i)||[])[1];
+ const adSrc=(adTag.match(/src=['\"](https:\\/\\/bancadeltempoidea\\.org\\/22\\/[a-f0-9]{32})['\"]/i)||[])[1];
+ if($('adsterraBannerEnabled').checked&&(!adKey||!adSrc||!adSrc.endsWith('/'+adKey)||!adTag.includes(\"'format' : 'iframe'\"))){note('সঠিক Adsterra 300×250 Banner Code দিন।',true);return;}
  const invalidPlacement=placements.find(p=>(p.url&&!isSafeHttpsUrl(p.url))||(p.enabled&&!p.url));if(invalidPlacement){note(invalidPlacement.label+' placement-এর জন্য বৈধ HTTPS URL দিন অথবা সুইচ বন্ধ করুন।',true);return;}
  const values=[
   {setting_name:'guest_ads_enabled',setting_value:$('guestAdsEnabled').checked?'true':'false'},
@@ -497,6 +505,8 @@ $('adSettingsForm').addEventListener('submit',async e=>{
   {setting_name:'banner_ad_enabled',setting_value:$('bannerAdEnabled').checked?'true':'false'},
   {setting_name:'banner_ad_image',setting_value:image},
   {setting_name:'banner_ad_link',setting_value:link},
+  {setting_name:'adsterra_banner_enabled',setting_value:$('adsterraBannerEnabled').checked?'true':'false'},
+  {setting_name:'adsterra_banner_code',setting_value:adTag},
   ...placements.flatMap(p=>[{setting_name:'adsterra_'+p.key+'_enabled',setting_value:p.enabled?'true':'false'},{setting_name:'adsterra_'+p.key+'_url',setting_value:p.url}])
  ];
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
