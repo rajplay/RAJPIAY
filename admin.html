@@ -467,7 +467,7 @@ function editLive(id){
 }
 
 async function loadAdSettings(){
- const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
+ const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
  const form=$('adSettingsForm');form.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
  try{
   const [{data,error},{data:privateData,error:privateError}]=await Promise.all([
@@ -477,14 +477,14 @@ async function loadAdSettings(){
   if(error)throw error;if(privateError)throw privateError;
   const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
   $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=privateData?.setting_value||'';
-  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';$('smartlinkEnabled').checked=map.adsterra_smartlink_enabled==='true';$('smartlinkUrl').value=map.adsterra_smartlink_url||'';
+  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';
   const placements=[['Hero','hero'],['Category','category'],['Live','live'],['Video','video'],['Footer','footer']];for(const [label,key] of placements){$('smartlink'+label+'Enabled').checked=map['adsterra_'+key+'_enabled']==='true';$('smartlink'+label+'Url').value=map['adsterra_'+key+'_url']||(key==='hero'?'https://full-measure.org/4/fd58080cb504ae9b918132b042c984b3':'');}
-  $('adSettingsStatus').textContent='বর্তমান Guest Ads ও Banner Ad সেটিংস লোড হয়েছে।';
+  $('adSettingsStatus').textContent='বর্তমান Guest Ads, Banner এবং Smartlink সেটিংস লোড হয়েছে।';
  }catch(err){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা');}
  finally{form.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);}
 }
 $('adSettingsForm').addEventListener('submit',async e=>{
- e.preventDefault();const interval=Number($('guestAdInterval').value),image=$('bannerAdImage').value.trim(),link=$('bannerAdLink').value.trim(),smartlink=$('smartlinkUrl').value.trim();
+ e.preventDefault();const interval=Number($('guestAdInterval').value),image=$('bannerAdImage').value.trim(),link=$('bannerAdLink').value.trim();
  const placements=[['Hero','hero'],['Category','category'],['Live','live'],['Video','video'],['Footer','footer']].map(([label,key])=>({label,key,enabled:$('smartlink'+label+'Enabled').checked,url:$('smartlink'+label+'Url').value.trim()}));
  if(!Number.isInteger(interval)||interval<1||interval>1440){note('বিজ্ঞাপনের বিরতি ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',true);return;}
  if(image&&!isSafeHttpsUrl(image)){note('Banner Image URL অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
@@ -497,8 +497,6 @@ $('adSettingsForm').addEventListener('submit',async e=>{
   {setting_name:'banner_ad_enabled',setting_value:$('bannerAdEnabled').checked?'true':'false'},
   {setting_name:'banner_ad_image',setting_value:image},
   {setting_name:'banner_ad_link',setting_value:link},
-  {setting_name:'adsterra_smartlink_enabled',setting_value:$('smartlinkEnabled').checked?'true':'false'},
-  {setting_name:'adsterra_smartlink_url',setting_value:smartlink},
   ...placements.flatMap(p=>[{setting_name:'adsterra_'+p.key+'_enabled',setting_value:p.enabled?'true':'false'},{setting_name:'adsterra_'+p.key+'_url',setting_value:p.url}])
  ];
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
@@ -509,7 +507,7 @@ $('adSettingsForm').addEventListener('submit',async e=>{
    db.from('admin_private_settings').upsert({setting_name:'guest_ad_code',setting_value:$('guestAdCode').value.trim(),updated_at:new Date().toISOString()},{onConflict:'setting_name'})
   ]);
   if(error)throw error;if(privateError)throw privateError;
-  note('Ad Settings সংরক্ষণ হয়েছে।');$('adSettingsStatus').textContent='Guest Ads ও Banner Ad সেটিংস সংরক্ষিত হয়েছে।';
+  note('Ad Settings সংরক্ষণ হয়েছে।');$('adSettingsStatus').textContent='Guest Ads, Banner এবং Smartlink সেটিংস সংরক্ষিত হয়েছে।';
  }catch(err){note('Ad Settings সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);$('adSettingsStatus').textContent='সংরক্ষণ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';}
  finally{button.disabled=false;button.textContent=original;}
 });
