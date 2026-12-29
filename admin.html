@@ -478,7 +478,7 @@ async function loadAdSettings(){
   const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
   $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=privateData?.setting_value||'';
   $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';
-  const placements=[['Hero','hero'],['Category','category'],['Live','live'],['Video','video'],['Footer','footer']];for(const [label,key] of placements){$('smartlink'+label+'Enabled').checked=map['adsterra_'+key+'_enabled']==='true';$('smartlink'+label+'Url').value=map['adsterra_'+key+'_url']||(key==='hero'?'https://full-measure.org/4/fd58080cb504ae9b918132b042c984b3':'');}
+  const placements=[['Hero','hero'],['Category','category'],['Live','live'],['Video','video'],['Footer','footer']];for(const [label,key] of placements){$('smartlink'+label+'Enabled').checked=map['adsterra_'+key+'_enabled']!==undefined?map['adsterra_'+key+'_enabled']==='true':key==='hero';$('smartlink'+label+'Url').value=map['adsterra_'+key+'_url']||(key==='hero'?'https://full-measure.org/4/fd58080cb504ae9b918132b042c984b3':'');}
   $('adSettingsStatus').textContent='বর্তমান Guest Ads, Banner এবং Smartlink সেটিংস লোড হয়েছে।';
  }catch(err){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা');}
  finally{form.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);}
