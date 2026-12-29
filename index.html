@@ -133,7 +133,7 @@ $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
 updateMenuState();
 async function loadSiteSettings(){
- const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
+ const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_banner_enabled','adsterra_banner_code','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
  try{
   const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',keys);
   if(error)throw error;
@@ -148,6 +148,16 @@ async function loadSiteSettings(){
    holder.style.cssText='display:block;max-width:1100px;margin:18px auto;padding:0 16px;text-decoration:none';
    const img=document.createElement('img');img.src=image;img.alt='Sponsored banner';img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;border:1px solid #26364c';
    holder.appendChild(img);banner.appendChild(holder);
+  }
+  const adTag=(m.adsterra_banner_code||'').trim();
+  const adKey=(adTag.match(/['"]key['"]\s*:\s*['"]([a-f0-9]{32})['"]/i)||[])[1];
+  const adSrc=(adTag.match(/src=['"](https:\/\/bancadeltempoidea\.org\/22\/[a-f0-9]{32})['"]/i)||[])[1];
+  const adHostOk=!!adKey&&!!adSrc&&adSrc.endsWith('/'+adKey)&&adTag.includes("'format' : 'iframe'");
+  if(m.adsterra_banner_enabled==='true'&&adHostOk){
+   const frame=document.createElement('iframe');frame.title='Adsterra advertisement';frame.width='300';frame.height='250';frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.sandbox='allow-scripts allow-popups allow-popups-to-escape-sandbox';
+   frame.style.cssText='display:block;width:300px;max-width:100%;height:250px;border:0;border-radius:12px;margin:18px auto;background:#fff';
+   frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><script>var atOptions={key:"'+adKey+'",format:"iframe",height:250,width:300,params:{}};<\/script><script data-cfasync="false" src="'+adSrc+'"><\/script></body></html>';
+   const wrap=document.createElement('div');wrap.setAttribute('aria-label','Advertisement');wrap.style.cssText='max-width:1100px;margin:14px auto;padding:0 12px;display:flex;justify-content:center';wrap.append(frame);$('bannerAd').replaceChildren(wrap);
   }
   function renderSponsored(targetId,key){const target=document.getElementById(targetId);if(!target)return;target.replaceChildren();const url=(m['adsterra_'+key+'_url']||'').trim();if(m['adsterra_'+key+'_enabled']!=='true'||!isSafeHttpsUrl(url))return;const card=document.createElement('aside');card.style.cssText='max-width:1100px;margin:14px auto;padding:14px 18px;border:1px solid #6550a8;border-radius:14px;background:#171326;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';const label=document.createElement('span');label.textContent='Sponsored · বিজ্ঞাপন';const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer sponsored';a.textContent='বিজ্ঞাপন দেখুন ↗';a.style.cssText='padding:10px 16px;border-radius:10px;background:#8b7bff;color:#090914;text-decoration:none;font-weight:800';card.append(label,a);target.append(card);}
   renderSponsored('smartlinkHeroAd','hero');renderSponsored('smartlinkCategoryAd','category');renderSponsored('smartlinkLiveAd','live');renderSponsored('smartlinkFooterAd','footer');window.rajpiayAdSettings={videoUrl:m.adsterra_video_enabled==='true'?(m.adsterra_video_url||''):''};
