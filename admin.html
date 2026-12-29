@@ -172,8 +172,9 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   }
 });
 const $ = id => document.getElementById(id);
-const note = (text, bad=false) => { $('notice').textContent=text; $('notice').classList.remove('hidden'); $('notice').style.background=bad?'#49202b':'#16283b'; };
-const clearNote = () => $('notice').classList.add('hidden');
+let noteTimer=null;
+const note = (text, bad=false) => { const box=$('notice'); box.textContent=text; box.classList.remove('hidden'); box.style.background=bad?'#49202b':'#16283b'; if(noteTimer)clearTimeout(noteTimer); noteTimer=setTimeout(()=>{box.classList.add('hidden');box.textContent='';noteTimer=null;},bad?7000:4500); };
+const clearNote = () => { if(noteTimer)clearTimeout(noteTimer); noteTimer=null; $('notice').classList.add('hidden'); $('notice').textContent=''; };
 let currentUser = null;
 let categories = [];
 let editingVideoId = null;
