@@ -81,9 +81,11 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <div id="notice" class="hidden" role="status"></div>
 <div id="socialLinks" style="position:fixed;right:14px;bottom:16px;z-index:15;display:grid;gap:8px"></div>
 <section class="hero" aria-label="অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন"><div class="hero-marquee"><div class="hero-track"><span>অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন</span><span aria-hidden="true">অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন</span></div></div></section>
-<div id="bannerAd" aria-label="Advertisement"></div><div id="smartlinkAd" aria-label="Sponsored advertisement"></div>
+<div id="bannerAd" aria-label="Advertisement"></div><div id="smartlinkHeroAd" aria-label="Sponsored advertisement"></div>
 <section><div class="section-head"><h2>ভিডিও ক্যাটাগরি</h2></div><div class="chips" id="categories"><span class="hint">লোড হচ্ছে…</span></div></section>
+<div id="smartlinkCategoryAd" aria-label="Sponsored advertisement"></div>
 <section id="liveSection"><div class="section-head"><h2>🔥 সরাসরি লাইভ দেখুন 🔥</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
+<div id="smartlinkLiveAd" aria-label="Sponsored advertisement"></div>
 <section id="videoSection"><div class="section-head"><h2>জনপ্রিয় ভিডিও</h2><span class="hint" id="resultCount"></span></div><div class="cards" id="videoList"><div class="loading">ভিডিও লোড হচ্ছে…</div></div></section>
 </main><footer>© <span id="year"></span> RAJPIAY · Enjoy responsibly</footer>
 <div class="modal" id="watchModal"><div class="dialog"><button class="close" data-close="watchModal">✕</button><div id="watchContent"></div></div></div>
@@ -131,7 +133,7 @@ $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
 updateMenuState();
 async function loadSiteSettings(){
- const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url'];
+ const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
  try{
   const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',keys);
   if(error)throw error;
@@ -147,14 +149,8 @@ async function loadSiteSettings(){
    const img=document.createElement('img');img.src=image;img.alt='Sponsored banner';img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;border:1px solid #26364c';
    holder.appendChild(img);banner.appendChild(holder);
   }
-  const smartHost=document.getElementById('smartlinkAd');smartHost.replaceChildren();
-  const smartUrl=(m.adsterra_smartlink_url||'').trim();
-  if(m.adsterra_smartlink_enabled==='true'&&isSafeHttpsUrl(smartUrl)){
-   const card=document.createElement('aside');card.style.cssText='max-width:1100px;margin:14px auto;padding:14px 18px;border:1px solid #6550a8;border-radius:14px;background:#171326;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';
-   const label=document.createElement('span');label.textContent='Sponsored · বিজ্ঞাপন';label.style.cssText='font-weight:800';
-   const a=document.createElement('a');a.href=smartUrl;a.target='_blank';a.rel='noopener noreferrer sponsored';a.textContent='বিজ্ঞাপন দেখুন ↗';a.style.cssText='display:inline-block;padding:10px 16px;border-radius:10px;background:linear-gradient(110deg,#00d8b5,#8b7bff);color:#061018;text-decoration:none;font-weight:850';
-   card.append(label,a);smartHost.appendChild(card);
-  }
+  function renderSponsored(targetId,key){const target=document.getElementById(targetId);if(!target)return;target.replaceChildren();const url=(m['adsterra_'+key+'_url']||'').trim();if(m['adsterra_'+key+'_enabled']!=='true'||!isSafeHttpsUrl(url))return;const card=document.createElement('aside');card.style.cssText='max-width:1100px;margin:14px auto;padding:14px 18px;border:1px solid #6550a8;border-radius:14px;background:#171326;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';const label=document.createElement('span');label.textContent='Sponsored · বিজ্ঞাপন';const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer sponsored';a.textContent='বিজ্ঞাপন দেখুন ↗';a.style.cssText='padding:10px 16px;border-radius:10px;background:#8b7bff;color:#090914;text-decoration:none;font-weight:800';card.append(label,a);target.append(card);}
+  renderSponsored('smartlinkHeroAd','hero');renderSponsored('smartlinkCategoryAd','category');renderSponsored('smartlinkLiveAd','live');renderSponsored('smartlinkFooterAd','footer');window.rajpiayAdSettings={videoUrl:m.adsterra_video_enabled==='true'?(m.adsterra_video_url||''):''};
   const host=$('socialLinks');host.replaceChildren();
   for(const [key,label] of [['telegram_url','Telegram'],['whatsapp_url','WhatsApp']]){
    const value=(m[key]||'').trim();if(!isSafeHttpsUrl(value)||value.length>2048)continue;
@@ -203,7 +199,7 @@ async function renderVideos(){
   const badges=[v.quality||'',v.release_year||'',v.content_type==='series'?'Series':v.content_type==='live_tv'?'Live TV':'Movie',v.is_adult?'18+':'',v.is_featured?'Featured':'',v.is_trending?'Trending':''].filter(Boolean).map(x=>'<span class="hint">'+esc(x)+'</span>').join(' ');
   return '<article class="card" data-watch="'+v.id+'">'+(img?'<img class="poster" src="'+esc(img)+'" alt="'+esc(v.title)+'" loading="lazy">':'<div class="poster-fallback">▶</div>')+'<div class="card-info"><h3>'+esc(v.title)+'</h3><div class="meta">'+badges+'</div><div class="meta"><span>◉ '+(Number(v.views)||0).toLocaleString()+' views</span><span>♥ '+(Number(v.likes)||0).toLocaleString()+'</span></div></div></article>';
  }));
- $('videoList').innerHTML=cards.join('')||'<div class="empty">এখনও কোনো প্রকাশিত ভিডিও নেই।</div>';
+ $('videoList').innerHTML=cards.join('')||'<div class="empty">এখনও কোনো প্রকাশিত ভিডিও নেই।</div>';const videoAdUrl=window.rajpiayAdSettings?.videoUrl||'';if(videoAdUrl&&cards.length>4){const ad=document.createElement('aside');ad.style.cssText='grid-column:1/-1;padding:14px;border:1px solid #6550a8;border-radius:14px;background:#171326;color:#fff';const a=document.createElement('a');a.href=videoAdUrl;a.target='_blank';a.rel='noopener noreferrer sponsored';a.textContent='Sponsored · বিজ্ঞাপন দেখুন ↗';ad.append(a);$('videoList').insertBefore(ad,$('videoList').children[4]||null);}
  $('videoList').querySelectorAll('[data-watch]').forEach(card=>card.onclick=()=>openVideo(card.dataset.watch));
 }
 async function loadLive(){
