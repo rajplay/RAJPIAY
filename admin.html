@@ -495,9 +495,9 @@ $('adSettingsForm').addEventListener('submit',async e=>{
  if(link&&!isSafeHttpsUrl(link)){note('Banner Link অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
  if($('bannerAdEnabled').checked&&!image){note('Image Banner চালু করতে Image URL দিন।',true);return;}
  const adTag=$('adsterraBannerCode').value.trim();
- const adKey=(adTag.match(/['\"]key['\"]\\s*:\\s*['\"]([a-f0-9]{32})['\"]/i)||[])[1];
- const adSrc=(adTag.match(/src=['\"](https:\\/\\/bancadeltempoidea\\.org\\/22\\/[a-f0-9]{32})['\"]/i)||[])[1];
- if($('adsterraBannerEnabled').checked&&(!adKey||!adSrc||!adSrc.endsWith('/'+adKey)||!adTag.includes(\"'format' : 'iframe'\"))){note('সঠিক Adsterra 300×250 Banner Code দিন।',true);return;}
+ const adKey=(adTag.match(/['"]key['"]\s*:\s*['"]([a-f0-9]{32})['"]/i)||[])[1];
+ const adSrc=(adTag.match(/https:\/\/bancadeltempoidea\.org\/22\/[a-f0-9]{32}/i)||[])[0];
+ if($('adsterraBannerEnabled').checked&&(!adKey||!adSrc||!adSrc.endsWith('/'+adKey)||!adTag.includes("'format' : 'iframe'"))){note('সঠিক Adsterra 300×250 Banner Code দিন।',true);return;}
  const invalidPlacement=placements.find(p=>(p.url&&!isSafeHttpsUrl(p.url))||(p.enabled&&!p.url));if(invalidPlacement){note(invalidPlacement.label+' placement-এর জন্য বৈধ HTTPS URL দিন অথবা সুইচ বন্ধ করুন।',true);return;}
  const values=[
   {setting_name:'guest_ads_enabled',setting_value:$('guestAdsEnabled').checked?'true':'false'},
