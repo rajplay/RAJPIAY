@@ -121,6 +121,10 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <label>Banner Image URL (HTTPS)</label><input id="bannerAdImage" type="url" placeholder="https://.../banner.jpg">
 <label>Banner Click Link (HTTPS)</label><input id="bannerAdLink" type="url" placeholder="https://advertiser.example">
 <p class="small">শুধু অনুমোদিত বিজ্ঞাপন এবং নিরাপদ HTTPS লিংক ব্যবহার করুন। Banner Public Website-এর Hero অংশের নিচে দেখা যাবে।</p>
+<hr style="border-color:#26364c;margin:20px 0"><h3>Adsterra Smartlink</h3>
+<label><input id="smartlinkEnabled" type="checkbox" style="width:auto"> Smartlink বিজ্ঞাপন চালু</label>
+<label>Adsterra Smartlink URL (HTTPS)</label><input id="smartlinkUrl" type="url" placeholder="https://...">
+<p class="small">এটি Public Website-এ Sponsored লিংক হিসেবে দেখাবে। এটি Adsterra script code নয়; Smartlink কাজ করবে কি না তা Adsterra account থেকে নিশ্চিত করুন।
 <label>Ad Network Code (ঐচ্ছিক; শুধু সংরক্ষিত থাকবে, Public Page-এ execute হবে না)</label><textarea id="guestAdCode" placeholder="প্রয়োজনে অনুমোদিত ad code সংরক্ষণ করুন"></textarea>
 <button type="submit">Ad Settings সংরক্ষণ করুন</button>
 </form>
@@ -459,7 +463,7 @@ function editLive(id){
 }
 
 async function loadAdSettings(){
- const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link'];
+ const names=['guest_ads_enabled','guest_ad_interval_minutes','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url'];
  const form=$('adSettingsForm');form.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
  try{
   const [{data,error},{data:privateData,error:privateError}]=await Promise.all([
@@ -469,13 +473,13 @@ async function loadAdSettings(){
   if(error)throw error;if(privateError)throw privateError;
   const map=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
   $('guestAdsEnabled').checked=(map.guest_ads_enabled??'true')==='true';$('guestAdInterval').value=map.guest_ad_interval_minutes||'5';$('guestAdCode').value=privateData?.setting_value||'';
-  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';
+  $('bannerAdEnabled').checked=map.banner_ad_enabled==='true';$('bannerAdImage').value=map.banner_ad_image||'';$('bannerAdLink').value=map.banner_ad_link||'';$('smartlinkEnabled').checked=map.adsterra_smartlink_enabled==='true';$('smartlinkUrl').value=map.adsterra_smartlink_url||'';
   $('adSettingsStatus').textContent='বর্তমান Guest Ads ও Banner Ad সেটিংস লোড হয়েছে।';
  }catch(err){$('adSettingsStatus').textContent='Ad settings লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা');}
  finally{form.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);}
 }
 $('adSettingsForm').addEventListener('submit',async e=>{
- e.preventDefault();const interval=Number($('guestAdInterval').value),image=$('bannerAdImage').value.trim(),link=$('bannerAdLink').value.trim();
+ e.preventDefault();const interval=Number($('guestAdInterval').value),image=$('bannerAdImage').value.trim(),link=$('bannerAdLink').value.trim(),smartlink=$('smartlinkUrl').value.trim();
  if(!Number.isInteger(interval)||interval<1||interval>1440){note('বিজ্ঞাপনের বিরতি ১ থেকে ১৪৪০ মিনিটের মধ্যে দিন।',true);return;}
  if(image&&!isSafeHttpsUrl(image)){note('Banner Image URL অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
  if(link&&!isSafeHttpsUrl(link)){note('Banner Link অবশ্যই বৈধ HTTPS হতে হবে।',true);return;}
@@ -485,7 +489,9 @@ $('adSettingsForm').addEventListener('submit',async e=>{
   {setting_name:'guest_ad_interval_minutes',setting_value:String(interval)},
   {setting_name:'banner_ad_enabled',setting_value:$('bannerAdEnabled').checked?'true':'false'},
   {setting_name:'banner_ad_image',setting_value:image},
-  {setting_name:'banner_ad_link',setting_value:link}
+  {setting_name:'banner_ad_link',setting_value:link},
+  {setting_name:'adsterra_smartlink_enabled',setting_value:$('smartlinkEnabled').checked?'true':'false'},
+  {setting_name:'adsterra_smartlink_url',setting_value:smartlink}
  ];
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
  button.disabled=true;const original=button.textContent;button.textContent='সংরক্ষণ হচ্ছে…';
