@@ -251,7 +251,7 @@ $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
 $('menuToggle').addEventListener('click',()=>{const open=$('quickMenu').classList.toggle('hidden')===false;$('menuToggle').setAttribute('aria-expanded',String(open));});
 $('themeQuickBtn').addEventListener('click',()=>{document.body.classList.toggle('light-mode');$('themeQuickBtn').textContent=document.body.classList.contains('light-mode')?'☾　লাইট মোড':'⚡　ডার্ক মোড';});
 $('adminQuickBtn').addEventListener('click',()=>{$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');$('sidebar').classList.add('open');$('drawerBackdrop').classList.add('show');});
-$('logoutQuickBtn').addEventListener('click',()=>{if(user)$('logout').click();else note('আগে অ্যাডমিন হিসেবে লগইন করুন।',true);$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');});
+$('logoutQuickBtn').addEventListener('click',()=>{if(currentUser){$('logout').click();}else{showLoggedOut('আপনি ইতিমধ্যে লগআউট অবস্থায় আছেন।');} $('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');});
 $('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');$('menuToggle').setAttribute('aria-expanded','false');});
 document.addEventListener('click',e=>{if(!$('quickMenu').contains(e.target)&&!$('menuToggle').contains(e.target)){$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');}});
 async function loadAll(){await Promise.all([loadDashboard(),loadVideos(),loadAdSettings()]);await loadCategories();await loadLive();}
