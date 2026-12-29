@@ -81,7 +81,7 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <div id="notice" class="hidden" role="status"></div>
 <div id="socialLinks" style="position:fixed;right:14px;bottom:16px;z-index:15;display:grid;gap:8px"></div>
 <section class="hero" aria-label="অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন"><div class="hero-marquee"><div class="hero-track"><span>অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন</span><span aria-hidden="true">অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন</span></div></div></section>
-<div id="bannerAd" aria-label="Advertisement"></div>
+<div id="bannerAd" aria-label="Advertisement"></div><div id="smartlinkAd" aria-label="Sponsored advertisement"></div>
 <section><div class="section-head"><h2>ভিডিও ক্যাটাগরি</h2></div><div class="chips" id="categories"><span class="hint">লোড হচ্ছে…</span></div></section>
 <section id="liveSection"><div class="section-head"><h2>🔥 সরাসরি লাইভ দেখুন 🔥</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
 <section id="videoSection"><div class="section-head"><h2>জনপ্রিয় ভিডিও</h2><span class="hint" id="resultCount"></span></div><div class="cards" id="videoList"><div class="loading">ভিডিও লোড হচ্ছে…</div></div></section>
@@ -131,7 +131,7 @@ $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
 updateMenuState();
 async function loadSiteSettings(){
- const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link'];
+ const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url'];
  try{
   const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',keys);
   if(error)throw error;
@@ -146,6 +146,14 @@ async function loadSiteSettings(){
    holder.style.cssText='display:block;max-width:1100px;margin:18px auto;padding:0 16px;text-decoration:none';
    const img=document.createElement('img');img.src=image;img.alt='Sponsored banner';img.loading='lazy';img.style.cssText='display:block;width:100%;max-height:220px;object-fit:cover;border-radius:16px;border:1px solid #26364c';
    holder.appendChild(img);banner.appendChild(holder);
+  }
+  const smartHost=document.getElementById('smartlinkAd');smartHost.replaceChildren();
+  const smartUrl=(m.adsterra_smartlink_url||'').trim();
+  if(m.adsterra_smartlink_enabled==='true'&&isSafeHttpsUrl(smartUrl)){
+   const card=document.createElement('aside');card.style.cssText='max-width:1100px;margin:14px auto;padding:14px 18px;border:1px solid #6550a8;border-radius:14px;background:#171326;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';
+   const label=document.createElement('span');label.textContent='Sponsored · বিজ্ঞাপন';label.style.cssText='font-weight:800';
+   const a=document.createElement('a');a.href=smartUrl;a.target='_blank';a.rel='noopener noreferrer sponsored';a.textContent='বিজ্ঞাপন দেখুন ↗';a.style.cssText='display:inline-block;padding:10px 16px;border-radius:10px;background:linear-gradient(110deg,#00d8b5,#8b7bff);color:#061018;text-decoration:none;font-weight:850';
+   card.append(label,a);smartHost.appendChild(card);
   }
   const host=$('socialLinks');host.replaceChildren();
   for(const [key,label] of [['telegram_url','Telegram'],['whatsapp_url','WhatsApp']]){
