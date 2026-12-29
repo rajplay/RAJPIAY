@@ -87,7 +87,7 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <section id="liveSection"><div class="section-head"><h2>🔥 সরাসরি লাইভ দেখুন 🔥</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
 <div id="smartlinkLiveAd" aria-label="Sponsored advertisement"></div>
 <section id="videoSection"><div class="section-head"><h2>জনপ্রিয় ভিডিও</h2><span class="hint" id="resultCount"></span></div><div class="cards" id="videoList"><div class="loading">ভিডিও লোড হচ্ছে…</div></div></section>
-</main><footer>© <span id="year"></span> RAJPIAY · Enjoy responsibly</footer>
+<div id="smartlinkFooterAd" aria-label="Sponsored advertisement"></div></main><footer>© <span id="year"></span> RAJPIAY · Enjoy responsibly</footer>
 <div class="modal" id="watchModal"><div class="dialog"><button class="close" data-close="watchModal">✕</button><div id="watchContent"></div></div></div>
 <div class="modal" id="authModal"><div class="dialog" style="max-width:430px"><button class="close" data-close="authModal">✕</button><h2 id="authTitle">Login / Signup</h2><p class="hint">অ্যাকাউন্ট থাকলে লগইন করুন, না থাকলে নতুন অ্যাকাউন্ট খুলুন।</p><form id="authForm" class="auth-fields"><input id="authEmail" type="email" placeholder="Email address" required><input id="authPassword" type="password" placeholder="Password (Signup: কমপক্ষে ১২ অক্ষর)" required><button id="authSubmit" type="submit">Login</button></form><p class="hint" id="authSwitch">নতুন অ্যাকাউন্ট? <a href="#" id="switchMode">Signup করুন</a></p><p class="hint" id="authMessage" role="status"></p></div></div>
 <script>
@@ -133,7 +133,7 @@ $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
 updateMenuState();
 async function loadSiteSettings(){
- const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_smartlink_enabled','adsterra_smartlink_url','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
+ const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
  try{
   const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',keys);
   if(error)throw error;
