@@ -23,7 +23,7 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 </style>
 </head>
 <body>
-<header><div class="top"><a class="brand" href="./">RAJPIAY</a><button class="alt menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="search"><input id="search" type="search" placeholder="সিনেমা বা ভিডিও খুঁজুন… / Search videos"></div><button class="alt" id="themeBtn" type="button">☼</button><button id="authBtn" type="button">Login / Signup</button><nav id="quickMenu" class="quick-menu hidden" aria-label="Quick navigation"><button type="button" id="menuThemeBtn" class="alt">☼ Dark Mode</button><button type="button" id="menuAuthBtn" class="alt">♙ Login / Signup</button></nav></div></header>
+<header><div class="top"><a class="brand" href="./">RAJPIAY</a><button class="alt menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="search"><input id="search" type="search" placeholder="সিনেমা বা ভিডিও খুঁজুন… / Search videos"></div><button class="alt" id="themeBtn" type="button">☼</button><button id="authBtn" type="button">Login / Signup</button><nav id="quickMenu" class="quick-menu hidden" aria-label="Quick navigation"><button type="button" id="menuThemeBtn" class="alt">☼ Dark Mode</button><a href="./admin.html" id="menuAdminBtn">♟ Admin Panel</a><button type="button" id="menuAuthBtn" class="alt">♙ Login / Signup</button><button type="button" id="menuLogoutBtn" class="alt hidden">↪ Logout</button></nav></div></header>
 <main>
 <div id="notice" class="hidden" role="status"></div>
 <div id="socialLinks" style="position:fixed;right:14px;bottom:16px;z-index:15;display:grid;gap:8px"></div>
@@ -73,8 +73,10 @@ function showModal(id){$(id).classList.add('show');}
 function hideModal(id){$(id).classList.remove('show');if(id==='watchModal'&&currentHls){currentHls.destroy();currentHls=null;}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hideModal(m.id)}));
-$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('rajpiay-theme',document.body.classList.contains('light')?'light':'dark');};
+function updateMenuState(){const light=document.body.classList.contains('light');$('menuThemeBtn').textContent=light?'☾ Light Mode':'☼ Dark Mode';$('menuAuthBtn').classList.toggle('hidden',!!user);$('menuLogoutBtn').classList.toggle('hidden',!user);$('menuAuthBtn').textContent='♙ Login / Signup';}
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('rajpiay-theme',document.body.classList.contains('light')?'light':'dark');updateMenuState();};
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
+updateMenuState();
 async function loadSiteSettings(){
  const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link'];
  try{
@@ -308,6 +310,7 @@ async function refreshUser(){
   if(error)throw error;
   user=data?.user||null;
   $('authBtn').textContent=user?'My Account / Logout':'Login / Signup';
+  updateMenuState();
  }catch(err){
   console.warn('Account status could not be refreshed:',err?.message||err);
   $('authBtn').textContent='Login / Signup';
@@ -319,12 +322,13 @@ $('quickMenu').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
 function closeQuickMenu(){$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');}
 $('menuThemeBtn').onclick=()=>{closeQuickMenu();$('themeBtn').click();};
 $('menuAuthBtn').onclick=()=>{closeQuickMenu();$('authBtn').click();};
+$('menuLogoutBtn').onclick=()=>{closeQuickMenu();$('authBtn').click();};
 $('authBtn').onclick=async()=>{
  if(user){
   const button=$('authBtn');if(button.disabled)return;button.disabled=true;
   try{
    const {error}=await db.auth.signOut();if(error)throw error;
-   user=null;$('authBtn').textContent='Login / Signup';say('লগআউট হয়েছে।');
+   user=null;$('authBtn').textContent='Login / Signup';updateMenuState();say('লগআউট হয়েছে।');
   }catch(err){say('লগআউট করা যায়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।'));}
   finally{button.disabled=false;}
   return;
@@ -342,7 +346,7 @@ $('authForm').onsubmit=async e=>{
   const result=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
   if(result.error)throw result.error;
   if(signup&&!result.data.session){$('authMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে লগইন করুন।';return;}
-  user=result.data.user||null;hideModal('authModal');say(signup?'অ্যাকাউন্ট তৈরি হয়েছে।':'সফলভাবে লগইন হয়েছে।');$('authBtn').textContent='My Account / Logout';
+  user=result.data.user||null;hideModal('authModal');say(signup?'অ্যাকাউন্ট তৈরি হয়েছে।':'সফলভাবে লগইন হয়েছে।');$('authBtn').textContent='My Account / Logout';updateMenuState();
  }catch(err){
   $('authMessage').textContent=err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।';
  }finally{
