@@ -64,9 +64,15 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 }
 @media(max-width:380px){.top{gap:8px;padding-left:10px;padding-right:10px}.brand{font-size:19px;gap:8px}.brand:before{width:50px;height:50px;min-width:50px}.search-toggle,.menu-toggle{width:46px;height:46px;min-width:46px!important;min-height:46px!important}}
 
-.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:92px;padding:15px 20px;text-align:center;font-size:clamp(18px,3.1vw,27px);line-height:1.35}
-.hero-main{font-weight:900}.hero-sub{font-weight:950;color:#111;font-size:1.12em}
-@media(max-width:700px){.hero{min-height:82px;padding:12px 14px;font-size:clamp(17px,4.4vw,23px)}}
+
+.hero{display:block;min-height:0;padding:13px 0;overflow:hidden;white-space:nowrap;text-align:left}
+.hero-marquee{width:100%;overflow:hidden}
+.hero-track{display:flex;width:max-content;align-items:center;animation:rajpiayHeroScroll 14s linear infinite;will-change:transform}
+.hero-track span{display:block;flex:0 0 auto;padding:0 35px;color:#111;font-size:clamp(17px,2.7vw,24px);font-weight:950;line-height:1.35}
+@keyframes rajpiayHeroScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:700px){.hero{padding:11px 0}.hero-track span{font-size:clamp(16px,4.2vw,21px);padding:0 28px}}
+@media(prefers-reduced-motion:reduce){.hero-track{animation:none}}
+
 </style>
 </head>
 <body>
@@ -74,7 +80,7 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <main>
 <div id="notice" class="hidden" role="status"></div>
 <div id="socialLinks" style="position:fixed;right:14px;bottom:16px;z-index:15;display:grid;gap:8px"></div>
-<section class="hero"><span class="hero-main">অ্যাড-ফ্রি ভিডিও উপভোগ করতে</span><span class="hero-sub">সাইন আপ করুন</span></section>
+<section class="hero" aria-label="অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন"><div class="hero-marquee"><div class="hero-track"><span>অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন</span><span aria-hidden="true">অ্যাড-ফ্রি ভিডিও উপভোগ করতে সাইন আপ করুন</span></div></div></section>
 <div id="bannerAd" aria-label="Advertisement"></div>
 <section><div class="section-head"><h2>ভিডিও ক্যাটাগরি</h2></div><div class="chips" id="categories"><span class="hint">লোড হচ্ছে…</span></div></section>
 <section id="liveSection"><div class="section-head"><h2>🔥 সরাসরি লাইভ দেখুন 🔥</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
