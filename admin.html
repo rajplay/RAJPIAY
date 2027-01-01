@@ -501,11 +501,31 @@ $('quickVideoFileBox').addEventListener('click',()=>{
  $('uploadMethodPicker').scrollIntoView({behavior:'smooth',block:'center'});
 });
 $('quickVideoFile').addEventListener('change',()=>{
- const file=$('quickVideoFile').files?.[0];
- if(!file){$('quickVideoFileText').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';$('quickVideoFileHint').textContent='MP4 / WebM · সর্বোচ্চ ৫০ MB';$('videoFilePreview').classList.add('hidden');return;}
+ const picker=$('quickVideoFile'),file=picker.files?.[0],preview=$('videoFilePreview');
+ if(!file){
+  $('quickVideoFileText').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';
+  $('quickVideoFileHint').textContent='MP4 / WebM · সর্বোচ্চ ৫০ MB';
+  preview.classList.add('hidden');preview.textContent='';
+  return;
+ }
+ if(!['video/mp4','video/webm'].includes(file.type)){
+  picker.value='';$('quickVideoFileText').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';
+  $('quickVideoFileHint').textContent='শুধু MP4 অথবা WebM ফাইল দিন';
+  note('শুধু MP4 অথবা WebM ভিডিও ফাইল Upload করা যাবে।',true);return;
+ }
+ if(file.size>50*1024*1024){
+  picker.value='';$('quickVideoFileText').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';
+  $('quickVideoFileHint').textContent='ফাইল ৫০ MB-এর মধ্যে হতে হবে';
+  note('ভিডিও ফাইল ৫০ MB-এর বেশি। ছোট ফাইল নির্বাচন করুন।',true);return;
+ }
+ // Selecting a file in the visible quick-upload box also selects Local Server.
+ document.querySelector('input[name="videoSource"][value="local"]').checked=true;
+ updateVideoSourceFields();
  $('quickVideoFileText').textContent=file.name;
  $('quickVideoFileHint').textContent=(file.size/1024/1024).toFixed(2)+' MB · নির্বাচিত';
  copyQuickFile('quickVideoFile','videofile');
+ preview.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';
+ preview.classList.remove('hidden');
 });
 $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
 
