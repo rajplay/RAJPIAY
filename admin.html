@@ -311,21 +311,37 @@ async function verifyAdmin() {
 }
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  e.stopPropagation();
   const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+  const emailInput=$('email'),passwordInput=$('password');
+  const submittedEmail=emailInput.value.trim(),submittedPassword=passwordInput.value;
   if(button.disabled)return;
-  clearNote();button.disabled=true;button.textContent='যাচাই হচ্ছে…';
+  clearNote();
+  if(!submittedEmail||!submittedPassword){
+    note('ইমেইল এবং পাসওয়ার্ড—দুটিই লিখুন।',true);
+    return;
+  }
+  button.disabled=true;button.textContent='যাচাই হচ্ছে…';
   try{
-    const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    const {data,error}=await db.auth.signInWithPassword({email:submittedEmail,password:submittedPassword});
     if(error)throw error;
+    if(!data?.user)throw new Error('লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
     const {data:allowed,error:checkError}=await db.rpc('is_admin');
     if(checkError)throw checkError;
     if(allowed!==true){
       await db.auth.signOut({scope:'local'});
-      note('এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।',true);return;
+      emailInput.value=submittedEmail;passwordInput.value=submittedPassword;
+      throw new Error('এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।');
     }
     showApp(data.user);
   }catch(err){
-    note('লগইন হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।'),true);
+    emailInput.value=submittedEmail;
+    passwordInput.value=submittedPassword;
+    const message='লগইন হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।');
+    note(message,true);
+    if(noteTimer){clearTimeout(noteTimer);noteTimer=null;}
+    $('notice').classList.remove('hidden');
+    emailInput.focus();
   }finally{
     button.disabled=false;button.textContent='লগইন করুন';
   }
