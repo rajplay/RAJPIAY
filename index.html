@@ -105,7 +105,7 @@ async function recordVisitor(){
 }
 recordVisitor();
 const $=id=>document.getElementById(id);
-let allVideos=[], selectedCategory='all', signup=false, user=null, currentHls=null;
+let allVideos=[], selectedCategory='all', signup=false, user=null, currentHls=null, videoAdTimer=null;
 $('year').textContent=new Date().getFullYear();
 function say(message){$('notice').textContent=message;$('notice').classList.remove('hidden');}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -199,7 +199,7 @@ async function loadVideos(){
  try{
   const rows=[];
   for(let offset=0;offset<1000000;offset+=1000){
-   const {data,error}=await db.from('videos').select('id,title,description,category_id,video_url,thumbnail_url,status,views,likes,created_at,release_year,quality,content_type,is_adult,is_safe,is_locked,is_featured,is_trending,server_1_url,server_2_url,backup_server_url,embed_url,hls_url,download_url').eq('status','published').order('created_at',{ascending:false}).range(offset,offset+999);
+   const {data,error}=await db.from('videos').select('id,title,description,category_id,video_url,thumbnail_url,status,views,likes,created_at,release_year,quality,content_type,is_adult,is_safe,is_locked,is_featured,is_trending,ad_count,ad_interval_enabled,ad_interval_minutes,ad_interval_seconds,private_duration_days,server_1_url,server_2_url,backup_server_url,embed_url,hls_url,download_url').eq('status','published').order('created_at',{ascending:false}).range(offset,offset+999);
    if(error)throw error;
    const page=Array.isArray(data)?data:[];
    rows.push(...page);
@@ -278,7 +278,9 @@ function renderPlayerSource(url){
   else $('playerHost').textContent='এই ব্রাউজারে HLS চালানো যাচ্ছে না। অন্য ব্রাউজার ব্যবহার করুন।';
  }
 }
-function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
+function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null,videoSettings=null){
+ if(videoAdTimer){clearInterval(videoAdTimer);videoAdTimer=null;}
+ if(videoAdTimer){clearInterval(videoAdTimer);videoAdTimer=null;}
  const safeDownloadUrl=isSafeHttpsUrl(downloadUrl)?downloadUrl:'';
  const available=(sources.length?sources:(url?[{label:'Main Server',url}]:[])).filter(s=>isSafeHttpsUrl(s.url));
  const controls=available.map((s,i)=>'<button type="button" class="alt" data-player-source="'+i+'">'+esc(s.label)+'</button>').join('');
@@ -287,6 +289,7 @@ function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
  if(available.length)renderPlayerSource(available[0].url);
  $('watchContent').querySelectorAll('[data-player-source]').forEach(b=>b.onclick=()=>renderPlayerSource(available[Number(b.dataset.playerSource)].url));
  showModal('watchModal');
+ startVideoAdSchedule(videoSettings);
  if(videoId){
   const shareButton=$('videoShareButton');
   shareButton.onclick=async()=>{
@@ -297,6 +300,17 @@ function openPlayer(title,url,desc,sources=[],videoId=null,downloadUrl=null){
   };
   loadVideoEngagement(videoId);
  }
+}
+function startVideoAdSchedule(settings){
+ const count=Math.max(0,Math.min(10,Number(settings?.ad_count)||0)),interval=(Number(settings?.ad_interval_minutes)||0)*60+(Number(settings?.ad_interval_seconds)||0),adUrl=window.rajpiayAdSettings?.videoUrl||'';
+ if(videoAdTimer){clearInterval(videoAdTimer);videoAdTimer=null;}
+ if(!settings?.ad_interval_enabled||count<1||interval<1||!isSafeHttpsUrl(adUrl))return;
+ let shown=0;const host=$('playerHost');if(!host)return;host.style.position='relative';
+ videoAdTimer=setInterval(()=>{if(!document.getElementById('watchModal')?.classList.contains('show')){clearInterval(videoAdTimer);videoAdTimer=null;return;}if(shown>=count){clearInterval(videoAdTimer);videoAdTimer=null;return;}shown++;
+ const media=host.querySelector('video');if(media)media.pause();
+ const overlay=document.createElement('div');overlay.id='videoAdInterstitial';overlay.style.cssText='position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(4,8,18,.97);color:#fff;text-align:center';
+ const card=document.createElement('div');card.style.cssText='max-width:420px;display:grid;gap:14px;justify-items:center';const heading=document.createElement('strong');heading.textContent='বিজ্ঞাপন · '+shown+'/'+count;const copy=document.createElement('p');copy.textContent='স্পনসর করা বিজ্ঞাপন দেখতে পারেন। ভিডিও চালু রাখতে নিচের Continue চাপুন।';const link=document.createElement('a');link.href=adUrl;link.target='_blank';link.rel='noopener noreferrer sponsored';link.textContent='বিজ্ঞাপন খুলুন ↗';link.style.cssText='padding:11px 16px;border-radius:10px;background:#8b7bff;color:#090914;text-decoration:none;font-weight:800';const next=document.createElement('button');next.type='button';next.textContent='ভিডিও চালিয়ে যান';next.onclick=()=>{overlay.remove();if(media)media.play().catch(()=>{});if(shown>=count&&videoAdTimer){clearInterval(videoAdTimer);videoAdTimer=null;}};card.append(heading,copy,link,next);overlay.append(card);host.append(overlay);
+ },interval*1000);
 }
 async function loadVideoEngagement(videoId){
  const likeButton=$('videoLikeButton'),commentsBox=$('videoComments'),commentForm=$('videoCommentForm');
@@ -371,13 +385,14 @@ async function openVideo(id){
    if(!window.confirm('এই ভিডিওটি ১৮+ কনটেন্ট। আপনি কি ১৮ বছর বা তার বেশি বয়সী?'))return;
    sessionStorage.setItem('rajpiay-age-confirmed','yes');
   }
+  if(v.is_locked&&Number(v.private_duration_days)>0&&v.created_at){const expiresAt=new Date(v.created_at).getTime()+Number(v.private_duration_days)*86400000;if(Number.isFinite(expiresAt)&&Date.now()>=expiresAt){say('এই Private ভিডিওটির নির্ধারিত মেয়াদ শেষ হয়েছে।');return;}}
   if(v.is_locked&&!user){say('এই ভিডিওটি দেখতে Login করতে হবে।');$('authBtn').click();return;}
   await recordVideoView(v.id);
   const raw=[['Main Server',v.video_url],['Server 1',v.server_1_url],['Server 2',v.server_2_url],['Backup Server',v.backup_server_url],['Embed Player',v.embed_url],['HLS Stream',v.hls_url]].filter(x=>x[1]);
   const sources=[];
   for(const [label,value] of raw){const url=await assetUrl(value,'videos');if(url&&!sources.some(s=>s.url===url))sources.push({label,url});}
   const downloadUrl=v.download_url?await assetUrl(v.download_url,'videos'):'';
-  openPlayer(v.title,sources[0]?.url||'',v.description,sources,v.id,downloadUrl);
+  openPlayer(v.title,sources[0]?.url||'',v.description,sources,v.id,downloadUrl,v);
  }catch(err){
   console.warn('Video could not be opened:',err?.message||err);
   say('ভিডিও চালু করা যায়নি। ইন্টারনেট বা ভিডিও সার্ভার পরীক্ষা করে আবার চেষ্টা করুন।');
