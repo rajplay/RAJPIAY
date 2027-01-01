@@ -292,7 +292,7 @@ const SUPABASE_KEY = 'sb_publishable_hbAuGY4hqD3zWy0SEhBZSg_kMXOEfeU';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     persistSession: true,
-    storage: window.sessionStorage,
+    storage: window.localStorage,
     autoRefreshToken: true,
     detectSessionInUrl: false
   }
