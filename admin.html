@@ -43,7 +43,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <button data-tab="videos"><span class="nav-icon">▣</span>ভিডিও Manage</button>
 <button data-tab="comments"><span class="nav-icon">✉</span>Opinions / মন্তব্য</button>
 <button data-tab="live"><span class="nav-icon">◉</span>Live Management</button>
-<button data-tab="live"><span class="nav-icon">☷</span>Live Control</button>
+<button data-tab="live-control"><span class="nav-icon">☷</span>Live Control</button>
 <button data-tab="categories"><span class="nav-icon">▤</span>Category</button>
 <button data-tab="ads"><span class="nav-icon">Ad</span>Ad Control</button>
 <button data-tab="users"><span class="nav-icon">♙</span>User List</button>
@@ -250,6 +250,7 @@ db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT') showLoggedOut();
 });
 function activateTab(tab){
+  if(tab==='live-control') tab='live';
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==tab));
   const titles={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',categories:'Category Manage',live:'Live Management',ads:'Ad Control',users:'User Management',reports:'Reports & Statistics',settings:'Site Settings',account:'Admin Account',comments:'Comments Moderation'};
