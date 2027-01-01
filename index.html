@@ -150,7 +150,7 @@ async function loadSiteSettings(){
   document.body.style.fontSize=font+'px';
   let custom=document.getElementById('adminCustomDesign');
   if(!custom){custom=document.createElement('style');custom.id='adminCustomDesign';document.head.appendChild(custom);}
-  custom.textContent=typeof m.design_css==='string'?m.design_css.slice(0,12000):'';
+  custom.textContent='.card{background:var(--panel,#111319)!important;border-radius:'+radius+'px!important;color:var(--text,#f5f5f7)!important}.live-card{border-color:var(--pink,#ff0750)!important}.live-card button{background:var(--pink,#ff0750)!important}'+(typeof m.design_css==='string'?m.design_css.slice(0,12000):'');
   if(m.site_title){document.title=m.site_title+' — Watch & Enjoy';document.querySelector('.brand').textContent=m.site_title;}
   const notice=(m.welcome_notice||'').trim();if(notice){$('notice').textContent=notice;$('notice').classList.remove('hidden');}
   const banner=document.getElementById('bannerAd');banner.replaceChildren();
