@@ -39,7 +39,7 @@ main{max-width:1200px;margin:auto;padding:18px 18px 65px}
 .poster-fallback{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(140deg,#25244c,#163d43);font-size:34px;color:var(--cyan)}
 .card-info{padding:12px}.card h3{font-size:15px;margin:0 0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
 .empty,.loading{padding:24px;text-align:center;color:var(--muted);background:#111116;border:1px dashed #35353c;border-radius:14px;grid-column:1/-1}
-footer{border-top:1px solid #28282e;padding:25px;text-align:center;color:var(--muted);font-size:13px}
+footer{border-top:1px solid #28282e;padding:25px;text-align:center;color:var(--muted);font-size:13px}.developer-link{display:inline-block;margin-top:12px;padding:10px 18px;border:1px solid #3b506b;border-radius:999px;background:linear-gradient(135deg,#17253a,#101725);color:#d9f5ff;font-weight:800;cursor:pointer}.developer-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid #755a2b;border-radius:14px;background:linear-gradient(135deg,#241d12,#111827);color:#f8d58c;font-weight:850;text-align:left}.developer-option small{display:block;margin-top:5px;color:#b9c2d0;font-weight:500}.adult-list{display:grid;gap:10px;margin-top:14px}.adult-video-item{width:100%;padding:13px;border:1px solid #394967;border-radius:12px;background:#171d2a;color:#f3f6fb;text-align:left}.age-confirm-button{touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(90deg,#087b54 var(--hold-progress,0%),#16845c var(--hold-progress,0%))}
 .modal{position:fixed;inset:0;z-index:30;background:#02040bdc;display:none;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.dialog{width:min(760px,100%);max-height:92vh;overflow:auto;background:#111319;border:1px solid #394967;border-radius:17px;padding:18px;position:relative}.close{float:right;background:#26334a;color:white}.player{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin:12px 0}.player iframe,.player video{width:100%;height:100%;border:0;border-radius:12px}
 .age-dialog{width:min(440px,100%);text-align:center;padding:28px 22px;border-color:#b78a37;background:linear-gradient(160deg,#171b27,#0b101c)}
 .age-lock-icon{width:66px;height:66px;margin:2px auto 16px;border-radius:50%;display:grid;place-items:center;background:#332713;color:#f0bd55;font-size:32px}
@@ -93,9 +93,9 @@ body.light{color-scheme:light;--bg:#f3f5fb;--panel:#fff;--text:#111827;--muted:#
 <section id="liveSection"><div class="section-head"><h2>🔥 সরাসরি লাইভ দেখুন 🔥</h2></div><div class="cards" id="liveList"><div class="loading">লাইভ চ্যানেল লোড হচ্ছে…</div></div></section>
 <div id="smartlinkLiveAd" aria-label="Sponsored advertisement"></div>
 <section id="videoSection"><div class="section-head"><h2>জনপ্রিয় ভিডিও</h2><span class="hint" id="resultCount"></span></div><div class="cards" id="videoList"><div class="loading">ভিডিও লোড হচ্ছে…</div></div></section>
-<div id="smartlinkFooterAd" aria-label="Sponsored advertisement"></div></main><footer>© <span id="year"></span> RAJPIAY · Enjoy responsibly</footer>
+<div id="smartlinkFooterAd" aria-label="Sponsored advertisement"></div></main><footer>© <span id="year"></span> RAJPIAY · Enjoy responsibly<br><button type="button" class="developer-link" id="developerInfoLink">Developer Info</button></footer>
 <div class="modal" id="watchModal"><div class="dialog"><button class="close" data-close="watchModal">✕</button><div id="watchContent"></div></div></div>
-<div class="modal" id="ageConfirmModal" role="dialog" aria-modal="true" aria-labelledby="ageConfirmTitle" aria-describedby="ageConfirmText"><div class="dialog age-dialog"><div class="age-lock-icon" aria-hidden="true">🔒</div><h2 id="ageConfirmTitle">১৮+ বয়স যাচাই</h2><p id="ageConfirmText">এই ভিডিওটি শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। ভিডিওটি দেখতে হলে নিশ্চিত করুন যে আপনার বয়স ১৮ বছর বা তার বেশি।</p><button type="button" class="age-confirm-button" id="confirmAdultAge">আমার বয়স ১৮ বছর বা তার বেশি</button><button type="button" class="age-cancel-button" id="cancelAdultAge">না, ফিরে যান</button></div></div>
+<div class="modal" id="developerInfoModal" role="dialog" aria-modal="true" aria-labelledby="developerInfoTitle"><div class="dialog age-dialog"><button class="close" data-close="developerInfoModal">✕</button><div class="age-lock-icon">ⓘ</div><h2 id="developerInfoTitle">Developer Info</h2><p>বিশেষ কনটেন্ট দেখতে নিচের লক করা অপশনটি নির্বাচন করুন।</p><button type="button" class="developer-option" id="developerAdultOption"><span>🔒 ১৮+ Video<small>শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য</small></span><span>লকড</span></button></div></div><div class="modal" id="adultVideosModal" role="dialog" aria-modal="true" aria-labelledby="adultVideosTitle"><div class="dialog"><button class="close" data-close="adultVideosModal">✕</button><h2 id="adultVideosTitle">১৮+ ভিডিও</h2><p class="hint">শুধু প্রাপ্তবয়স্কদের জন্য।</p><div class="adult-list" id="adultVideoList"></div></div></div><div class="modal" id="ageConfirmModal" role="dialog" aria-modal="true" aria-labelledby="ageConfirmTitle" aria-describedby="ageConfirmText"><div class="dialog age-dialog"><div class="age-lock-icon">🔒</div><h2 id="ageConfirmTitle">১৮+ বয়স যাচাই</h2><p id="ageConfirmText">আপনি কি নিশ্চিত যে আপনার বয়স ১৮ বছর বা তার বেশি?</p><button type="button" class="age-confirm-button" id="confirmAdultAge">১৮+ নিশ্চিত করতে ট্যাপ করে ধরে রাখুন</button><button type="button" class="age-cancel-button" id="cancelAdultAge">না, ফিরে যান</button></div></div>
 <div class="modal" id="authModal"><div class="dialog" style="max-width:430px"><button class="close" data-close="authModal">✕</button><h2 id="authTitle">Login / Signup</h2><p class="hint">অ্যাকাউন্ট থাকলে লগইন করুন, না থাকলে নতুন অ্যাকাউন্ট খুলুন।</p><form id="authForm" class="auth-fields"><input id="authEmail" type="email" placeholder="Email address" required><input id="authPassword" type="password" placeholder="Password (Signup: কমপক্ষে ১২ অক্ষর)" required><button id="authSubmit" type="submit">Login</button></form><p class="hint" id="authSwitch">নতুন অ্যাকাউন্ট? <a href="#" id="switchMode">Signup করুন</a></p><p class="hint" id="authMessage" role="status"></p></div></div>
 <script>
 (()=> {
@@ -386,20 +386,35 @@ async function recordVideoView(videoId){
  }catch(_){}
 }
 let ageConfirmResolver=null;
+let ageHoldTimer=null,ageHoldStarted=0,ageHoldFrame=null;
+function resetAdultHold(){if(ageHoldTimer){clearTimeout(ageHoldTimer);ageHoldTimer=null;}if(ageHoldFrame){cancelAnimationFrame(ageHoldFrame);ageHoldFrame=null;}ageHoldStarted=0;const button=$("confirmAdultAge");button.style.setProperty("--hold-progress","0%");button.textContent="১৮+ নিশ্চিত করতে ট্যাপ করে ধরে রাখুন";}
+function startAdultHold(){if(ageHoldTimer||!$("ageConfirmModal").classList.contains("show"))return;const button=$("confirmAdultAge");ageHoldStarted=performance.now();button.textContent="ধরে রাখুন…";const duration=1600;const tick=()=>{const progress=Math.min(100,((performance.now()-ageHoldStarted)/duration)*100);button.style.setProperty("--hold-progress",progress+"%");if(progress<100)ageHoldFrame=requestAnimationFrame(tick);};ageHoldFrame=requestAnimationFrame(tick);ageHoldTimer=setTimeout(()=>{ageHoldTimer=null;if(ageHoldFrame){cancelAnimationFrame(ageHoldFrame);ageHoldFrame=null;}button.style.setProperty("--hold-progress","100%");finishAdultAgeConfirmation(true);},duration);}
 function requestAdultAgeConfirmation(){
  return new Promise(resolve=>{
   ageConfirmResolver=resolve;
-  $('ageConfirmModal').classList.add('show');
-  $('confirmAdultAge').focus();
+  $("ageConfirmModal").classList.add("show");
+  $("confirmAdultAge").focus();
  });
 }
 function finishAdultAgeConfirmation(accepted){
- $('ageConfirmModal').classList.remove('show');
+ resetAdultHold();
+ $("ageConfirmModal").classList.remove("show");
  if(ageConfirmResolver){const resolve=ageConfirmResolver;ageConfirmResolver=null;resolve(accepted);}
 }
-$('confirmAdultAge').addEventListener('click',()=>finishAdultAgeConfirmation(true));
-$('cancelAdultAge').addEventListener('click',()=>finishAdultAgeConfirmation(false));
+const adultHoldButton=$("confirmAdultAge");
+adultHoldButton.addEventListener("pointerdown",e=>{e.preventDefault();if(adultHoldButton.setPointerCapture)adultHoldButton.setPointerCapture(e.pointerId);startAdultHold();});
+["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(name=>adultHoldButton.addEventListener(name,()=>{if(ageHoldTimer)resetAdultHold();}));
+adultHoldButton.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();startAdultHold();}});
+adultHoldButton.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(ageHoldTimer)resetAdultHold();}});
+$("cancelAdultAge").addEventListener("click",()=>finishAdultAgeConfirmation(false));
 $('ageConfirmModal').addEventListener('click',e=>{if(e.target===$('ageConfirmModal'))finishAdultAgeConfirmation(false);});
+function renderAdultVideoLibrary(){
+ const adults=allVideos.filter(v=>v.is_adult);
+ $("adultVideoList").innerHTML=adults.map(v=>'<button type="button" class="adult-video-item" data-adult-watch="'+esc(v.id)+'">🔞　'+esc(v.title||"শিরোনাম নেই")+'</button>').join("")||'<div class="empty">এখনো কোনো ১৮+ ভিডিও প্রকাশিত হয়নি।</div>';
+ $("adultVideoList").querySelectorAll("[data-adult-watch]").forEach(button=>button.addEventListener("click",()=>{hideModal("adultVideosModal");openVideo(button.dataset.adultWatch);}));
+}
+$("developerInfoLink").addEventListener("click",()=>showModal("developerInfoModal"));
+$("developerAdultOption").addEventListener("click",async()=>{hideModal("developerInfoModal");const accepted=await requestAdultAgeConfirmation();if(!accepted)return;sessionStorage.setItem("rajpiay-age-confirmed","yes");renderAdultVideoLibrary();showModal("adultVideosModal");});
 async function openVideo(id){
  const v=allVideos.find(x=>String(x.id)===String(id));if(!v)return;
  try{
