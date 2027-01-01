@@ -26,7 +26,17 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 .sidebar-brand-copy small{display:block;margin-top:5px;color:#7cebdc;font-size:10px;letter-spacing:2px;font-weight:900}
 .sidebar-close{display:none;width:44px;height:44px;flex:0 0 44px;padding:0;border:0;border-radius:12px;background:transparent;color:#f4f7ff;font-size:26px}
 @media(max-width:850px){.sidebar-head{min-height:92px;padding:10px 8px 18px;margin:0 0 7px}.sidebar-brand-mark{width:60px;height:60px;flex-basis:60px}.sidebar-brand-copy strong{font-size:20px}.sidebar-close{display:grid;place-items:center}.sidebar .side-label{padding-top:8px}}
-/* Reference-video mobile drawer proportions and overlay */\n@media(max-width:850px){.sidebar{width:min(430px,84vw);padding:18px 14px 26px;overflow-y:auto;border-radius:0 19px 19px 0;background:linear-gradient(155deg,rgba(12,20,36,.99),rgba(5,11,23,.99));box-shadow:18px 0 55px #0009;backdrop-filter:blur(20px)}.sidebar nav button{min-height:58px;font-size:15px}.sidebar-extras .side-action{min-height:60px}.drawer-backdrop.show{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}}\n</style>
+/* Reference-video mobile drawer proportions and overlay */\n@media(max-width:850px){.sidebar{width:min(430px,84vw);padding:18px 14px 26px;overflow-y:auto;border-radius:0 19px 19px 0;background:linear-gradient(155deg,rgba(12,20,36,.99),rgba(5,11,23,.99));box-shadow:18px 0 55px #0009;backdrop-filter:blur(20px)}.sidebar nav button{min-height:58px;font-size:15px}.sidebar-extras .side-action{min-height:60px}.drawer-backdrop.show{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}}\n
+/* Final mobile drawer layout: only the menu list scrolls; the three actions stay pinned */
+@media(max-width:850px){
+  .sidebar{display:flex!important;flex-direction:column!important;overflow:hidden!important;height:100dvh;height:100svh;}
+  .sidebar-head,.sidebar>.side-label{flex:0 0 auto;}
+  .sidebar nav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;}
+  .sidebar-extras{display:grid!important;flex:0 0 auto!important;margin:0!important;padding:12px 0 calc(8px + env(safe-area-inset-bottom))!important;gap:9px!important;background:linear-gradient(180deg,#080f1c,#070d18);border-top:1px solid #26364c;}
+  .sidebar-extras .side-action{flex:0 0 auto;min-height:56px!important;}
+  .sidebar-foot{display:none!important;}
+}
+</style>
 </head>
 <body>
 <header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="দ্রুত মেনু খুলুন" aria-controls="quickMenu" aria-expanded="false">☰</button><nav id="quickMenu" class="quick-menu hidden" aria-label="দ্রুত মেনু"><button type="button" id="themeQuickBtn">⚡　ডার্ক মোড</button><button type="button" id="adminQuickBtn">♟　অ্যাডমিন</button><button type="button" id="logoutQuickBtn">↪　লগআউট</button></nav></div></header>
