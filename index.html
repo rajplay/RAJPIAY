@@ -125,7 +125,7 @@ async function assetUrl(value,bucket){
  }
 }
 function showModal(id){$(id).classList.add('show');}
-function hideModal(id){$(id).classList.remove('show');if(id==='watchModal'&&currentHls){currentHls.destroy();currentHls=null;}}
+function hideModal(id){$(id).classList.remove('show');if(id==='watchModal'){if(currentHls){currentHls.destroy();currentHls=null;}if(videoAdTimer){clearInterval(videoAdTimer);videoAdTimer=null;}}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hideModal(m.id)}));
 function updateMenuState(){const light=document.body.classList.contains('light');$('menuThemeBtn').textContent=light?'☾ লাইট মোড':'⚡ ডার্ক মোড';$('menuAuthBtn').classList.toggle('hidden',!!user);$('menuLogoutBtn').classList.toggle('hidden',!user);$('menuAuthBtn').textContent='♙ লগইন';$('menuLogoutBtn').textContent='↪ লগআউট';}
