@@ -346,7 +346,7 @@ $('thumbnail').addEventListener('change',()=>{
 updateVideoSourceFields();
 
 $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
-$('mobileMenuButton').addEventListener('click',()=>{$('sidebar').classList.add('open');$('drawerBackdrop').classList.add('show');});
+
 $('menuToggle').addEventListener('click',()=>{const open=!$('sidebar').classList.contains('open');$('quickMenu').classList.add('hidden');$('sidebar').classList.toggle('open',open);$('drawerBackdrop').classList.toggle('show',open);$('menuToggle').setAttribute('aria-expanded',String(open));});
 $('sidebarClose').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');$('menuToggle').setAttribute('aria-expanded','false');});
 $('themeQuickBtn').addEventListener('click',()=>{document.body.classList.toggle('light-mode');$('themeQuickBtn').textContent=document.body.classList.contains('light-mode')?'☾　লাইট মোড':'⚡　ডার্ক মোড';});
