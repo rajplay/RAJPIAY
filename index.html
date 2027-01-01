@@ -133,11 +133,24 @@ $('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.
 if(localStorage.getItem('rajpiay-theme')==='light')document.body.classList.add('light');
 updateMenuState();
 async function loadSiteSettings(){
- const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_banner_enabled','adsterra_banner_code','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
+ const keys=['site_title','welcome_notice','telegram_url','whatsapp_url','design_bg','design_card','design_text','design_accent','design_radius','design_font','design_css','banner_ad_enabled','banner_ad_image','banner_ad_link','adsterra_banner_enabled','adsterra_banner_code','adsterra_hero_enabled','adsterra_hero_url','adsterra_category_enabled','adsterra_category_url','adsterra_live_enabled','adsterra_live_url','adsterra_video_enabled','adsterra_video_url','adsterra_footer_enabled','adsterra_footer_url'];
  try{
   const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',keys);
   if(error)throw error;
   const m=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
+  const hexColor=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+  const root=document.documentElement;
+  if(hexColor(m.design_bg))root.style.setProperty('--bg',m.design_bg);
+  if(hexColor(m.design_card))root.style.setProperty('--panel',m.design_card);
+  if(hexColor(m.design_text))root.style.setProperty('--text',m.design_text);
+  if(hexColor(m.design_accent)){root.style.setProperty('--pink',m.design_accent);root.style.setProperty('--cyan',m.design_accent);}
+  const radius=Math.max(0,Math.min(36,Number(m.design_radius)||17));
+  const font=Math.max(12,Math.min(20,Number(m.design_font)||15));
+  document.querySelectorAll('.card').forEach(el=>el.style.borderRadius=radius+'px');
+  document.body.style.fontSize=font+'px';
+  let custom=document.getElementById('adminCustomDesign');
+  if(!custom){custom=document.createElement('style');custom.id='adminCustomDesign';document.head.appendChild(custom);}
+  custom.textContent=typeof m.design_css==='string'?m.design_css.slice(0,12000):'';
   if(m.site_title){document.title=m.site_title+' — Watch & Enjoy';document.querySelector('.brand').textContent=m.site_title;}
   const notice=(m.welcome_notice||'').trim();if(notice){$('notice').textContent=notice;$('notice').classList.remove('hidden');}
   const banner=document.getElementById('bannerAd');banner.replaceChildren();
