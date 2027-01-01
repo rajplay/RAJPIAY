@@ -111,11 +111,34 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
   .mobile-nav button span:last-child{font-size:10px;line-height:1.1}
   body{padding-bottom:118px}
 }
-.upload-method-intro{margin:18px 0 14px}.upload-method-picker{display:grid;gap:14px;max-width:650px;margin:18px auto 24px}.upload-method-card{display:flex;align-items:center;gap:15px;min-height:104px;padding:18px 20px;border:1px solid rgba(255,255,255,.08);border-radius:22px;background:#1b1e29;cursor:pointer}.upload-method-card input{position:absolute;opacity:0;pointer-events:none}.method-choice{width:22px;height:22px;flex:0 0 22px;border:2px solid #aeb5c3;border-radius:50%;background:#f8fafc}.method-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;font-size:25px;font-weight:800}.telegram-icon{background:#268bdc;color:#07172c}.local-icon{color:#23d69a;background:#12382f}.embed-icon{color:#b77cff;background:#30213f}.method-copy{display:grid;gap:6px;min-width:0}.method-copy b{font-size:17px;color:#f5f6fb}.method-copy small{font-size:12px;color:#aeb6c7;line-height:1.5}.upload-method-card:has(input:checked){border:2px solid #20d8c1;background:#202a37;box-shadow:0 0 18px rgba(32,216,193,.12)}.upload-method-card:has(input:checked) .method-choice{border:6px solid #20d8c1}.selected-upload-form{margin:0 0 20px;padding:18px;border:1px solid rgba(32,216,193,.18);border-radius:20px;background:#172431}.selected-method-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.upload-method-picker.hidden,.selected-upload-form.hidden{display:none!important}</style>
+.upload-method-intro{margin:18px 0 14px}.upload-method-picker{display:grid;gap:14px;max-width:650px;margin:18px auto 24px}.upload-method-card{display:flex;align-items:center;gap:15px;min-height:104px;padding:18px 20px;border:1px solid rgba(255,255,255,.08);border-radius:22px;background:#1b1e29;cursor:pointer}.upload-method-card input{position:absolute;opacity:0;pointer-events:none}.method-choice{width:22px;height:22px;flex:0 0 22px;border:2px solid #aeb5c3;border-radius:50%;background:#f8fafc}.method-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;font-size:25px;font-weight:800}.telegram-icon{background:#268bdc;color:#07172c}.local-icon{color:#23d69a;background:#12382f}.embed-icon{color:#b77cff;background:#30213f}.method-copy{display:grid;gap:6px;min-width:0}.method-copy b{font-size:17px;color:#f5f6fb}.method-copy small{font-size:12px;color:#aeb6c7;line-height:1.5}.upload-method-card:has(input:checked){border:2px solid #20d8c1;background:#202a37;box-shadow:0 0 18px rgba(32,216,193,.12)}.upload-method-card:has(input:checked) .method-choice{border:6px solid #20d8c1}.selected-upload-form{margin:0 0 20px;padding:18px;border:1px solid rgba(32,216,193,.18);border-radius:20px;background:#172431}.selected-method-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.upload-method-picker.hidden,.selected-upload-form.hidden{display:none!important}
+/* Reliable mobile sidebar open/close fallback */
+@media(max-width:850px){#sidebar{position:fixed!important;top:0!important;left:0!important;bottom:0!important;height:100vh!important;height:100dvh!important;width:min(430px,88vw)!important;max-width:430px!important;z-index:120!important;transform:translate3d(-110%,0,0)!important;transition:transform .25s ease!important;visibility:visible!important;pointer-events:none!important}#sidebar.open{transform:translate3d(0,0,0)!important;pointer-events:auto!important}#drawerBackdrop{display:none;position:fixed!important;inset:0!important;z-index:110!important;background:rgba(0,0,0,.58)!important}#drawerBackdrop.show{display:block!important}#menuToggle{position:relative;z-index:130!important;touch-action:manipulation}}
+</style>
 </head>
 <body>
-<header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="মেনু খুলুন" aria-controls="sidebar" aria-expanded="false">☰</button></div></header>
-<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="মেনু খুলুন" aria-controls="sidebar" aria-expanded="false" onclick="window.rajPlayToggleSidebar(event)">☰</button></div></header>
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="window.rajPlayCloseSidebar()"></div><script>
+window.rajPlayToggleSidebar=function(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  var sidebar=document.getElementById('sidebar');
+  var backdrop=document.getElementById('drawerBackdrop');
+  var toggle=document.getElementById('menuToggle');
+  if(!sidebar||!backdrop)return;
+  var opening=!sidebar.classList.contains('open');
+  sidebar.classList.toggle('open',opening);
+  backdrop.classList.toggle('show',opening);
+  if(toggle)toggle.setAttribute('aria-expanded',String(opening));
+};
+window.rajPlayCloseSidebar=function(){
+  var sidebar=document.getElementById('sidebar');
+  var backdrop=document.getElementById('drawerBackdrop');
+  var toggle=document.getElementById('menuToggle');
+  if(sidebar)sidebar.classList.remove('open');
+  if(backdrop)backdrop.classList.remove('show');
+  if(toggle)toggle.setAttribute('aria-expanded','false');
+};
+</script>
 <main>
 <div id="notice" class="msg hidden" role="status"></div>
 <section id="loginBox" class="login-wrap"><div class="panel">
@@ -130,7 +153,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 </div></section>
 <section id="app" class="hidden">
 <div class="layout">
-<aside class="sidebar" id="sidebar"><div class="sidebar-head"><div class="sidebar-brand-mark">▶</div><div class="sidebar-brand-copy"><strong>RAJ PLAY</strong><small>ADMIN PANEL</small></div><button type="button" id="sidebarClose" class="sidebar-close" aria-label="মেনু বন্ধ করুন">×</button></div><div class="side-label">MAIN MENU</div><nav>
+<aside class="sidebar" id="sidebar"><div class="sidebar-head"><div class="sidebar-brand-mark">▶</div><div class="sidebar-brand-copy"><strong>RAJ PLAY</strong><small>ADMIN PANEL</small></div><button type="button" id="sidebarClose" class="sidebar-close" aria-label="মেনু বন্ধ করুন" onclick="window.rajPlayCloseSidebar()">×</button></div><div class="side-label">MAIN MENU</div><nav>
 <button data-tab="dashboard" class="active"><span class="nav-icon">▦</span>Dashboard</button>
 <button data-tab="upload"><span class="nav-icon">＋</span>ভিডিও Upload</button>
 <button data-tab="videos"><span class="nav-icon">▣</span>ভিডিও Manage</button>
