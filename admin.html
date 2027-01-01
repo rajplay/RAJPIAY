@@ -401,6 +401,12 @@ $('thumbnail').addEventListener('change',()=>{
 updateVideoSourceFields();
 
 // The reference upload form writes directly into the existing video record fields.
+function copyQuickFile(sourceId,targetId){
+ const file=$(sourceId).files?.[0],target=$(targetId);
+ if(!file){target.value='';return;}
+ const transfer=new DataTransfer();transfer.items.add(file);target.files=transfer.files;
+ target.dispatchEvent(new Event('change',{bubbles:true}));
+}
 $('quickVideoTitle').addEventListener('input',()=>$('vtitle').value=$('quickVideoTitle').value.trim());
 $('quickVideoCategory').addEventListener('change',()=>$('vcategory').value=$('quickVideoCategory').value);
 let quickThumbnailObjectUrl='';
@@ -576,7 +582,7 @@ async function editVideo(id){
   const v=cachedVideos.find(x=>String(x.id)===String(id));if(!v)return;
   editingVideoId=v.id;editingVideoOriginal=v;
   $('vtitle').value=v.title||'';$('vdescription').value=v.description||'';$('vcategory').value=v.category_id||'';
-  $('quickVideoTitle').value=v.title||'';$('quickVideoCategory').value=v.category_id||'';$('thumbnailUrl').value=/^https:\/\//i.test(v.thumbnail_url||'')?v.thumbnail_url:'';$('quickThumbnailUrl').value=$('thumbnailUrl').value;$('quickVideoUrl').value=/^https?:/i.test(v.video_url||'')?v.video_url:'';$('quickVideoFileLabel').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';
+  $('quickVideoTitle').value=v.title||'';$('quickVideoCategory').value=v.category_id||'';$('thumbnailUrl').value=/^https:\/\//i.test(v.thumbnail_url||'')?v.thumbnail_url:'';$('quickThumbnailUrl').value=$('thumbnailUrl').value;
   $('vyear').value=v.release_year||'';$('vquality').value=v.quality||'';$('vtype').value=v.content_type||'movie';
   $('videourl').value=/^https?:/i.test(v.video_url||'')?v.video_url:'';
   $('vserver1').value=v.server_1_url||'';$('vserver2').value=v.server_2_url||'';$('vbackup').value=v.backup_server_url||'';
@@ -754,7 +760,7 @@ $('videoForm').addEventListener('submit',async e=>{
     const values={title,description:$('vdescription').value.trim(),category_id:$('vcategory').value||null,thumbnail_url,video_url,status:$('vstatus').value,is_adult:$('visAdult').checked,is_safe:$('visSafe').checked,is_locked:$('visLocked').checked,release_year:year,quality:$('vquality').value||null,content_type:$('vtype').value,server_1_url:$('vserver1').value.trim()||null,server_2_url:$('vserver2').value.trim()||null,backup_server_url:$('vbackup').value.trim()||null,embed_url:$('vembed').value.trim()||null,hls_url:$('vhls').value.trim()||null,download_url:$('vdownload').value.trim()||null,is_featured:$('visFeatured').checked,is_trending:$('visTrending').checked};
     const result=editingVideoId?await db.from('videos').update(values).eq('id',editingVideoId):await db.from('videos').insert(values);
     if(result.error)throw result.error;
-    editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('quickVideoTitle').value='';$('quickVideoCategory').value='';$('quickVideoThumbnail').value='';$('quickThumbnailUrl').value='';$('thumbnailUrl').value='';$('quickVideoFile').value='';$('quickVideoUrl').value='';$('quickVideoFileLabel').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';$('videoEditorTitle').textContent='ভিডিও আপলোড';document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();$('videoFilePreview').classList.add('hidden');$('thumbnailPreview').classList.add('hidden');$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
+    editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('quickVideoTitle').value='';$('quickVideoCategory').value='';$('quickVideoThumbnail').value='';$('quickThumbnailUrl').value='';$('thumbnailUrl').value=''; $('videoEditorTitle').textContent='ভিডিও আপলোড';document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();$('videoFilePreview').classList.add('hidden');$('thumbnailPreview').classList.add('hidden');$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
     note('ভিডিওর তথ্য সংরক্ষণ হয়েছে।');await loadAll();
   }catch(err){
     if(uploadedAssets.length){
