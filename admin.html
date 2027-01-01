@@ -130,7 +130,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 </div>
 <div id="upload" class="tab panel hidden video-editor-panel">
 <div class="video-editor-heading"><div><span class="eyebrow">CONTENT MANAGER</span><h2 id="videoEditorTitle">ভিডিও আপলোড</h2><p class="small">ভিডিওর তথ্য, ফাইল ও সার্ভার সেটিংস এক জায়গা থেকে পরিচালনা করুন।</p></div><span class="editor-step">01 / UPLOAD</span></div>
-<div class="upload-method-intro"><span class="eyebrow">CHOOSE VIDEO SOURCE</span><h3>ভিডিও কোথা থেকে যুক্ত করবেন?</h3><p class="small">একটি পদ্ধতি নির্বাচন করলে তার Editing Form খুলবে।</p></div><div class="upload-method-picker" id="uploadMethodPicker"><label class="upload-method-card"><input type="radio" name="videoSource" value="telegram"><span class="method-choice"></span><span class="method-icon telegram-icon">➤</span><span class="method-copy"><b>1. Telegram Server</b><small>Telegram Message ID দিয়ে ভিডিও যুক্ত করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="local"><span class="method-choice"></span><span class="method-icon local-icon">▤</span><span class="method-copy"><b>2. Local Server</b><small>মোবাইল থেকে ভিডিও ফাইল আপলোড করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="embed"><span class="method-choice"></span><span class="method-icon embed-icon">&lt;/&gt;</span><span class="method-copy"><b>3. Website Embed / Direct URL</b><small>ভিডিও URL অথবা Embed যুক্ত করুন</small></span></label></div><form id="videoForm" class="video-editor-form hidden">
+<div class="upload-method-intro"><span class="eyebrow">CHOOSE VIDEO SOURCE</span><h3>ভিডিও কোথা থেকে যুক্ত করবেন?</h3><p class="small">একটি পদ্ধতি নির্বাচন করলে শুধু সেই পদ্ধতির প্রয়োজনীয় লিংক বা ইনপুট দেখাবে। বাকি Editing অপশনগুলো নিচে আগের মতোই থাকবে।</p></div><div class="upload-method-picker" id="uploadMethodPicker"><label class="upload-method-card"><input type="radio" name="videoSource" value="telegram"><span class="method-choice"></span><span class="method-icon telegram-icon">➤</span><span class="method-copy"><b>1. Telegram Server</b><small>Telegram Message ID দিয়ে ভিডিও যুক্ত করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="local"><span class="method-choice"></span><span class="method-icon local-icon">▤</span><span class="method-copy"><b>2. Local Server</b><small>মোবাইল থেকে ভিডিও ফাইল আপলোড করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="embed"><span class="method-choice"></span><span class="method-icon embed-icon">&lt;/&gt;</span><span class="method-copy"><b>3. Website Embed / Direct URL</b><small>ভিডিও URL অথবা Embed যুক্ত করুন</small></span></label></div><form id="videoForm" class="video-editor-form">
 <section class="editor-section"><div class="editor-section-title"><span class="editor-number">01</span><div><h3>ভিডিওর তথ্য</h3><p class="small">শিরোনাম ও ভিডিওর প্রাথমিক বিবরণ লিখুন।</p></div></div>
 <label for="vtitle">ভিডিওর নাম *</label><input id="vtitle" required maxlength="180" placeholder="ভিডিওর শিরোনাম লিখুন">
 <label for="vdescription">বর্ণনা</label><textarea id="vdescription" maxlength="5000" placeholder="ভিডিও সম্পর্কে বিস্তারিত লিখুন..."></textarea>
@@ -342,8 +342,11 @@ $('videoSearch').addEventListener('input',renderVideoList);
 
 function updateVideoSourceFields(){
  const source=document.querySelector('input[name="videoSource"]:checked')?.value||'';
- $('uploadMethodPicker').classList.toggle('hidden',!!source);$('selectedUploadForm').classList.toggle('hidden',!source);$('videoForm').classList.toggle('hidden',!source);
- $('telegramSourceFields').classList.toggle('hidden',source!=='telegram');$('localSourceFields').classList.toggle('hidden',source!=='local');$('serverSourceFields').classList.toggle('hidden',source!=='telegram');$('embedSourceFields').classList.toggle('hidden',source!=='embed');
+ $('selectedUploadForm').classList.toggle('hidden',!source);
+ $('telegramSourceFields').classList.toggle('hidden',source!=='telegram');
+ $('localSourceFields').classList.toggle('hidden',source!=='local');
+ $('serverSourceFields').classList.toggle('hidden',source!=='telegram');
+ $('embedSourceFields').classList.toggle('hidden',source!=='embed');
  if(source==='telegram')$('videourl').value=$('telegramVideoUrl').value.trim();
 }
 document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.addEventListener('change',updateVideoSourceFields));
