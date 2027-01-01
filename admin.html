@@ -123,8 +123,8 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="মেনু খুলুন" aria-controls="sidebar" aria-expanded="false" onclick="window.rajPlayToggleSidebar(event)">☰</button></div></header>
-<div class="drawer-backdrop" id="drawerBackdrop" onclick="window.rajPlayCloseSidebar()"></div><script>
+<header><div class="brand"><div class="brand-mark">▶</div><div><h1>RAJ PLAY</h1><small>ADMIN PANEL</small></div></div><div class="head-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="মেনু খুলুন" aria-controls="sidebar" aria-expanded="false">☰</button></div></header>
+<div class="drawer-backdrop" id="drawerBackdrop"></div><script>
 window.rajPlayToggleSidebar=function(event){
   if(event){event.preventDefault();event.stopPropagation();}
   var sidebar=document.getElementById('sidebar');
@@ -477,39 +477,14 @@ function copyQuickFile(sourceId,targetId){
 $('quickVideoTitle').addEventListener('input',()=>$('vtitle').value=$('quickVideoTitle').value.trim());
 $('quickVideoCategory').addEventListener('change',()=>$('vcategory').value=$('quickVideoCategory').value);
 let quickThumbnailObjectUrl='';
-function setQuickThumbnailMode(mode){
- const link=mode==='link';
- $('quickThumbnailUrl').classList.toggle('hidden',!link);
- $('quickThumbnailLinkBtn').classList.toggle('secondary',!link);
- $('quickThumbnailFileBtn').classList.toggle('secondary',link);
- if(link){
-  $('quickVideoThumbnail').value='';$('thumbnail').value='';
-  $('thumbnailUrl').value=$('quickThumbnailUrl').value.trim();
-  $('quickThumbnailPreview').classList.add('hidden');$('quickThumbnailPreview').removeAttribute('src');
-  $('quickThumbnailBox').classList.remove('has-preview');$('quickThumbnailText').textContent='Thumbnail Link দিন';
-  $('quickThumbnailUrl').focus();
- }else{
-  $('quickThumbnailUrl').value='';$('thumbnailUrl').value='';
-  $('quickVideoThumbnail').click();
- }
-}
-$('quickThumbnailLinkBtn').addEventListener('click',()=>setQuickThumbnailMode('link'));
-$('quickThumbnailFileBtn').addEventListener('click',()=>setQuickThumbnailMode('file'));
-$('quickThumbnailUrl').addEventListener('input',()=>{
- const url=$('quickThumbnailUrl').value.trim(),p=$('quickThumbnailPreview'),box=$('quickThumbnailBox');
- $('thumbnailUrl').value=url;
- if(url){p.src=url;p.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='Link থেকে Thumbnail';}
- else{p.removeAttribute('src');p.classList.add('hidden');box.classList.remove('has-preview');$('quickThumbnailText').textContent='Thumbnail Link দিন';}
-});
-$('quickThumbnailPreview').addEventListener('error',()=>{
- $('quickThumbnailPreview').classList.add('hidden');$('quickThumbnailBox').classList.remove('has-preview');
- if($('quickThumbnailUrl').value.trim())$('quickThumbnailText').textContent='Thumbnail লিংকটি লোড করা যায়নি';
+$('quickThumbnailBox').addEventListener('click',e=>{
+ if(e.target!==$('quickVideoThumbnail'))$('quickVideoThumbnail').click();
 });
 $('quickVideoThumbnail').addEventListener('change',()=>{
  const file=$('quickVideoThumbnail').files?.[0],box=$('quickThumbnailBox'),preview=$('quickThumbnailPreview');
  if(quickThumbnailObjectUrl){URL.revokeObjectURL(quickThumbnailObjectUrl);quickThumbnailObjectUrl='';}
  if(file){
-  $('quickThumbnailUrl').value='';$('thumbnailUrl').value='';
+  $('thumbnailUrl').value='';
   quickThumbnailObjectUrl=URL.createObjectURL(file);preview.src=quickThumbnailObjectUrl;
   preview.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent=file.name;
   copyQuickFile('quickVideoThumbnail','thumbnail');
@@ -535,7 +510,6 @@ $('quickVideoFile').addEventListener('change',()=>{
 $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
 
 $('menuToggle').addEventListener('click',e=>{e.stopPropagation();const open=!$('sidebar').classList.contains('open');$('sidebar').classList.toggle('open',open);$('drawerBackdrop').classList.toggle('show',open);$('menuToggle').setAttribute('aria-expanded',String(open));});
-$('sidebarClose').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');$('menuToggle').setAttribute('aria-expanded','false');});
 $('drawerBackdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');$('menuToggle').setAttribute('aria-expanded','false');});
 async function loadAll(){await Promise.all([loadDashboard(),loadVideos(),loadAdSettings()]);await loadCategories();await loadLive();}
 async function getVideoTotals(){
@@ -669,7 +643,7 @@ async function editVideo(id){
   const v=cachedVideos.find(x=>String(x.id)===String(id));if(!v)return;
   editingVideoId=v.id;editingVideoOriginal=v;
   $('vtitle').value=v.title||'';$('vdescription').value=v.description||'';$('vcategory').value=v.category_id||'';
-  $('quickVideoTitle').value=v.title||'';$('quickVideoCategory').value=v.category_id||'';$('thumbnailUrl').value=/^https:\/\//i.test(v.thumbnail_url||'')?v.thumbnail_url:'';$('quickThumbnailUrl').value=$('thumbnailUrl').value;
+  $('quickVideoTitle').value=v.title||'';$('quickVideoCategory').value=v.category_id||'';$('thumbnailUrl').value=/^https:\/\//i.test(v.thumbnail_url||'')?v.thumbnail_url:'';
   $('vyear').value=v.release_year||'';$('vquality').value=v.quality||'';$('vtype').value=v.content_type||'movie';
   $('videourl').value=/^https?:/i.test(v.video_url||'')?v.video_url:'';
   $('vserver1').value=v.server_1_url||'';$('vserver2').value=v.server_2_url||'';$('vbackup').value=v.backup_server_url||'';
@@ -853,7 +827,7 @@ $('videoForm').addEventListener('submit',async e=>{
     const values={title,description:$('vdescription').value.trim(),category_id:$('vcategory').value||null,thumbnail_url,video_url,status:$('vstatus').value,is_adult:$('visAdult').checked,is_safe:$('visSafe').checked,is_locked:$('visLocked').checked,release_year:year,quality:$('vquality').value||null,content_type:$('vtype').value,server_1_url:$('vserver1').value.trim()||null,server_2_url:$('vserver2').value.trim()||null,backup_server_url:$('vbackup').value.trim()||null,embed_url:embedUrl||null,hls_url:$('vhls').value.trim()||null,download_url:selectedSource==='embed'?($('vdownload').value.trim()||null):null,is_featured:$('visFeatured').checked,is_trending:$('visTrending').checked,ad_count:adCount,ad_interval_enabled:$('videoAdIntervalEnabled').checked,ad_interval_minutes:adMinutes,ad_interval_seconds:adSeconds,private_duration_days:privateDays};
     const result=editingVideoId?await db.from('videos').update(values).eq('id',editingVideoId):await db.from('videos').insert(values);
     if(result.error)throw result.error;
-    editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('quickVideoTitle').value='';$('quickVideoCategory').value='';$('quickVideoThumbnail').value='';$('quickVideoFile').value='';$('quickVideoFileText').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';$('quickVideoFileHint').textContent='MP4 / WebM · সর্বোচ্চ ৫০ MB';$('quickThumbnailUrl').value='';$('thumbnailUrl').value=''; $('videoEditorTitle').textContent='ভিডিও আপলোড';document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();$('videoFilePreview').classList.add('hidden');$('thumbnailPreview').classList.add('hidden');$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
+    editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('quickVideoTitle').value='';$('quickVideoCategory').value='';$('quickVideoThumbnail').value='';$('quickVideoFile').value='';$('quickVideoFileText').textContent='ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';$('quickVideoFileHint').textContent='MP4 / WebM · সর্বোচ্চ ৫০ MB';$('thumbnailUrl').value=''; $('videoEditorTitle').textContent='ভিডিও আপলোড';document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();$('videoFilePreview').classList.add('hidden');$('thumbnailPreview').classList.add('hidden');$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
     note('ভিডিওর তথ্য সংরক্ষণ হয়েছে।');await loadAll();
   }catch(err){
     if(uploadedAssets.length){
