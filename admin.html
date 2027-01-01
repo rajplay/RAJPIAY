@@ -146,16 +146,12 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <label for="quickVideoTitle">টাইটেল *</label><input id="quickVideoTitle" maxlength="180" placeholder="যেমন: নতুন বাংলা মুভি" required>
 <label for="quickVideoCategory">ক্যাটাগরি</label><select id="quickVideoCategory"><option value="">ক্যাটাগরি সিলেক্ট করুন</option></select>
 <label>ভিডিও থাম্বনেইল</label><div class="reference-upload-box reference-thumbnail-box" id="quickThumbnailBox"><svg class="reference-upload-icon reference-image-icon" id="quickThumbnailIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><path d="m4.5 18 5.2-5.4 3.2 3 2.3-2.2 4.3 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><img id="quickThumbnailPreview" class="reference-thumbnail-preview hidden" alt="নির্বাচিত থাম্বনেইল প্রিভিউ"><span id="quickThumbnailText">থাম্বনেইল সেট করতে নিচের অপশন বাছুন</span><div class="thumbnail-source-actions"><button type="button" class="secondary" id="quickThumbnailLinkBtn">Link</button><button type="button" id="quickThumbnailFileBtn">Switch File</button></div><input id="quickThumbnailUrl" class="thumbnail-link-input hidden" type="url" placeholder="Thumbnail Image URL দিন"><input id="quickVideoThumbnail" type="file" accept="image/jpeg,image/png,image/webp" aria-label="থাম্বনেইল ফাইল নির্বাচন করুন"></div>
-<label for="quickVideoFile">ভিডিও ফাইল</label><div class="reference-upload-box"><span class="reference-upload-icon">▶</span><span id="quickVideoFileLabel">ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন</span><input id="quickVideoFile" type="file" accept="video/mp4,video/webm" aria-label="ভিডিও ফাইল নির্বাচন করুন"></div>
-<label for="quickVideoUrl">অথবা ভিডিও লিংক</label><input id="quickVideoUrl" type="url" placeholder="https://example.com/video.mp4">
-<button type="button" id="quickVideoContinue" class="reference-upload-continue">নিচের সার্ভার অপশনসহ আপলোড চালিয়ে যান</button>
-<p class="small">এই ফর্মের তথ্য নিচের আগের আপলোড ফর্মের সঙ্গে যুক্ত থাকবে। নিচের Telegram ও Server অপশনগুলো আগের মতোই থাকবে।</p>
+<p class="small">Thumbnail সেট করার পর নিচের Video Upload Type থেকে একটি পদ্ধতি বেছে নিন। নির্বাচিত পদ্ধতির প্রয়োজনীয় ইনপুটই শুধু দেখাবে।</p>
 </section>
-<div class="upload-method-intro"><span class="eyebrow">CHOOSE VIDEO SOURCE</span><h3>ভিডিও কোথা থেকে যুক্ত করবেন?</h3><p class="small">একটি পদ্ধতি নির্বাচন করলে শুধু সেই পদ্ধতির প্রয়োজনীয় লিংক বা ইনপুট দেখাবে। বাকি Editing অপশনগুলো নিচে আগের মতোই থাকবে।</p></div><div class="upload-method-picker" id="uploadMethodPicker"><label class="upload-method-card"><input type="radio" name="videoSource" value="telegram"><span class="method-choice"></span><span class="method-icon telegram-icon">➤</span><span class="method-copy"><b>1. Telegram Server</b><small>Telegram Message ID দিয়ে ভিডিও যুক্ত করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="local"><span class="method-choice"></span><span class="method-icon local-icon">▤</span><span class="method-copy"><b>2. Local Server</b><small>মোবাইল থেকে ভিডিও ফাইল আপলোড করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="embed"><span class="method-choice"></span><span class="method-icon embed-icon">&lt;/&gt;</span><span class="method-copy"><b>3. Website Embed / Direct URL</b><small>ভিডিও URL অথবা Embed যুক্ত করুন</small></span></label></div><form id="videoForm" class="video-editor-form">
-<section class="editor-section"><div class="editor-section-title"><span class="editor-number">01</span><div><h3>ভিডিওর তথ্য</h3><p class="small">শিরোনাম ও ভিডিওর প্রাথমিক বিবরণ লিখুন।</p></div></div>
-<label for="vtitle">ভিডিওর নাম *</label><input id="vtitle" required maxlength="180" placeholder="ভিডিওর শিরোনাম লিখুন">
+<div class="upload-method-intro"><span class="eyebrow">VIDEO UPLOAD TYPE</span><h3>Video Upload Type</h3><p class="small">ভিডিও যোগ করার একটি পদ্ধতি নির্বাচন করুন। নির্বাচন না করা পর্যন্ত কোনো অতিরিক্ত ইনপুট দেখাবে না।</p></div><div class="upload-method-picker" id="uploadMethodPicker"><label class="upload-method-card"><input type="radio" name="videoSource" value="telegram"><span class="method-choice"></span><span class="method-icon telegram-icon">➤</span><span class="method-copy"><b>1. Telegram Server</b><small>Telegram Message ID দিয়ে ভিডিও যুক্ত করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="local"><span class="method-choice"></span><span class="method-icon local-icon">▤</span><span class="method-copy"><b>2. Local Server</b><small>মোবাইল থেকে ভিডিও ফাইল আপলোড করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="embed"><span class="method-choice"></span><span class="method-icon embed-icon">&lt;/&gt;</span><span class="method-copy"><b>3. Website Embed / Direct URL</b><small>ভিডিও URL অথবা Embed যুক্ত করুন</small></span></label></div><form id="videoForm" class="video-editor-form">
+<section class="editor-section"><input id="vtitle" type="hidden"><input id="vcategory" type="hidden">
+<div class="editor-section-title"><span class="editor-number">01</span><div><h3>অতিরিক্ত ভিডিও তথ্য</h3><p class="small">প্রয়োজনে ভিডিওর বর্ণনা ও অন্যান্য তথ্য দিন।</p></div></div>
 <label for="vdescription">বর্ণনা</label><textarea id="vdescription" maxlength="5000" placeholder="ভিডিও সম্পর্কে বিস্তারিত লিখুন..."></textarea>
-<label for="vcategory">Category</label><select id="vcategory"></select>
 <div class="grid"><div><label for="vyear">Release Year</label><input id="vyear" type="number" min="1900" max="2100" placeholder="2026"></div><div><label for="vquality">Quality</label><select id="vquality"><option value="">নির্বাচন করুন</option><option>SD</option><option>HD</option><option>720p</option><option>1080p</option><option>4K</option></select></div><div><label for="vtype">Content Type</label><select id="vtype"><option value="movie">Movie</option><option value="series">Series</option><option value="live_tv">Live TV</option></select></div></div>
 </section>
 <section class="editor-section"><div class="editor-section-title"><span class="editor-number">02</span><div><h3>Thumbnail ও ভিডিও ফাইল</h3><p class="small">Thumbnail নির্বাচন করুন এবং ভিডিওর Source ঠিক করুন।</p></div></div>
@@ -404,48 +400,51 @@ $('thumbnail').addEventListener('change',()=>{
 });
 updateVideoSourceFields();
 
-// Top reference-style form mirrors the existing working Video Upload fields.
-function copyQuickFile(sourceId,targetId){
- const file=$(sourceId).files?.[0],target=$(targetId);
- if(!file){target.value='';return;}
- const transfer=new DataTransfer();transfer.items.add(file);target.files=transfer.files;
- target.dispatchEvent(new Event('change',{bubbles:true}));
-}
-$('quickVideoTitle').addEventListener('input',()=>$('vtitle').value=$('quickVideoTitle').value);
+// The reference upload form writes directly into the existing video record fields.
+$('quickVideoTitle').addEventListener('input',()=>$('vtitle').value=$('quickVideoTitle').value.trim());
 $('quickVideoCategory').addEventListener('change',()=>$('vcategory').value=$('quickVideoCategory').value);
 let quickThumbnailObjectUrl='';
-function setQuickThumbnailMode(mode){const link=mode==='link';$('quickThumbnailUrl').classList.toggle('hidden',!link);$('quickThumbnailLinkBtn').classList.toggle('secondary',!link);$('quickThumbnailFileBtn').classList.toggle('secondary',link);if(link){$('quickVideoThumbnail').value='';$('thumbnail').value='';$('thumbnailUrl').value=$('quickThumbnailUrl').value.trim();$('quickThumbnailPreview').classList.add('hidden');$('quickThumbnailPreview').removeAttribute('src');$('quickThumbnailBox').classList.remove('has-preview');$('quickThumbnailText').textContent='Thumbnail Link দিন';$('quickThumbnailUrl').focus();}else{$('quickThumbnailUrl').value='';$('thumbnailUrl').value='';$('quickVideoThumbnail').click();}}
+function setQuickThumbnailMode(mode){
+ const link=mode==='link';
+ $('quickThumbnailUrl').classList.toggle('hidden',!link);
+ $('quickThumbnailLinkBtn').classList.toggle('secondary',!link);
+ $('quickThumbnailFileBtn').classList.toggle('secondary',link);
+ if(link){
+  $('quickVideoThumbnail').value='';$('thumbnail').value='';
+  $('thumbnailUrl').value=$('quickThumbnailUrl').value.trim();
+  $('quickThumbnailPreview').classList.add('hidden');$('quickThumbnailPreview').removeAttribute('src');
+  $('quickThumbnailBox').classList.remove('has-preview');$('quickThumbnailText').textContent='Thumbnail Link দিন';
+  $('quickThumbnailUrl').focus();
+ }else{
+  $('quickThumbnailUrl').value='';$('thumbnailUrl').value='';
+  $('quickVideoThumbnail').click();
+ }
+}
 $('quickThumbnailLinkBtn').addEventListener('click',()=>setQuickThumbnailMode('link'));
 $('quickThumbnailFileBtn').addEventListener('click',()=>setQuickThumbnailMode('file'));
-$('quickThumbnailUrl').addEventListener('input',()=>{const url=$('quickThumbnailUrl').value.trim();$('thumbnailUrl').value=url;const p=$('quickThumbnailPreview'),box=$('quickThumbnailBox');if(url){p.src=url;p.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='Link থেকে Thumbnail';}else{p.removeAttribute('src');p.classList.add('hidden');box.classList.remove('has-preview');$('quickThumbnailText').textContent='Thumbnail Link দিন';}});
+$('quickThumbnailUrl').addEventListener('input',()=>{
+ const url=$('quickThumbnailUrl').value.trim(),p=$('quickThumbnailPreview'),box=$('quickThumbnailBox');
+ $('thumbnailUrl').value=url;
+ if(url){p.src=url;p.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='Link থেকে Thumbnail';}
+ else{p.removeAttribute('src');p.classList.add('hidden');box.classList.remove('has-preview');$('quickThumbnailText').textContent='Thumbnail Link দিন';}
+});
+$('quickThumbnailPreview').addEventListener('error',()=>{
+ $('quickThumbnailPreview').classList.add('hidden');$('quickThumbnailBox').classList.remove('has-preview');
+ if($('quickThumbnailUrl').value.trim())$('quickThumbnailText').textContent='Thumbnail লিংকটি লোড করা যায়নি';
+});
 $('quickVideoThumbnail').addEventListener('change',()=>{
  const file=$('quickVideoThumbnail').files?.[0],box=$('quickThumbnailBox'),preview=$('quickThumbnailPreview');
  if(quickThumbnailObjectUrl){URL.revokeObjectURL(quickThumbnailObjectUrl);quickThumbnailObjectUrl='';}
- if(file){$('quickThumbnailUrl').value='';$('thumbnailUrl').value='';quickThumbnailObjectUrl=URL.createObjectURL(file);preview.src=quickThumbnailObjectUrl;preview.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='ফাইল থেকে Thumbnail';}
- else{preview.removeAttribute('src');preview.classList.add('hidden');box.classList.remove('has-preview');$('quickThumbnailText').textContent='থাম্বনেইল সেট করতে এখানে ক্লিক করুন';}
- copyQuickFile('quickVideoThumbnail','thumbnail');
+ if(file){
+  $('quickThumbnailUrl').value='';$('thumbnailUrl').value='';
+  quickThumbnailObjectUrl=URL.createObjectURL(file);preview.src=quickThumbnailObjectUrl;
+  preview.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='ফাইল থেকে Thumbnail';
+  copyQuickFile('quickVideoThumbnail','thumbnail');
+ }else{
+  preview.removeAttribute('src');preview.classList.add('hidden');box.classList.remove('has-preview');
+  $('quickThumbnailText').textContent='থাম্বনেইল সেট করতে নিচের অপশন বাছুন';
+ }
 });
-$('quickVideoFile').addEventListener('change',()=>{
- const file=$('quickVideoFile').files?.[0];
- $('quickVideoFileLabel').textContent=file?file.name:'ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';
- if(file){copyQuickFile('quickVideoFile','videofile');document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();}
-});
-$('quickVideoUrl').addEventListener('input',()=>{
- $('videourl').value=$('quickVideoUrl').value.trim();
- if($('quickVideoUrl').value.trim()){document.querySelector('input[name="videoSource"][value="embed"]').checked=true;updateVideoSourceFields();}
-});
-$('quickVideoContinue').addEventListener('click',()=>{
- $('vtitle').value=$('quickVideoTitle').value.trim();
- $('vcategory').value=$('quickVideoCategory').value;
- $('videourl').value=$('quickVideoUrl').value.trim();
- if(!$('vtitle').value){note('আগে ভিডিওর টাইটেল লিখুন।',true);$('quickVideoTitle').focus();return;}
- if($('quickVideoFile').files?.length){copyQuickFile('quickVideoFile','videofile');document.querySelector('input[name="videoSource"][value="local"]').checked=true;}
- if($('quickVideoUrl').value.trim()){document.querySelector('input[name="videoSource"][value="embed"]').checked=true;}
- updateVideoSourceFields();
- $('uploadMethodPicker').scrollIntoView({behavior:'smooth',block:'start'});
- note('উপরের ফর্মের তথ্য নিচের আপলোড ফর্মে যুক্ত হয়েছে। Telegram বা Server পদ্ধতি নির্বাচন করে বাকি তথ্য পূরণ করুন।');
-});
-
 $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
 
 $('menuToggle').addEventListener('click',()=>{const open=!$('sidebar').classList.contains('open');$('quickMenu').classList.add('hidden');$('sidebar').classList.toggle('open',open);$('drawerBackdrop').classList.toggle('show',open);$('menuToggle').setAttribute('aria-expanded',String(open));});
@@ -722,6 +721,8 @@ $('videoForm').addEventListener('submit',async e=>{
   const selectedSource=document.querySelector('input[name="videoSource"]:checked')?.value||'';
   if(!selectedSource){note('আগে একটি Upload পদ্ধতি নির্বাচন করুন।',true);return;}
   if(selectedSource==='telegram'&&(!$('telegramMessageId').value.trim()||!$('telegramVideoUrl').value.trim())){note('Telegram Message ID এবং ভিডিও Direct URL দিন।',true);return;}
+  if(selectedSource==='local'&&!file&&!editingVideoOriginal?.video_url){note('Local Server-এর জন্য ভিডিও ফাইল নির্বাচন করুন।',true);return;}
+  if(selectedSource==='embed'&&!$('videourl').value.trim()&&!$('vembed').value.trim()&&!$('vhls').value.trim()&&!editingVideoOriginal?.video_url){note('Website Embed / Direct URL-এর জন্য ভিডিও URL বা Embed দিন।',true);return;}
   if(!file&&!sourceUrls.length&&!editingVideoOriginal?.video_url){note('ভিডিও ফাইল অথবা অন্তত একটি Stream/Server URL দিন।',true);return;}
   if(file&&!['video/mp4','video/webm'].includes(file.type)){note('শুধু MP4 অথবা WebM ভিডিও ফাইল Upload করা যাবে।',true);return;}
   if(thumbLink&&!isSafeHttpsUrl(thumbLink)){note('Thumbnail Link অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
