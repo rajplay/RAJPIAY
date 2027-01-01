@@ -101,7 +101,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <section id="loginBox" class="login-wrap"><div class="panel">
 <h2>অ্যাডমিন লগইন</h2>
 <p class="small">শুধু অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
-<form id="loginForm">
+<form id="loginForm" onsubmit="event.preventDefault();return false;">
 <label for="email">ইউজার আইডি / ইমেইল</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" required>
 <p class="small">এই ব্রাউজার ট্যাবের সেশন ব্যবহার হবে। Remember Me চালু নেই।</p>
