@@ -36,6 +36,41 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
   .sidebar-extras .side-action{flex:0 0 auto;min-height:56px!important;}
   .sidebar-foot{display:none!important;}
 }
+
+/* Video upload/editor redesign — scoped to upload and video management only */
+.video-editor-panel{border-color:#29405b;background:linear-gradient(145deg,#101b2d,#080f1c)}
+.video-editor-heading,.video-management-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px}
+.video-editor-heading h2,.video-management-heading h2{margin:5px 0 4px;font-size:24px}
+.editor-step{border:1px solid #235b60;background:#0b2b31;color:#75f5df;border-radius:12px;padding:9px 12px;font-size:11px;font-weight:900;white-space:nowrap}
+.editor-section{padding:18px;margin:0 0 16px;border:1px solid #263951;border-radius:17px;background:linear-gradient(145deg,#0d1728,#09111e)}
+.editor-section-title{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.editor-section-title h3{margin:0 0 3px;font-size:16px;color:#edf6ff}
+.editor-section-title p{margin:0}
+.editor-number{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#103d42;border:1px solid #1c7770;color:#7cf5df;font-size:12px;font-weight:900}
+.source-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.source-option{display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:13px 10px;border:1px solid #2a3e59;border-radius:13px;background:#0b1423;cursor:pointer}
+.source-option:has(input:checked){border-color:#20cdb7;background:linear-gradient(145deg,#103b3d,#102438);box-shadow:inset 0 0 0 1px #20cdb744}
+.source-option input{width:17px;height:17px;flex:0 0 17px;accent-color:#20e0c1}
+.source-option>span:last-child{min-width:0}
+.source-option b,.source-option small{display:block}
+.source-option b{font-size:12px;color:#f2f7ff}
+.source-option small{font-size:10px;line-height:1.4;color:#9aacc2;margin-top:4px}
+.source-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#172b42;color:#79ead9;font-size:18px}
+.source-fields{padding:14px;border:1px dashed #34516b;border-radius:13px;background:#081321}
+.media-preview,.file-preview{margin-top:10px;padding:10px;border:1px solid #29425a;border-radius:12px;background:#07111e;color:#b8c9db;font-size:12px}
+.media-preview img{display:block;max-width:100%;max-height:180px;object-fit:contain;border-radius:9px}
+.upload-status{display:flex;align-items:center;gap:10px;margin-top:14px;padding:13px;border:1px solid #236b64;border-radius:12px;background:#0b302e;color:#8ef4df;font-size:13px}
+.upload-spinner{width:17px;height:17px;border:2px solid #276b64;border-top-color:#75f5df;border-radius:50%;animation:videoSpin .8s linear infinite}
+@keyframes videoSpin{to{transform:rotate(360deg)}}
+.editor-submit-row{display:flex;gap:10px;flex-wrap:wrap}
+.editor-submit-row button{min-height:48px;flex:1}
+.video-management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.video-management-grid .item{margin:0;min-width:0}
+.video-management-grid .video-actions{flex-wrap:wrap}
+.video-management-grid .video-actions button{min-width:calc(33.333% - 8px);flex:1 1 auto}
+.video-management-heading{align-items:center}
+@media(max-width:650px){.video-editor-heading h2,.video-management-heading h2{font-size:21px}.editor-section{padding:14px}.source-picker{grid-template-columns:1fr}.source-option{padding:11px}.video-management-grid{grid-template-columns:1fr}.video-management-grid .video-actions button{min-width:calc(50% - 6px)}}
+
 </style>
 </head>
 <body>
@@ -84,32 +119,32 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <div class="stat">Add New<button type="button" id="addNewVideo" class="secondary" style="display:block;margin-top:14px">＋ নতুন ভিডিও যোগ</button></div>
 </div><p class="small">Mobile/Desktop সংখ্যা browser-ভিত্তিক unique visitor; Registered Users Supabase Auth থেকে নিরাপদ server-side গণনা।</p>
 </div>
-<div id="upload" class="tab panel hidden">
-<h2>নতুন ভিডিও যোগ করুন</h2>
-<form id="videoForm">
-<label>ভিডিওর নাম</label><input id="vtitle" required>
-<label>বর্ণনা</label><textarea id="vdescription"></textarea>
-<label>Category</label><select id="vcategory"></select>
-<div class="grid">
-<div><label>Release Year</label><input id="vyear" type="number" min="1900" max="2100" placeholder="2026"></div>
-<div><label>Quality</label><select id="vquality"><option value="">নির্বাচন করুন</option><option>SD</option><option>HD</option><option>720p</option><option>1080p</option><option>4K</option></select></div>
-<div><label>Content Type</label><select id="vtype"><option value="movie">Movie</option><option value="series">Series</option><option value="live_tv">Live TV</option></select></div>
-</div>
-<label>Thumbnail ছবি (ঐচ্ছিক)</label><input id="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
-<label>ভিডিও ফাইল (সর্বোচ্চ ৫০ MB) অথবা নিচে ভিডিও URL দিন</label><input id="videofile" type="file" accept="video/mp4,video/webm">
-<label>বাহ্যিক সরাসরি MP4/WebM URL (ঐচ্ছিক)</label><input id="videourl" type="url" placeholder="https://...">
-<label>Server 1 URL</label><input id="vserver1" type="url" placeholder="https://...">
-<label>Server 2 URL</label><input id="vserver2" type="url" placeholder="https://...">
-<label>Backup Server URL</label><input id="vbackup" type="url" placeholder="https://...">
-<label>Iframe Embed URL</label><input id="vembed" type="url" placeholder="https://...">
-<label>HLS / M3U8 URL</label><input id="vhls" type="url" placeholder="https://.../playlist.m3u8">
-<label>Download URL</label><input id="vdownload" type="url" placeholder="https://...">
-<div class="check-row"><label><input id="visFeatured" type="checkbox"> Featured</label><label><input id="visTrending" type="checkbox"> Trending</label></div>
-<label>প্রকাশের অবস্থা</label><select id="vstatus"><option value="published">Published</option><option value="pending">Pending</option><option value="hidden">Hidden</option></select>
-<div class="check-row"><label><input id="visAdult" type="checkbox"> 18+ কনটেন্ট</label><label><input id="visSafe" type="checkbox" checked> Safe কনটেন্ট</label><label><input id="visLocked" type="checkbox"> Locked ভিডিও</label></div>
-<button type="submit" id="videoSubmitButton">ভিডিও যোগ করুন</button><button type="button" id="cancelVideoEdit" class="secondary hidden">Edit বাতিল</button>
-</form>
-</div>
+<div id="upload" class="tab panel hidden video-editor-panel">
+<div class="video-editor-heading"><div><span class="eyebrow">CONTENT MANAGER</span><h2 id="videoEditorTitle">ভিডিও আপলোড</h2><p class="small">ভিডিওর তথ্য, ফাইল ও সার্ভার সেটিংস এক জায়গা থেকে পরিচালনা করুন।</p></div><span class="editor-step">01 / UPLOAD</span></div>
+<form id="videoForm" class="video-editor-form">
+<section class="editor-section"><div class="editor-section-title"><span class="editor-number">01</span><div><h3>ভিডিওর তথ্য</h3><p class="small">শিরোনাম ও ভিডিওর প্রাথমিক বিবরণ লিখুন।</p></div></div>
+<label for="vtitle">ভিডিওর নাম *</label><input id="vtitle" required maxlength="180" placeholder="ভিডিওর শিরোনাম লিখুন">
+<label for="vdescription">বর্ণনা</label><textarea id="vdescription" maxlength="5000" placeholder="ভিডিও সম্পর্কে বিস্তারিত লিখুন..."></textarea>
+<label for="vcategory">Category</label><select id="vcategory"></select>
+<div class="grid"><div><label for="vyear">Release Year</label><input id="vyear" type="number" min="1900" max="2100" placeholder="2026"></div><div><label for="vquality">Quality</label><select id="vquality"><option value="">নির্বাচন করুন</option><option>SD</option><option>HD</option><option>720p</option><option>1080p</option><option>4K</option></select></div><div><label for="vtype">Content Type</label><select id="vtype"><option value="movie">Movie</option><option value="series">Series</option><option value="live_tv">Live TV</option></select></div></div>
+</section>
+<section class="editor-section"><div class="editor-section-title"><span class="editor-number">02</span><div><h3>Thumbnail ও ভিডিও ফাইল</h3><p class="small">Thumbnail নির্বাচন করুন এবং ভিডিওর Source ঠিক করুন।</p></div></div>
+<label for="thumbnail">Thumbnail ছবি (ঐচ্ছিক)</label><input id="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
+<div id="thumbnailPreview" class="media-preview hidden"></div>
+<div class="source-picker"><label class="source-option"><input type="radio" name="videoSource" value="local" checked><span class="source-icon">⇧</span><span><b>Local Upload</b><small>মোবাইল বা কম্পিউটার থেকে ভিডিও ফাইল</small></span></label><label class="source-option"><input type="radio" name="videoSource" value="server"><span class="source-icon">▤</span><span><b>Server URL</b><small>নিজস্ব বা অন্য সার্ভারের ভিডিও লিংক</small></span></label><label class="source-option"><input type="radio" name="videoSource" value="embed"><span class="source-icon">⌘</span><span><b>Embed / HLS</b><small>Embed অথবা M3U8 স্ট্রিম</small></span></label></div>
+<div id="localSourceFields" class="source-fields"><label for="videofile">ভিডিও ফাইল নির্বাচন করুন</label><input id="videofile" type="file" accept="video/mp4,video/webm,video/quicktime"><p class="small">সমর্থিত ফরম্যাট: MP4, WebM, MOV · সর্বোচ্চ ৫০ MB</p><div id="videoFilePreview" class="file-preview hidden"></div></div>
+<div id="serverSourceFields" class="source-fields hidden"><label for="videourl">Direct MP4 / WebM URL</label><input id="videourl" type="url" placeholder="https://example.com/video.mp4"><label for="vserver1">Server 1 URL</label><input id="vserver1" type="url" placeholder="https://..."><label for="vserver2">Server 2 URL</label><input id="vserver2" type="url" placeholder="https://..."><label for="vbackup">Backup Server URL</label><input id="vbackup" type="url" placeholder="https://..."></div>
+<div id="embedSourceFields" class="source-fields hidden"><label for="vembed">Iframe Embed URL</label><input id="vembed" type="url" placeholder="https://..."><label for="vhls">HLS / M3U8 URL</label><input id="vhls" type="url" placeholder="https://.../playlist.m3u8"></div>
+<label for="vdownload">Download URL (ঐচ্ছিক)</label><input id="vdownload" type="url" placeholder="https://...">
+<div id="videoUploadStatus" class="upload-status hidden" role="status"><span class="upload-spinner"></span><span id="videoUploadStatusText">আপলোড প্রস্তুত হচ্ছে…</span></div>
+</section>
+<section class="editor-section"><div class="editor-section-title"><span class="editor-number">03</span><div><h3>প্রকাশ ও কনটেন্ট সেটিংস</h3><p class="small">ভিডিওর অবস্থা এবং অতিরিক্ত বৈশিষ্ট্য নির্বাচন করুন।</p></div></div>
+<label for="vstatus">প্রকাশের অবস্থা</label><select id="vstatus"><option value="published">Published</option><option value="pending">Pending</option><option value="hidden">Hidden</option></select>
+<div class="check-row"><label><input id="visFeatured" type="checkbox"> Featured</label><label><input id="visTrending" type="checkbox"> Trending</label><label><input id="visAdult" type="checkbox"> 18+ কনটেন্ট</label><label><input id="visSafe" type="checkbox" checked> Safe কনটেন্ট</label><label><input id="visLocked" type="checkbox"> Locked ভিডিও</label></div>
+</section>
+<div class="editor-submit-row"><button type="submit" id="videoSubmitButton">ভিডিও যোগ করুন</button><button type="button" id="cancelVideoEdit" class="secondary hidden">Edit বাতিল</button></div>
+</form></div>
+<div id="videos" class="tab panel hidden"><div class="video-management-heading"><div><span class="eyebrow">LIBRARY</span><h2>ভিডিও Manage</h2><p class="small">আপলোড করা ভিডিও খুঁজুন, Edit করুন, Publish বা Delete করুন।</p></div><button type="button" class="secondary" id="refreshVideoList">↻ Refresh</button></div><label for="videoSearch">ভিডিও খুঁজুন</label><input id="videoSearch" type="search" placeholder="ভিডিওর নাম লিখুন…"><div id="videoList" class="video-management-grid">লোড হচ্ছে…</div></div>
 <div id="videos" class="tab panel hidden"><h2>ভিডিও Manage</h2><label for="videoSearch">ভিডিও খুঁজুন</label><input id="videoSearch" type="search" placeholder="ভিডিওর নাম লিখুন…"><div id="videoList">লোড হচ্ছে…</div></div>
 <div id="comments" class="tab panel hidden"><h2>মন্তব্য Moderation</h2><label for="commentStatusFilter">মন্তব্যের অবস্থা</label><select id="commentStatusFilter"><option value="pending">অনুমোদনের অপেক্ষায়</option><option value="approved">অনুমোদিত</option><option value="rejected">Rejected</option></select><div id="adminCommentList" class="small">লোড হচ্ছে…</div></div>
 <div id="categories" class="tab panel hidden">
@@ -277,6 +312,27 @@ function activateTab(tab){
 }
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
 $('videoSearch').addEventListener('input',renderVideoList);
+
+function updateVideoSourceFields(){
+ const source=document.querySelector('input[name="videoSource"]:checked')?.value||'local';
+ $('localSourceFields').classList.toggle('hidden',source!=='local');
+ $('serverSourceFields').classList.toggle('hidden',source!=='server');
+ $('embedSourceFields').classList.toggle('hidden',source!=='embed');
+}
+document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.addEventListener('change',updateVideoSourceFields));
+$('videofile').addEventListener('change',()=>{
+ const file=$('videofile').files?.[0],box=$('videoFilePreview');
+ if(!file){box.classList.add('hidden');box.textContent='';return;}
+ box.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';box.classList.remove('hidden');
+});
+$('thumbnail').addEventListener('change',()=>{
+ const file=$('thumbnail').files?.[0],box=$('thumbnailPreview');
+ if(!file){box.classList.add('hidden');box.replaceChildren();return;}
+ const img=document.createElement('img');img.alt='Thumbnail preview';img.src=URL.createObjectURL(file);
+ box.replaceChildren(img);box.classList.remove('hidden');
+});
+updateVideoSourceFields();
+
 $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
 $('mobileMenuButton').addEventListener('click',()=>{$('sidebar').classList.add('open');$('drawerBackdrop').classList.add('show');});
 $('menuToggle').addEventListener('click',()=>{const open=!$('sidebar').classList.contains('open');$('quickMenu').classList.add('hidden');$('sidebar').classList.toggle('open',open);$('drawerBackdrop').classList.toggle('show',open);$('menuToggle').setAttribute('aria-expanded',String(open));});
@@ -359,7 +415,7 @@ async function loadVideos(){
   try{
     const rows=[];
     for(let offset=0;offset<1000000;offset+=1000){
-      const {data,error}=await db.from('videos').select('id,title,description,status,views,likes,created_at,thumbnail_url,release_year,quality,content_type,is_locked,is_featured,is_trending,is_adult,is_safe').order('created_at',{ascending:false}).range(offset,offset+999);
+      const {data,error}=await db.from('videos').select('id,title,description,status,views,likes,created_at,thumbnail_url,video_url,category_id,server_1_url,server_2_url,backup_server_url,embed_url,hls_url,download_url,release_year,quality,content_type,is_locked,is_featured,is_trending,is_adult,is_safe').order('created_at',{ascending:false}).range(offset,offset+999);
       if(error)throw error;
       const page=Array.isArray(data)?data:[];
       rows.push(...page);
@@ -413,7 +469,7 @@ async function editVideo(id){
   $('vembed').value=v.embed_url||'';$('vhls').value=v.hls_url||'';$('vdownload').value=v.download_url||'';
   $('vstatus').value=v.status||'pending';$('visAdult').checked=!!v.is_adult;$('visSafe').checked=!!v.is_safe;$('visLocked').checked=!!v.is_locked;
   $('visFeatured').checked=!!v.is_featured;$('visTrending').checked=!!v.is_trending;
-  $('videofile').value='';$('thumbnail').value='';$('videoSubmitButton').textContent='পরিবর্তন সংরক্ষণ করুন';$('cancelVideoEdit').classList.remove('hidden');
+  $('videofile').value='';$('thumbnail').value='';document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();$('videoFilePreview').classList.add('hidden');$('thumbnailPreview').classList.add('hidden');$('videoEditorTitle').textContent='ভিডিও Edit';$('videoSubmitButton').textContent='পরিবর্তন সংরক্ষণ করুন';$('cancelVideoEdit').classList.remove('hidden');
   activateTab('upload');window.scrollTo({top:0,behavior:'smooth'});
 }
 let editingLiveId=null,liveCache=[];
@@ -555,7 +611,7 @@ $('videoForm').addEventListener('submit',async e=>{
   if(thumb&&thumb.size>5*1024*1024){note('Thumbnail ছবি ৫ MB-এর বেশি হতে পারবে না।',true);return;}
   const submitButton=$('videoSubmitButton');
   if(submitButton.disabled)return;
-  submitButton.disabled=true;submitButton.textContent='সংরক্ষণ হচ্ছে…';
+  submitButton.disabled=true;submitButton.textContent='সংরক্ষণ হচ্ছে…';$('videoUploadStatus').classList.remove('hidden');$('videoUploadStatusText').textContent='ফাইল ও ভিডিওর তথ্য সংরক্ষণ হচ্ছে…';
   const uploadedAssets=[];
   try{
     let thumbnail_url=editingVideoOriginal?.thumbnail_url||null, video_url=external||editingVideoOriginal?.video_url||null;
@@ -578,7 +634,7 @@ $('videoForm').addEventListener('submit',async e=>{
     const values={title,description:$('vdescription').value.trim(),category_id:$('vcategory').value||null,thumbnail_url,video_url,status:$('vstatus').value,is_adult:$('visAdult').checked,is_safe:$('visSafe').checked,is_locked:$('visLocked').checked,release_year:year,quality:$('vquality').value||null,content_type:$('vtype').value,server_1_url:$('vserver1').value.trim()||null,server_2_url:$('vserver2').value.trim()||null,backup_server_url:$('vbackup').value.trim()||null,embed_url:$('vembed').value.trim()||null,hls_url:$('vhls').value.trim()||null,download_url:$('vdownload').value.trim()||null,is_featured:$('visFeatured').checked,is_trending:$('visTrending').checked};
     const result=editingVideoId?await db.from('videos').update(values).eq('id',editingVideoId):await db.from('videos').insert(values);
     if(result.error)throw result.error;
-    editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
+    editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoEditorTitle').textContent='ভিডিও আপলোড';document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();$('videoFilePreview').classList.add('hidden');$('thumbnailPreview').classList.add('hidden');$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');
     note('ভিডিওর তথ্য সংরক্ষণ হয়েছে।');await loadAll();
   }catch(err){
     if(uploadedAssets.length){
@@ -594,10 +650,10 @@ $('videoForm').addEventListener('submit',async e=>{
     }
     note('ভিডিও সংরক্ষণ হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা')+(uploadedAssets.length?'। অস্থায়ীভাবে Upload হওয়া ফাইল মুছে ফেলার চেষ্টা করা হয়েছে.':''),true);
   }
-  finally{submitButton.disabled=false;submitButton.textContent=editingVideoId?'পরিবর্তন সংরক্ষণ করুন':'ভিডিও যোগ করুন';}
+  finally{$('videoUploadStatus').classList.add('hidden');submitButton.disabled=false;submitButton.textContent=editingVideoId?'পরিবর্তন সংরক্ষণ করুন':'ভিডিও যোগ করুন';}
 });
 $('cancelVideoEdit').addEventListener('click',()=>{
- editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');note('Edit বাতিল হয়েছে।');
+ editingVideoId=null;editingVideoOriginal=null;$('videoForm').reset();$('videoEditorTitle').textContent='ভিডিও আপলোড';document.querySelector('input[name="videoSource"][value="local"]').checked=true;updateVideoSourceFields();$('videoFilePreview').classList.add('hidden');$('thumbnailPreview').classList.add('hidden');$('videoSubmitButton').textContent='ভিডিও যোগ করুন';$('cancelVideoEdit').classList.add('hidden');note('Edit বাতিল হয়েছে।');
 });
 $('categoryForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('catname').value.trim();if(!name)return;
