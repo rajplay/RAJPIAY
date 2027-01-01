@@ -195,8 +195,8 @@ window.rajPlayCloseSidebar=function(){
 <label for="quickVideoTitle">টাইটেল *</label><input id="quickVideoTitle" maxlength="180" placeholder="যেমন: নতুন বাংলা মুভি" required>
 <label for="quickVideoCategory">ক্যাটাগরি</label><select id="quickVideoCategory"><option value="">ক্যাটাগরি সিলেক্ট করুন</option></select>
 <label>ভিডিও থাম্বনেইল</label><div class="reference-upload-box reference-thumbnail-box" id="quickThumbnailBox"><svg class="reference-upload-icon reference-image-icon" id="quickThumbnailIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><path d="m4.5 18 5.2-5.4 3.2 3 2.3-2.2 4.3 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><img id="quickThumbnailPreview" class="reference-thumbnail-preview hidden" alt="নির্বাচিত থাম্বনেইল প্রিভিউ"><span id="quickThumbnailText">থাম্বনেইল সেট করতে এখানে ক্লিক করুন</span><input id="quickVideoThumbnail" type="file" accept="image/jpeg,image/png,image/webp" aria-label="থাম্বনেইল ফাইল নির্বাচন করুন"></div>
-<label>ভিডিও ফাইল বা লিংক</label><button type="button" class="reference-upload-box reference-video-box" id="quickVideoFileBox" aria-expanded="false" aria-controls="uploadMethodPicker"><span class="reference-upload-icon" aria-hidden="true">▶</span><span id="quickVideoFileText">ভিডিও ফাইল বা লিংক সেট করতে এখানে ক্লিক করুন</span><small id="quickVideoFileHint">Telegram · Local Server · Website Embed / Direct URL</small></button>
-<p class="small">ভিডিওর উৎস নির্বাচন করলে শুধু সেই পদ্ধতির প্রয়োজনীয় ফর্ম খুলবে।</p>
+<label>ভিডিও ফাইল বা লিংক</label><button type="button" class="reference-upload-box reference-video-box" id="quickVideoFileBox" aria-expanded="false" aria-controls="uploadMethodPicker"><span class="reference-upload-icon" aria-hidden="true">▶</span><span id="quickVideoFileText">ভিডিও ফাইল বা লিংক সেট করতে এখানে ক্লিক করুন</span><small id="quickVideoFileHint" class="hidden"></small></button>
+<p id="uploadMethodHint" class="small hidden">ভিডিওর উৎস নির্বাচন করুন। একটি পদ্ধতি বেছে নিলে শুধু সেই পদ্ধতির ফর্ম খুলবে।</p>
 <div class="upload-method-picker hidden" id="uploadMethodPicker" aria-hidden="true"><label class="upload-method-card"><input type="radio" name="videoSource" value="telegram"><span class="method-choice"></span><span class="method-icon telegram-icon">➤</span><span class="method-copy"><b>1. Telegram Server</b><small>Telegram Message ID ও Direct URL দিয়ে ভিডিও যুক্ত করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="local"><span class="method-choice"></span><span class="method-icon local-icon">▤</span><span class="method-copy"><b>2. Local Server</b><small>মোবাইল থেকে ভিডিও ফাইল আপলোড করুন</small></span></label><label class="upload-method-card"><input type="radio" name="videoSource" value="embed"><span class="method-choice"></span><span class="method-icon embed-icon">&lt;/&gt;</span><span class="method-copy"><b>3. Website Embed / Direct URL</b><small>ভিডিও URL অথবা Embed Code দিন</small></span></label></div>
 <form id="videoForm" class="video-editor-form">
 
@@ -440,7 +440,9 @@ function updateVideoSourceFields(){
  $('selectedUploadSection').classList.toggle('hidden',!source);
  $('selectedUploadForm').classList.toggle('hidden',!source);
  $('uploadMethodPicker').classList.toggle('hidden',!!source);
- $('uploadMethodPicker').setAttribute('aria-hidden',String(!!source));
+ $('uploadMethodHint').classList.toggle('hidden',!!source||$('uploadMethodPicker').classList.contains('hidden'));
+ $('quickVideoFileHint').classList.add('hidden');
+ $('uploadMethodPicker').setAttribute('aria-hidden',String(!!source||$('uploadMethodPicker').classList.contains('hidden')));
  $('quickVideoFileBox').setAttribute('aria-expanded',String(!source&&!$('uploadMethodPicker').classList.contains('hidden')));
  $('telegramSourceFields').classList.toggle('hidden',source!=='telegram');
  $('localSourceFields').classList.toggle('hidden',source!=='local');
@@ -453,7 +455,7 @@ document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.addE
 function toggleVideoAdIntervalFields(){const enabled=$('videoAdIntervalEnabled').checked;$('videoAdIntervalFields').classList.toggle('hidden',!enabled);}
 $('videoAdIntervalEnabled').addEventListener('change',toggleVideoAdIntervalFields);
 $('telegramVideoUrl').addEventListener('input',()=>$('videourl').value=$('telegramVideoUrl').value.trim());
-$('changeUploadMethod').addEventListener('click',()=>{document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.checked=false);updateVideoSourceFields();$('uploadMethodPicker').classList.remove('hidden');$('uploadMethodPicker').setAttribute('aria-hidden','false');$('quickVideoFileBox').setAttribute('aria-expanded','true');$('uploadMethodPicker').scrollIntoView({behavior:'smooth',block:'center'});});
+$('changeUploadMethod').addEventListener('click',()=>{document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.checked=false);updateVideoSourceFields();$('uploadMethodPicker').classList.remove('hidden');$('uploadMethodHint').classList.remove('hidden');$('uploadMethodPicker').setAttribute('aria-hidden','false');$('quickVideoFileBox').setAttribute('aria-expanded','true');$('uploadMethodPicker').scrollIntoView({behavior:'smooth',block:'center'});});
 $('videofile').addEventListener('change',()=>{
  const file=$('videofile').files?.[0],box=$('videoFilePreview');
  if(!file){box.classList.add('hidden');box.textContent='';return;}
@@ -498,6 +500,7 @@ $('quickVideoFileBox').addEventListener('click',()=>{
  if(source){$('selectedUploadForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
  const picker=$('uploadMethodPicker');
  picker.classList.remove('hidden');picker.setAttribute('aria-hidden','false');
+ $('uploadMethodHint').classList.remove('hidden');
  $('quickVideoFileBox').setAttribute('aria-expanded','true');
  picker.scrollIntoView({behavior:'smooth',block:'center'});
 });
