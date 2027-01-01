@@ -205,7 +205,25 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 
 <div id="users" class="tab panel hidden"><h2>User Management</h2><p class="small">শুধু Admin অনুমোদিত সার্ভার ফাংশনের মাধ্যমে অ্যাকাউন্ট তালিকা ও Block/Unblock হবে। Admin account এখানে block করা যাবে না।</p><div class="row"><input id="userSearch" type="search" placeholder="এই পৃষ্ঠায় ইমেইল দিয়ে খুঁজুন"><button id="reloadUsers" type="button" class="secondary">Refresh</button></div><div id="userList" class="small">লোড হচ্ছে…</div><div class="row" style="margin-top:12px"><button id="prevUsers" class="secondary" type="button" disabled>আগের পৃষ্ঠা</button><span id="userPageLabel" class="small" style="text-align:center">পৃষ্ঠা ১</span><button id="nextUsers" class="secondary" type="button" disabled>পরের পৃষ্ঠা</button></div></div>
 <div id="reports" class="tab panel hidden"><h2>Reports & Statistics</h2><p class="small">বর্তমান ডেটাবেস থেকে হিসাব। তারিখভিত্তিক visitor/device tracking এখনো নেই।</p><div class="grid"><div class="stat">মোট ভিডিও<b id="rVideos">—</b></div><div class="stat">Published<b id="rPublished">—</b></div><div class="stat">মোট Views<b id="rViews">—</b></div><div class="stat">মোট Likes<b id="rLikes">—</b></div><div class="stat">Categories<b id="rCats">—</b></div><div class="stat">Active Live<b id="rLive">—</b></div></div><button id="reloadReports" type="button" class="secondary">রিপোর্ট Refresh</button></div>
-<div id="settings" class="tab panel hidden"><h2>Site Settings</h2><p class="small">এই মানগুলো site_settings টেবিলে সংরক্ষণ হবে এবং Public Website-এ প্রয়োগ হবে।</p><form id="siteSettingsForm"><label>সাইটের নাম</label><input id="siteTitle" maxlength="80"><label>Welcome / Announcement Notice</label><textarea id="welcomeNotice" maxlength="1000"></textarea><label>Telegram Link</label><input id="telegramLink" type="url" placeholder="https://t.me/..."><label>WhatsApp Link</label><input id="whatsappLink" type="url" placeholder="https://wa.me/..."><button type="submit">Settings সংরক্ষণ</button></form></div>
+<div id="settings" class="tab panel hidden">
+<h2>Website Design Studio</h2><p class="small">এখান থেকে Public Website-এর রং, টাইপোগ্রাফি, কার্ডের আকৃতি ও অতিরিক্ত CSS নিয়ন্ত্রণ করুন। Preview করে Save করুন।</p>
+<form id="siteSettingsForm">
+<section class="editor-section"><div class="editor-section-title"><span class="editor-number">01</span><div><h3>সাইট পরিচিতি</h3><p class="small">সাইটের নাম ও ঘোষণা</p></div></div>
+<label>সাইটের নাম</label><input id="siteTitle" maxlength="80"><label>Welcome / Announcement Notice</label><textarea id="welcomeNotice" maxlength="1000"></textarea>
+<div class="grid"><div><label>Telegram Link</label><input id="telegramLink" type="url" placeholder="https://t.me/..."></div><div><label>WhatsApp Link</label><input id="whatsappLink" type="url" placeholder="https://wa.me/..."></div></div></section>
+<section class="editor-section"><div class="editor-section-title"><span class="editor-number">02</span><div><h3>রং ও থিম</h3><p class="small">পাবলিক সাইটের প্রধান রং নির্বাচন করুন</p></div></div>
+<div class="grid"><div><label>Page Background</label><input id="designBg" type="color" value="#050505"></div><div><label>Card Background</label><input id="designCard" type="color" value="#111319"></div><div><label>Text Color</label><input id="designText" type="color" value="#f5f5f7"></div><div><label>Accent Color</label><input id="designAccent" type="color" value="#ff0750"></div></div></section>
+<section class="editor-section"><div class="editor-section-title"><span class="editor-number">03</span><div><h3>লেআউট ও লেখা</h3><p class="small">কার্ডের কোণা ও লেখার মাপ</p></div></div>
+<label>কার্ডের Border Radius: <b id="designRadiusLabel">17px</b></label><input id="designRadius" type="range" min="0" max="36" value="17">
+<label>Base Font Size: <b id="designFontLabel">15px</b></label><input id="designFont" type="range" min="12" max="20" value="15">
+</section>
+<section class="editor-section"><div class="editor-section-title"><span class="editor-number">04</span><div><h3>Advanced Custom CSS</h3><p class="small">অভিজ্ঞ হলে অতিরিক্ত CSS লিখে আরও ডিজাইন বদলাতে পারবেন। JavaScript এখানে চলবে না।</p></div></div>
+<textarea id="designCss" maxlength="12000" placeholder="উদাহরণ: .hero { border-radius: 18px; }"></textarea>
+</section>
+<section class="editor-section"><h3>আগের Site Settings</h3><p class="small">সাইটের নাম, ঘোষণা ও যোগাযোগের লিংক আগের মতোই রাখা হয়েছে।</p></section>
+<div class="row"><button type="submit">Save & Publish Design</button><button type="button" class="secondary" id="designReset">ডিফল্ট ডিজাইন</button></div>
+<p class="small">নোট: এই কন্ট্রোলগুলো রং, ফন্ট, কার্ড ও CSS পরিবর্তন করে। Header/Menu/Section-এর কাঠামো বদলানোর পূর্ণ visual editor এখনো এতে নেই।</p>
+</form></div>
 <div id="account" class="tab panel hidden"><h2>Admin Account</h2><p class="small">বর্তমান Admin account-এর ইমেইল ও পাসওয়ার্ড পরিচালনা।</p><label>লগইন ইমেইল</label><input id="adminEmail" readonly><form id="passwordForm"><label>নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" required><label>নতুন পাসওয়ার্ড আবার লিখুন</label><input id="confirmAdminPassword" type="password" minlength="12" autocomplete="new-password" required><button type="submit">পাসওয়ার্ড পরিবর্তন</button></form></div>
 
 </main>
@@ -794,18 +812,21 @@ async function loadReports(){
   }catch(err){ids.forEach(id=>$(id).textContent='—');note('রিপোর্ট লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
 }
 $('reloadReports').addEventListener('click',()=>runAdminAction($('reloadReports'),loadReports,'রিপোর্ট Refresh করা যায়নি'));
-const settingKeys=['site_title','welcome_notice','telegram_url','whatsapp_url'];
+const settingKeys=['site_title','welcome_notice','telegram_url','whatsapp_url','design_bg','design_card','design_text','design_accent','design_radius','design_font','design_css'];
 async function loadSiteSettings(){
  const form=$('siteSettingsForm');form.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
  try{
   const {data,error}=await db.from('site_settings').select('setting_name,setting_value').in('setting_name',settingKeys);
   if(error)throw error;
   const m=Object.fromEntries((data||[]).map(x=>[x.setting_name,x.setting_value]));
-  $('siteTitle').value=m.site_title||'RAJPIAY';$('welcomeNotice').value=m.welcome_notice||'';$('telegramLink').value=m.telegram_url||'';$('whatsappLink').value=m.whatsapp_url||'';
+  $('siteTitle').value=m.site_title||'RAJPIAY';$('welcomeNotice').value=m.welcome_notice||'';$('telegramLink').value=m.telegram_url||'';$('whatsappLink').value=m.whatsapp_url||'';$('designBg').value=m.design_bg||'#050505';$('designCard').value=m.design_card||'#111319';$('designText').value=m.design_text||'#f5f5f7';$('designAccent').value=m.design_accent||'#ff0750';$('designRadius').value=m.design_radius||'17';$('designFont').value=m.design_font||'15';$('designCss').value=m.design_css||'';updateDesignLabels();
   note('Site Settings লোড হয়েছে।');
  }catch(err){note('Site Settings লোড হয়নি: '+(err?.message||'নেটওয়ার্ক সমস্যা'),true);}
  finally{form.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);}
 }
+function updateDesignLabels(){$('designRadiusLabel').textContent=$('designRadius').value+'px';$('designFontLabel').textContent=$('designFont').value+'px';}
+['designRadius','designFont'].forEach(id=>$(id).addEventListener('input',updateDesignLabels));
+$('designReset').addEventListener('click',()=>{if(!confirm('ডিজাইন সেটিংস ডিফল্ট করবেন?'))return;$('designBg').value='#050505';$('designCard').value='#111319';$('designText').value='#f5f5f7';$('designAccent').value='#ff0750';$('designRadius').value='17';$('designFont').value='15';$('designCss').value='';updateDesignLabels();note('ডিফল্ট মান বসানো হয়েছে। Save & Publish চাপলে কার্যকর হবে।');});
 $('siteSettingsForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const title=$('siteTitle').value.trim(),notice=$('welcomeNotice').value.trim(),telegram=$('telegramLink').value.trim(),whatsapp=$('whatsappLink').value.trim();
@@ -813,7 +834,7 @@ $('siteSettingsForm').addEventListener('submit',async e=>{
  if(telegram&&!isSafeHttpsUrl(telegram)){note('Telegram URL অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
  if(whatsapp&&!isSafeHttpsUrl(whatsapp)){note('WhatsApp URL অবশ্যই বৈধ HTTPS URL হতে হবে।',true);return;}
  if(telegram.length>2048||whatsapp.length>2048){note('সামাজিক যোগাযোগের URL ২০৪৮ অক্ষরের মধ্যে রাখুন।',true);return;}
- const values=[{setting_name:'site_title',setting_value:title},{setting_name:'welcome_notice',setting_value:notice},{setting_name:'telegram_url',setting_value:telegram},{setting_name:'whatsapp_url',setting_value:whatsapp}];
+ const values=[{setting_name:'site_title',setting_value:title},{setting_name:'welcome_notice',setting_value:notice},{setting_name:'telegram_url',setting_value:telegram},{setting_name:'whatsapp_url',setting_value:whatsapp},{setting_name:'design_bg',setting_value:$('designBg').value},{setting_name:'design_card',setting_value:$('designCard').value},{setting_name:'design_text',setting_value:$('designText').value},{setting_name:'design_accent',setting_value:$('designAccent').value},{setting_name:'design_radius',setting_value:$('designRadius').value},{setting_name:'design_font',setting_value:$('designFont').value},{setting_name:'design_css',setting_value:$('designCss').value}];
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
  button.disabled=true;const original=button.textContent;button.textContent='সংরক্ষণ হচ্ছে…';
  try{const {error}=await db.from('site_settings').upsert(values,{onConflict:'setting_name'});if(error)throw error;
