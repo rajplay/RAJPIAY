@@ -435,29 +435,36 @@ function activateTab(tab){
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
 $('videoSearch').addEventListener('input',renderVideoList);
 
+function setVideoUploadStage(stage){
+ const source=document.querySelector('input[name="videoSource"]:checked')?.value||'';
+ const showTrigger=stage==='trigger';
+ const showMethods=stage==='methods';
+ const showSelected=stage==='selected'&&!!source;
+ $('quickVideoFileBox').classList.toggle('hidden',!showTrigger);
+ $('uploadMethodHint').classList.toggle('hidden',!showMethods);
+ $('uploadMethodPicker').classList.toggle('hidden',!showMethods);
+ $('selectedUploadSection').classList.toggle('hidden',!showSelected);
+ $('selectedUploadForm').classList.toggle('hidden',!showSelected);
+ $('quickVideoFileBox').setAttribute('aria-expanded',String(showMethods));
+ $('uploadMethodPicker').setAttribute('aria-hidden',String(!showMethods));
+ $('telegramSourceFields').classList.toggle('hidden',source!=='telegram'||!showSelected);
+ $('localSourceFields').classList.toggle('hidden',source!=='local'||!showSelected);
+ $('serverSourceFields').classList.add('hidden');
+ $('embedSourceFields').classList.toggle('hidden',source!=='embed'||!showSelected);
+ $('downloadUrlField').classList.toggle('hidden',source!=='embed'||!showSelected);
+ if(source==='telegram')$('videourl').value=$('telegramVideoUrl').value.trim();
+}
 function updateVideoSourceFields(){
  const source=document.querySelector('input[name="videoSource"]:checked')?.value||'';
  const pickerOpen=!$('uploadMethodPicker').classList.contains('hidden');
- $('selectedUploadSection').classList.toggle('hidden',!source);
- $('selectedUploadForm').classList.toggle('hidden',!source);
- $('uploadMethodPicker').classList.toggle('hidden',!!source);
- $('uploadMethodHint').classList.toggle('hidden',!!source||!pickerOpen);
- $('quickVideoFileHint').classList.add('hidden');
- $('uploadMethodPicker').setAttribute('aria-hidden',String(!!source||!pickerOpen));
- $('quickVideoFileBox').classList.toggle('hidden',!!source||pickerOpen);
- $('quickVideoFileBox').setAttribute('aria-expanded',String(pickerOpen&&!source));
- $('telegramSourceFields').classList.toggle('hidden',source!=='telegram');
- $('localSourceFields').classList.toggle('hidden',source!=='local');
- $('serverSourceFields').classList.add('hidden');
- $('embedSourceFields').classList.toggle('hidden',source!=='embed');
- $('downloadUrlField').classList.toggle('hidden',source!=='embed');
- if(source==='telegram')$('videourl').value=$('telegramVideoUrl').value.trim();
+ setVideoUploadStage(source?'selected':pickerOpen?'methods':'trigger');
 }
 document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.addEventListener('change',updateVideoSourceFields));
 function toggleVideoAdIntervalFields(){const enabled=$('videoAdIntervalEnabled').checked;$('videoAdIntervalFields').classList.toggle('hidden',!enabled);}
 $('videoAdIntervalEnabled').addEventListener('change',toggleVideoAdIntervalFields);
 $('telegramVideoUrl').addEventListener('input',()=>$('videourl').value=$('telegramVideoUrl').value.trim());
-$('changeUploadMethod').addEventListener('click',()=>{document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.checked=false);$('uploadMethodPicker').classList.remove('hidden');$('uploadMethodHint').classList.remove('hidden');updateVideoSourceFields();$('uploadMethodPicker').setAttribute('aria-hidden','false');$('uploadMethodPicker').scrollIntoView({behavior:'smooth',block:'center'});});
+$('changeUploadMethod').addEventListener('click',()=>{document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.checked=false);setVideoUploadStage('methods');$('uploadMethodPicker').scrollIntoView({behavior:'smooth',block:'center'});});
+setVideoUploadStage('trigger');
 $('videofile').addEventListener('change',()=>{
  const file=$('videofile').files?.[0],box=$('videoFilePreview');
  if(!file){box.classList.add('hidden');box.textContent='';return;}
@@ -498,17 +505,11 @@ $('quickVideoThumbnail').addEventListener('change',()=>{
  }
 });
 $('quickVideoFileBox').addEventListener('click',()=>{
- const source=document.querySelector('input[name="videoSource"]:checked')?.value||'';
- if(source){$('selectedUploadForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
- const picker=$('uploadMethodPicker');
- picker.classList.remove('hidden');picker.setAttribute('aria-hidden','false');
- $('uploadMethodHint').classList.remove('hidden');
- $('quickVideoFileBox').classList.add('hidden');
- $('quickVideoFileBox').setAttribute('aria-expanded','true');
- picker.scrollIntoView({behavior:'smooth',block:'center'});
+ setVideoUploadStage('methods');
+ $('uploadMethodPicker').scrollIntoView({behavior:'smooth',block:'center'});
 });
 document.querySelectorAll('input[name="videoSource"]').forEach(input=>input.addEventListener('change',()=>{
- updateVideoSourceFields();
+ setVideoUploadStage('selected');
  $('selectedUploadForm').scrollIntoView({behavior:'smooth',block:'center'});
 }));
 $('addNewVideo').addEventListener('click',()=>activateTab('upload'));
