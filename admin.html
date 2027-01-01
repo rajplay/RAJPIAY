@@ -398,7 +398,7 @@ function activateTab(tab){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!==tab));
   const titles={dashboard:'Dashboard',upload:'ভিডিও Upload',videos:'ভিডিও Manage',categories:'Category Manage',live:'Live Management',ads:'Ad Control',users:'User Management',reports:'Reports & Statistics',settings:'Site Settings',account:'Admin Account',comments:'Comments Moderation'};
   $('pageHeading').textContent=titles[tab]||'Dashboard';
-  $('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');$('menuToggle').setAttribute('aria-expanded','false');
+  $('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('show');$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');
   if(tab==='users') loadUsers();
   if(tab==='comments') loadAdminComments();
   if(tab==='reports') loadReports();
