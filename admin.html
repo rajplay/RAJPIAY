@@ -71,6 +71,15 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 .video-management-heading{align-items:center}
 @media(max-width:650px){.video-editor-heading h2,.video-management-heading h2{font-size:21px}.editor-section{padding:14px}.source-picker{grid-template-columns:1fr}.source-option{padding:11px}.video-management-grid{grid-template-columns:1fr}.video-management-grid .video-actions button{min-width:calc(50% - 6px)}}
 
+
+/* Six-item mobile bottom navigation matching the supplied reference */
+@media(max-width:850px){
+  .mobile-nav{min-height:82px;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 5px;gap:0;border-radius:22px;border-color:#26364c;background:rgba(8,15,27,.98);box-shadow:0 12px 34px #000b}
+  .mobile-nav button{flex:1 1 0;width:16.666%;min-width:0;padding:7px 1px;gap:7px;font-size:10px;letter-spacing:-.15px}
+  .mobile-nav button span:first-child{font-size:25px;line-height:1;height:26px;display:grid;place-items:center}
+  .mobile-nav button span:last-child{font-size:10px;line-height:1.1}
+  body{padding-bottom:118px}
+}
 </style>
 </head>
 <body>
@@ -205,8 +214,11 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 </section>
 <nav class="mobile-nav" id="mobileNav" aria-label="Admin navigation">
 <button type="button" data-tab="dashboard" class="active"><span>⌂</span><span>HOME</span></button>
-<button type="button" data-tab="videos"><span>▣</span><span>VIDEO</span></button>
-<button type="button" id="mobileMenuButton"><span>☰</span><span>MENU</span></button>
+<button type="button" data-tab="upload"><span>☁</span><span>Upload</span></button>
+<button type="button" data-tab="videos"><span>▣</span><span>Video</span></button>
+<button type="button" data-tab="live"><span>♧</span><span>Live</span></button>
+<button type="button" data-tab="categories"><span>◇</span><span>Category</span></button>
+<button type="button" data-tab="settings"><span>⚙</span><span>Settings</span></button>
 </nav>
 </main>
 <script>
