@@ -45,7 +45,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 .reference-upload-form label{color:#8eece1;text-align:center;font-weight:750;margin:16px 0 9px}
 .reference-upload-form input:not([type=file]),.reference-upload-form select{min-height:56px;border-radius:15px;background:#0d172b;border-color:#263b58;text-align:left}
 .reference-upload-box{position:relative;min-height:112px;border:1px dashed #536681;border-radius:16px;background:#0b1426;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;color:#c4d0e1;overflow:hidden}
-.reference-upload-icon{font-size:28px;color:#91a6c5}
+.reference-upload-icon{font-size:28px;color:#91a6c5}.reference-image-icon{width:34px;height:34px;flex:0 0 34px}.reference-thumbnail-box{min-height:150px}.reference-thumbnail-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:15px;z-index:0}.reference-thumbnail-box #quickThumbnailText{position:relative;z-index:1;padding:6px 10px;border-radius:9px;background:#07111dcc;color:#e5efff}.reference-thumbnail-box.has-preview #quickThumbnailIcon{display:none}.reference-thumbnail-box.has-preview #quickThumbnailText{background:#07111dbb}
 .reference-upload-box input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .reference-upload-continue{width:100%;margin-top:18px;min-height:50px}
 /* Video upload/editor redesign — scoped to upload and video management only */
@@ -145,7 +145,7 @@ label{display:block;color:#a7b7cc;font-size:13px;margin:15px 0 7px}.check-row{di
 <div class="editor-section-title"><span class="editor-number">NEW</span><div><h3 id="referenceUploadTitle">নতুন ভিডিও আপলোড করুন</h3><p class="small">ভিডিওর নাম, ক্যাটাগরি, থাম্বনেইল এবং ভিডিও ফাইল বা লিংক দিন।</p></div></div>
 <label for="quickVideoTitle">টাইটেল *</label><input id="quickVideoTitle" maxlength="180" placeholder="যেমন: নতুন বাংলা মুভি" required>
 <label for="quickVideoCategory">ক্যাটাগরি</label><select id="quickVideoCategory"><option value="">ক্যাটাগরি সিলেক্ট করুন</option></select>
-<label for="quickVideoThumbnail">ভিডিও থাম্বনেইল</label><div class="reference-upload-box"><span class="reference-upload-icon">▧</span><span>থাম্বনেইল সেট করতে এখানে ক্লিক করুন</span><input id="quickVideoThumbnail" type="file" accept="image/jpeg,image/png,image/webp" aria-label="ভিডিও থাম্বনেইল নির্বাচন করুন"></div>
+<label for="quickVideoThumbnail">ভিডিও থাম্বনেইল</label><div class="reference-upload-box reference-thumbnail-box" id="quickThumbnailBox"><svg class="reference-upload-icon reference-image-icon" id="quickThumbnailIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><path d="m4.5 18 5.2-5.4 3.2 3 2.3-2.2 4.3 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><img id="quickThumbnailPreview" class="reference-thumbnail-preview hidden" alt="নির্বাচিত থাম্বনেইল প্রিভিউ"><span id="quickThumbnailText">থাম্বনেইল সেট করতে এখানে ক্লিক করুন</span><input id="quickVideoThumbnail" type="file" accept="image/jpeg,image/png,image/webp" aria-label="ভিডিও থাম্বনেইল নির্বাচন করুন"></div>
 <label for="quickVideoFile">ভিডিও ফাইল</label><div class="reference-upload-box"><span class="reference-upload-icon">▶</span><span id="quickVideoFileLabel">ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন</span><input id="quickVideoFile" type="file" accept="video/mp4,video/webm" aria-label="ভিডিও ফাইল নির্বাচন করুন"></div>
 <label for="quickVideoUrl">অথবা ভিডিও লিংক</label><input id="quickVideoUrl" type="url" placeholder="https://example.com/video.mp4">
 <button type="button" id="quickVideoContinue" class="reference-upload-continue">নিচের সার্ভার অপশনসহ আপলোড চালিয়ে যান</button>
@@ -395,7 +395,7 @@ function copyQuickFile(sourceId,targetId){
 }
 $('quickVideoTitle').addEventListener('input',()=>$('vtitle').value=$('quickVideoTitle').value);
 $('quickVideoCategory').addEventListener('change',()=>$('vcategory').value=$('quickVideoCategory').value);
-$('quickVideoThumbnail').addEventListener('change',()=>copyQuickFile('quickVideoThumbnail','thumbnail'));
+let quickThumbnailObjectUrl='';\n$('quickVideoThumbnail').addEventListener('change',()=>{\n const file=$('quickVideoThumbnail').files?.[0],box=$('quickThumbnailBox'),preview=$('quickThumbnailPreview');\n if(quickThumbnailObjectUrl){URL.revokeObjectURL(quickThumbnailObjectUrl);quickThumbnailObjectUrl='';}\n if(file){quickThumbnailObjectUrl=URL.createObjectURL(file);preview.src=quickThumbnailObjectUrl;preview.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='ছবি পরিবর্তন করতে এখানে ক্লিক করুন';}\n else{preview.removeAttribute('src');preview.classList.add('hidden');box.classList.remove('has-preview');$('quickThumbnailText').textContent='থাম্বনেইল সেট করতে এখানে ক্লিক করুন';}\n copyQuickFile('quickVideoThumbnail','thumbnail');\n});
 $('quickVideoFile').addEventListener('change',()=>{
  const file=$('quickVideoFile').files?.[0];
  $('quickVideoFileLabel').textContent=file?file.name:'ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';
