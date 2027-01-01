@@ -314,7 +314,7 @@ window.__rajPlayLogin = async function(form){
 
   e.preventDefault();
   e.stopPropagation();
-  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+  const button=form.querySelector('button[type="submit"]');
   const emailInput=$('email'),passwordInput=$('password');
   const submittedEmail=emailInput.value.trim(),submittedPassword=passwordInput.value;
   if(button.disabled)return;
