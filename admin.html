@@ -413,7 +413,14 @@ function copyQuickFile(sourceId,targetId){
 }
 $('quickVideoTitle').addEventListener('input',()=>$('vtitle').value=$('quickVideoTitle').value);
 $('quickVideoCategory').addEventListener('change',()=>$('vcategory').value=$('quickVideoCategory').value);
-let quickThumbnailObjectUrl='';\n$('quickVideoThumbnail').addEventListener('change',()=>{\n const file=$('quickVideoThumbnail').files?.[0],box=$('quickThumbnailBox'),preview=$('quickThumbnailPreview');\n if(quickThumbnailObjectUrl){URL.revokeObjectURL(quickThumbnailObjectUrl);quickThumbnailObjectUrl='';}\n if(file){quickThumbnailObjectUrl=URL.createObjectURL(file);preview.src=quickThumbnailObjectUrl;preview.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='ছবি পরিবর্তন করতে এখানে ক্লিক করুন';}\n else{preview.removeAttribute('src');preview.classList.add('hidden');box.classList.remove('has-preview');$('quickThumbnailText').textContent='থাম্বনেইল সেট করতে এখানে ক্লিক করুন';}\n copyQuickFile('quickVideoThumbnail','thumbnail');\n});
+let quickThumbnailObjectUrl='';
+$('quickVideoThumbnail').addEventListener('change',()=>{
+ const file=$('quickVideoThumbnail').files?.[0],box=$('quickThumbnailBox'),preview=$('quickThumbnailPreview');
+ if(quickThumbnailObjectUrl){URL.revokeObjectURL(quickThumbnailObjectUrl);quickThumbnailObjectUrl='';}
+ if(file){quickThumbnailObjectUrl=URL.createObjectURL(file);preview.src=quickThumbnailObjectUrl;preview.classList.remove('hidden');box.classList.add('has-preview');$('quickThumbnailText').textContent='ছবি পরিবর্তন করতে এখানে ক্লিক করুন';}
+ else{preview.removeAttribute('src');preview.classList.add('hidden');box.classList.remove('has-preview');$('quickThumbnailText').textContent='থাম্বনেইল সেট করতে এখানে ক্লিক করুন';}
+ copyQuickFile('quickVideoThumbnail','thumbnail');
+});
 $('quickVideoFile').addEventListener('change',()=>{
  const file=$('quickVideoFile').files?.[0];
  $('quickVideoFileLabel').textContent=file?file.name:'ভিডিও ফাইল সেট করতে এখানে ক্লিক করুন';
