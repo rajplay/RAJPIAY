@@ -452,8 +452,11 @@ async function refreshUser(){
   $('authBtn').textContent='Login / Signup';
  }
 }
-$('searchToggle').onclick=()=>{const wrap=$('searchWrap');const field=$('search');const opening=!wrap.classList.contains('active');wrap.classList.toggle('active',opening);if(opening){field.style.removeProperty('display');field.focus();}else{field.blur();field.style.setProperty('display','none','important');}};
-$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchWrap').classList.remove('active');$('search').blur();$('search').style.setProperty('display','none','important');$('videoSection').scrollIntoView({behavior:'smooth',block:'start'});}});
+function closeSearchBox(){const wrap=$('searchWrap');const field=$('search');wrap.classList.remove('active');field.blur();field.style.setProperty('display','none','important');}
+$('searchToggle').onclick=()=>{const wrap=$('searchWrap');const field=$('search');const opening=!wrap.classList.contains('active');if(opening){wrap.classList.add('active');field.style.setProperty('display','block','important');field.focus();}else{closeSearchBox();}};
+function submitVideoSearch(){closeSearchBox();$('videoSection').scrollIntoView({behavior:'smooth',block:'start'});}
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitVideoSearch();}});
+$('search').addEventListener('search',submitVideoSearch);
 $('menuToggle').onclick=()=>{const open=$('quickMenu').classList.toggle('hidden')===false;$('menuToggle').setAttribute('aria-expanded',String(open));};
 document.addEventListener('click',e=>{if(!$('quickMenu').contains(e.target)&&e.target!==$('menuToggle')){$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');}});
 $('quickMenu').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');}));
