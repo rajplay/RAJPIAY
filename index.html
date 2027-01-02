@@ -231,7 +231,7 @@ async function renderVideos(){
   const badges=[v.quality||'',v.release_year||'',v.content_type==='series'?'Series':v.content_type==='live_tv'?'Live TV':'Movie',v.is_adult?'18+':'',v.is_featured?'Featured':'',v.is_trending?'Trending':''].filter(Boolean).map(x=>'<span class="hint">'+esc(x)+'</span>').join(' ');
   return '<article class="card" data-watch="'+v.id+'">'+(img?'<img class="poster" src="'+esc(img)+'" alt="'+esc(v.title)+'" loading="lazy">':'<div class="poster-fallback">▶</div>')+'<div class="card-info"><h3>'+esc(v.title)+'</h3><div class="meta">'+badges+'</div><div class="meta"><span>◉ '+(Number(v.views)||0).toLocaleString()+' views</span><span>♥ '+(Number(v.likes)||0).toLocaleString()+'</span></div></div></article>';
  }));
- $('videoList').innerHTML=cards.join('')||'<div class="empty">এখনও কোনো প্রকাশিত ভিডিও নেই।</div>';const videoAdUrl=window.rajpiayAdSettings?.videoUrl||'';if(videoAdUrl&&cards.length>4){const ad=document.createElement('aside');ad.style.cssText='grid-column:1/-1;padding:14px;border:1px solid #6550a8;border-radius:14px;background:#171326;color:#fff';const a=document.createElement('a');a.href=videoAdUrl;a.target='_blank';a.rel='noopener noreferrer sponsored';a.textContent='Sponsored · বিজ্ঞাপন দেখুন ↗';ad.append(a);$('videoList').insertBefore(ad,$('videoList').children[4]||null);}
+ $('videoList').innerHTML=cards.join('')||(q?'<div class="empty">“'+esc($('search').value.trim())+'” নামে কোনো ভিডিও পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজে দেখুন।</div>':'<div class="empty">এখনও কোনো প্রকাশিত ভিডিও নেই।</div>');const videoAdUrl=window.rajpiayAdSettings?.videoUrl||'';if(videoAdUrl&&cards.length>4){const ad=document.createElement('aside');ad.style.cssText='grid-column:1/-1;padding:14px;border:1px solid #6550a8;border-radius:14px;background:#171326;color:#fff';const a=document.createElement('a');a.href=videoAdUrl;a.target='_blank';a.rel='noopener noreferrer sponsored';a.textContent='Sponsored · বিজ্ঞাপন দেখুন ↗';ad.append(a);$('videoList').insertBefore(ad,$('videoList').children[4]||null);}
  $('videoList').querySelectorAll('[data-watch]').forEach(card=>card.onclick=()=>openVideo(card.dataset.watch));
 }
 async function loadLive(){
@@ -452,7 +452,8 @@ async function refreshUser(){
   $('authBtn').textContent='Login / Signup';
  }
 }
-$('searchToggle').onclick=()=>{$('searchWrap').classList.toggle('active');if($('searchWrap').classList.contains('active'))$('search').focus();};
+$('searchToggle').onclick=()=>{const wrap=$('searchWrap');const opening=!wrap.classList.contains('active');wrap.classList.toggle('active',opening);if(opening){$('search').focus();}else{$('search').blur();}};
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('videoSection').scrollIntoView({behavior:'smooth',block:'start'});}});
 $('menuToggle').onclick=()=>{const open=$('quickMenu').classList.toggle('hidden')===false;$('menuToggle').setAttribute('aria-expanded',String(open));};
 document.addEventListener('click',e=>{if(!$('quickMenu').contains(e.target)&&e.target!==$('menuToggle')){$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');}});
 $('quickMenu').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('quickMenu').classList.add('hidden');$('menuToggle').setAttribute('aria-expanded','false');}));
