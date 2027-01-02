@@ -278,6 +278,7 @@ function renderPlayerSource(url){
  let player='<div style="height:100%;display:grid;place-items:center;color:#aab6ca">এই ভিডিওর জন্য বৈধ Player URL দেওয়া হয়নি।</div>';
  if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl))player='<video id="hlsPlayer" controls playsinline></video>';
  else if(safeUrl&&/\.(mp4|webm|ogg)(\?.*)?$/i.test(safeUrl))player='<video controls playsinline src="'+esc(safeUrl)+'"></video>';
+ else if(safeUrl&&/^https?:\/\/(www\.)?facebook\.com\/(reel|watch\/|[^?]*\/videos\/)/i.test(safeUrl)){const embedUrl='https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(safeUrl)+'&show_text=0';player='<iframe src="'+esc(embedUrl)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';}
  else if(safeUrl)player='<iframe src="'+esc(safeUrl)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
  $('playerHost').innerHTML=player;
  if(safeUrl&&/\.m3u8(\?.*)?$/i.test(safeUrl)){
